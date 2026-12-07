@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script>if(!("onpagereveal" in window))document.documentElement.classList.add("no-vt")</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>404 - yiğit mutlu</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<!-- 404: olmayan bir adrese girilince gösterilir. Yollar "/" ile başlıyor, çünkü her klasörden açılabilir.
+     Tasarım: sadece kedinin kafası öne çıkar, altında 404. -->
+<link rel="stylesheet" href="/nav.css">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #1a1a1a; color: #ededed; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; padding: 34px; min-height: 100dvh; display: flex; flex-direction: column; }
+  a { color: inherit; }
+  main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px 0; }
+
+  .cat { position: relative; width: min(420px, 78vw); }
+  .cat::before { /* arkada çok hafif sıcak bir ışık, kedi öne çıksın */
+    content: ""; position: absolute; inset: 8% 6% 4%; border-radius: 50%;
+    background: radial-gradient(closest-side, #e8a05a2e, #e8a05a0d 60%, transparent);
+    filter: blur(10px);
+  }
+  .cat img { position: relative; width: 100%; height: auto; display: block; }
+
+  .code { margin-top: 4px; display: flex; align-items: baseline; gap: 14px; }
+  .code b { font-family: SiteSerif, Georgia, serif; font-weight: normal; font-size: clamp(64px, 16vw, 104px); line-height: 1; color: #fff; }
+  .code span { font-size: 13px; letter-spacing: .28em; text-transform: uppercase; color: #6b7280; }
+  .msg { margin-top: 12px; font-family: SiteSerif, Georgia, serif; font-style: italic; font-size: clamp(20px, 5vw, 26px); color: #d1d5db; }
+  .home { margin-top: 26px; text-decoration: none; font-size: 14px; padding: 11px 20px; border-radius: 999px; border: 1px solid #3a3a3a; color: #e5e7eb; transition: background .15s, color .15s, border-color .15s; }
+  .home:hover { background: #fff; color: #000; border-color: #fff; }
+
+  @media (max-width: 640px) { body { padding: 28px 20px; } }
+</style>
+</head>
+<body>
+
+<nav class="topnav"><div class="tabs"><a href="/keep-going/">keep going</a><a href="/how-many-times-ive-failed-so-far/">failed</a><a href="/pages-that-stayed-with-me/">pages</a><a href="/articles/">my articles</a><a href="/">about me</a></div></nav>
+
+<main>
+  <div class="cat"><img src="/images/kedi-404.webp" alt="my cat licking its nose" width="900" height="836"></div>
+  <div class="code"><b>404</b><span>error</span></div>
+  <p class="msg">this page gave up. it's an indoor cat.</p>
+  <a class="home" href="/">take me home →</a>
+</main>
+
+<footer class="sitefoot">© 2026 yiğit mutlu</footer>
+<script src="/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script>if(!("onpagereveal" in window))document.documentElement.classList.add("no-vt")</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>how many times i've failed so far - yiğit mutlu</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png"><link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
+<meta name="description" content="a running count of every time i've failed so far, the falls and the climbs. i caused it. but i'm learning from it. by yiğit mutlu.">
+<link rel="canonical" href="https://yidmutlu.com/how-many-times-ive-failed-so-far/">
+<meta name="author" content="yiğit mutlu">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="yiğit mutlu">
+<meta property="og:title" content="how many times i've failed so far - yiğit mutlu">
+<meta property="og:description" content="a running count of every time i've failed so far. i caused it. but i'm learning from it.">
+<meta property="og:url" content="https://yidmutlu.com/how-many-times-ive-failed-so-far/">
+<meta property="og:image" content="https://yidmutlu.com/images/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="yiğit mutlu, political science student">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://yidmutlu.com/images/og.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","name":"how many times i've failed so far","url":"https://yidmutlu.com/how-many-times-ive-failed-so-far/","isPartOf":{"@id":"https://yidmutlu.com/#website"},"author":{"@type":"Person","@id":"https://yidmutlu.com/#person","name":"Yiğit Mutlu","url":"https://yidmutlu.com/"}}
+</script>
+<link rel="stylesheet" href="../nav.css">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    background: #1a1a1a; color: #ededed;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    padding: 34px; min-height: 100dvh; display: flex; flex-direction: column;
+    -webkit-tap-highlight-color: transparent;
+  }
+  a { color: inherit; }
+  .crumb {
+    display: flex; align-items: center; gap: 8px;
+    color: #9ca3af; font-size: 15px; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  .crumb svg { width: 20px; height: 20px; flex: none; }
+  .crumb a { text-decoration: none; }
+  .crumb a:hover { text-decoration: underline; color: #e5e7eb; }
+
+  .hero { text-align: center; padding: 56px 0 0; }
+  .count { font-family: SiteSerif, Georgia, serif; font-size: clamp(120px, 28vw, 200px); line-height: .9; color: #fff; }
+  .line { margin-top: 16px; font-size: 18px; color: #d1d5db; }
+  .last { margin-top: 8px; font-size: 13px; color: #6b7280; font-style: italic; }
+
+  .chart-wrap { width: 100%; max-width: 900px; margin: 0 auto; padding-top: 48px; }
+  #chart { display: block; width: 100%; overflow: visible; }
+  #chart .curve { fill: none; stroke: #e5e5e5; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  #chart .curve.draw { animation: draw 2.4s cubic-bezier(.4,0,.2,1) forwards; }
+  #chart .next { fill: none; stroke: #6b7280; stroke-width: 2; stroke-dasharray: 2 7; stroke-linecap: round; opacity: 0; animation: fade .8s ease forwards; }
+  #chart .area { opacity: 0; animation: fade 1.2s ease forwards; }
+  #chart .axis { stroke: #333; }
+  #chart .year { fill: #6b7280; font-size: 12px; font-family: inherit; }
+  #chart .tick { stroke: #2b2b2b; stroke-dasharray: 2 4; }
+  #chart .mark { opacity: 0; animation: fade .4s ease forwards; cursor: pointer; }
+  #chart .mark .dot { stroke: #1a1a1a; stroke-width: 3; transition: r .15s ease; }
+  #chart .mark.fell .dot { fill: #fff; }
+  #chart .mark.climbed .dot { fill: #4ade80; }
+  #chart .mark:hover .dot, #chart .mark.sel .dot { r: 7; }
+  #chart .mark .cat { transform-box: fill-box; transform-origin: center; transition: transform .15s ease; }
+  #chart .mark:hover .cat, #chart .mark.sel .cat { transform: scale(1.35); }
+
+  #chart .hit { fill: transparent; }
+  #chart .here-dot { fill: #fff; }
+  #chart .pulse { fill: none; stroke: #fff; animation: pulse 2s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+  #chart .label { fill: #e5e7eb; font-size: 13px; font-style: italic; }
+  #chart .label.dim { fill: #6b7280; }
+  @media (prefers-reduced-motion: reduce) {
+    #chart *, #chart .mark, #chart .area, #chart .next { animation: none !important; opacity: 1 !important; }
+  }
+  @keyframes draw { from { stroke-dashoffset: var(--len); } to { stroke-dashoffset: 0; } }
+  @keyframes fade { to { opacity: 1; } }
+  @keyframes pulse { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(3.2); opacity: 0; } }
+
+  .info { margin-top: 18px; display: flex; justify-content: space-between; gap: 12px; font-size: 12px; color: #6b7280; }
+  .info b { color: #e5e7eb; font-weight: normal; }
+  .legend { display: flex; gap: 14px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+  .quote { margin-top: 56px; text-align: center; font-family: SiteSerif, Georgia, serif; font-style: italic; font-size: clamp(26px, 6vw, 38px); color: #fff; }
+
+  footer { margin-top: auto; padding-top: 56px; text-align: center; font-size: 12px; color: #6b7280; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .links { display: flex; gap: 12px; color: #9ca3af; font-size: 14px; }
+  .links a:hover { color: #e5e7eb; }
+  .ig {
+    display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; font-size: 14px;
+    background: #fff; color: #000; border-radius: 6px; text-decoration: none;
+  }
+  .ig:hover { opacity: .8; }
+  .ig img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; }
+  .ig svg { width: 16px; height: 16px; }
+  .note { font-style: italic; }
+  .social { display: inline-flex; align-items: center; gap: 10px; color: #6b7280; font-size: 13px; }
+  .social img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; opacity: .9; }
+  .social a { display: inline-flex; color: #9ca3af; padding: 4px; border-radius: 6px; transition: color .15s ease, background .15s ease; }
+  .social a:hover { color: #fff; background: #262626; }
+  .social svg { width: 17px; height: 17px; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+
+  @media (max-width: 640px) {
+    body { padding: 28px 20px; }
+    .chart-wrap { padding-top: 36px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="topnav"><div class="tabs"><a href="../keep-going/">keep going</a><a href="../how-many-times-ive-failed-so-far/" class="on">failed</a><a href="../pages-that-stayed-with-me/">pages</a><a href="../articles/">my articles</a><a href="../">about me</a></div></nav>
+
+<div class="crumb has-follow">
+  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.906 9c.382 0 .749.057 1.094.162V9a3 3 0 00-3-3h-3.879a.75.75 0 01-.53-.22L11.47 3.66A2.25 2.25 0 009.879 3H6a3 3 0 00-3 3v3.162A3.756 3.756 0 014.094 9h15.812zM4.094 10.5a2.25 2.25 0 00-2.227 2.568l.857 6A2.25 2.25 0 004.951 21H19.05a2.25 2.25 0 002.227-1.932l.857-6a2.25 2.25 0 00-2.227-2.568H4.094z"/></svg>
+  <span><a href="../">yidmutlu.com</a>/how-many-times-ive-failed-so-far</span>
+  <div class="follow" aria-label="follow me on"><a href="https://www.linkedin.com/in/yigitmutlu/" target="_blank" rel="noopener noreferrer" aria-label="linkedin"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a><a href="https://www.instagram.com/yidmutlu/" target="_blank" rel="noopener noreferrer" aria-label="instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.6" cy="6.4" r="1" fill="currentColor" stroke="none"/></svg></a><a href="https://vsco.co/yidm/gallery" target="_blank" rel="noopener noreferrer" aria-label="vsco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3.5M12 18v3.5M2.5 12H6M18 12h3.5M5.3 5.3l2.5 2.5M16.2 16.2l2.5 2.5M5.3 18.7l2.5-2.5M16.2 7.8l2.5-2.5"/></svg></a><a href="https://open.spotify.com/user/11175524008" target="_blank" rel="noopener noreferrer" aria-label="spotify"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg></a></div>
+</div>
+
+<section class="hero">
+  <div class="count" id="count">0</div>
+  <p class="line">times i've failed so far. still going.</p>
+  <p class="last" id="last"></p>
+</section>
+
+<section class="chart-wrap">
+  <svg id="chart" role="img" aria-label="a line of ups and downs from 2023 to now"></svg>
+  <div class="info">
+    <span id="info">tap a dot.</span>
+    <span class="legend"><span><i style="background:#fff"></i>fell</span><span><img src="../images/cat-mark.png" alt="" style="width:16px;height:16px">climbed</span></span>
+  </div>
+</section>
+
+<p class="quote">i caused it. but i'm learning from it.</p>
+
+<script>
+  // ==== SADECE BURAYI GÜNCELLE ====
+  // [tarih (YYYY-AA-GG), seviye 0-10, işaret]
+  // işaret: "fell" = düşüş (sayaca eklenir), "climbed" = çıkış, "here" = şu an. Boş = sadece çizginin geçtiği nokta.
+  const points = [
+    ["2023-06-01", 5.0],
+    ["2023-08-10", 3.2, "fell"],
+    ["2023-11-10", 1.4, "fell"],
+    ["2024-03-31", 1.0],
+    ["2024-06-03", 3.8, "climbed"],
+    ["2024-07-15", 1.6, "fell"],
+    ["2024-10-15", 0.6],
+    ["2025-01-15", 0.4],
+    ["2025-04-03", 1.8, "climbed"],
+    ["2025-07-10", 5.0, "climbed"],
+    ["2025-08-15", 6.6, "climbed"],
+    ["2025-09-15", 8.0],
+    ["2025-12-15", 8.6],
+    ["2026-03-15", 9.0],
+    ["2026-04-03", 4.8, "fell"],
+    ["2026-06-10", 7.6, "climbed"],
+    ["2026-08-15", 9.2, "climbed"],
+    ["2026-10-15", 8.6],
+    ["2026-11-07", 1.8, "fell"],
+    ["bugün", 1.2, "here"]   // "bugün" = her gün kendiliğinden bugünün tarihi
+  ];
+  // Şu andan sonrası için kesik çizgi: nereye doğru gittiğin
+  const next = ["2027-06-01", 5.0];
+  // ================================
+
+  const DAY = 86400000;
+  const t = s => new Date(s + "T00:00:00").getTime();
+  const fmt = s => new Date(s + "T00:00:00").toLocaleDateString("en-GB", { month: "short", year: "numeric" }).toLowerCase();
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const iso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  points.forEach(p => { if (p[0] === "bugün") p[0] = iso(today); });
+
+  const fells = points.filter(p => p[2] === "fell");
+  document.getElementById("count").textContent = fells.length;
+  const lastFell = fells[fells.length - 1];
+  if (lastFell) {
+    const d = Math.round((today - t(lastFell[0])) / DAY);
+    document.getElementById("last").textContent = "last one: " + (d <= 0 ? "today" : d === 1 ? "1 day ago" : d + " days ago");
+  }
+
+  // Monoton kübik eğri: noktaların arasında taşma yapmaz (çukurlar ve tepeler doğru kalır)
+  function monotonePath(P) {
+    const n = P.length, dx = [], dy = [], m = [], tan = [];
+    for (let i = 0; i < n - 1; i++) { dx[i] = P[i+1][0] - P[i][0]; dy[i] = P[i+1][1] - P[i][1]; m[i] = dy[i] / dx[i]; }
+    tan[0] = m[0]; tan[n-1] = m[n-2];
+    for (let i = 1; i < n - 1; i++) tan[i] = m[i-1] * m[i] <= 0 ? 0 : 3 * (dx[i-1] + dx[i]) / ((2*dx[i] + dx[i-1]) / m[i-1] + (dx[i] + 2*dx[i-1]) / m[i]);
+    let d = "M" + P[0][0] + "," + P[0][1];
+    for (let i = 0; i < n - 1; i++) {
+      const h = dx[i] / 3;
+      d += " C" + (P[i][0] + h) + "," + (P[i][1] + h * tan[i]) + " " + (P[i+1][0] - h) + "," + (P[i+1][1] - h * tan[i+1]) + " " + P[i+1][0] + "," + P[i+1][1];
+    }
+    return d;
+  }
+
+  const svg = document.getElementById("chart");
+  const info = document.getElementById("info");
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); (parent || svg).appendChild(e); return e; };
+  let firstDraw = true;
+
+  function render() {
+    const W = svg.clientWidth || 600;
+    const H = Math.round(Math.max(240, Math.min(380, W * 0.42)));
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.setAttribute("height", H);
+    svg.innerHTML = "";
+
+    const padT = 36, padB = 30, padL = 6, padR = 6;
+    const t0 = t(points[0][0]), t1 = t(next[0]);
+    const X = s => padL + (t(s) - t0) / (t1 - t0) * (W - padL - padR);
+    const Y = v => padT + (1 - v / 10) * (H - padT - padB);
+    const baseY = H - padB;
+
+    // yıl çizgileri
+    for (let y = new Date(t0).getFullYear() + 1; y <= new Date(t1).getFullYear(); y++) {
+      const x = X(y + "-01-01");
+      el("line", { class: "tick", x1: x, x2: x, y1: padT - 10, y2: baseY });
+      el("text", { class: "year", x: x, y: H - 8, "text-anchor": "middle" }).textContent = y;
+    }
+    el("line", { class: "axis", x1: 0, x2: W, y1: baseY, y2: baseY });
+
+    const P = points.map(p => [X(p[0]), Y(p[1])]);
+    const d = monotonePath(P);
+
+    // altındaki hafif dolgu
+    const defs = el("defs", {});
+    const g = el("linearGradient", { id: "fade", x1: 0, x2: 0, y1: 0, y2: 1 }, defs);
+    el("stop", { offset: "0%", "stop-color": "#ffffff", "stop-opacity": .10 }, g);
+    el("stop", { offset: "100%", "stop-color": "#ffffff", "stop-opacity": 0 }, g);
+    el("path", { class: "area", d: d + " L" + P[P.length-1][0] + "," + baseY + " L" + P[0][0] + "," + baseY + " Z", fill: "url(#fade)", style: "animation-delay:" + (firstDraw ? 1.6 : 0) + "s" });
+
+    // ana çizgi
+    const curve = el("path", { class: "curve", d });
+    const len = curve.getTotalLength();
+    if (firstDraw && !matchMedia("(prefers-reduced-motion: reduce)").matches) { curve.style.setProperty("--len", len); curve.style.strokeDasharray = len; curve.style.strokeDashoffset = len; curve.classList.add("draw"); }
+
+    // şu andan sonrası: kesik çizgi
+    const here = P[P.length - 1], nx = X(next[0]), ny = Y(next[1]);
+    el("path", { class: "next", d: "M" + here[0] + "," + here[1] + " C" + (here[0] + (nx - here[0]) * .5) + "," + here[1] + " " + (nx - (nx - here[0]) * .4) + "," + ny + " " + nx + "," + ny, style: "animation-delay:" + (firstDraw ? 2.6 : 0) + "s" });
+    el("text", { class: "label dim", x: nx, y: ny - 12, "text-anchor": "end", style: "opacity:0;animation:fade .8s ease forwards;animation-delay:" + (firstDraw ? 2.8 : 0) + "s" }).textContent = "next";
+
+    // işaretler
+    const tEnd = t(points[points.length - 1][0]);
+    points.forEach((p, i) => {
+      if (p[2] !== "fell" && p[2] !== "climbed") return;
+      const delay = firstDraw ? (t(p[0]) - t0) / (tEnd - t0) * 2.2 + .1 : 0;
+      const gm = el("g", { class: "mark " + p[2], style: "animation-delay:" + delay + "s" });
+      el("circle", { class: "hit", cx: P[i][0], cy: P[i][1], r: 16 }, gm);
+      if (p[2] === "climbed") {
+        // çıkışlar: küçük yuvarlak kedi logosu
+        el("image", { class: "cat", href: "../images/cat-mark.png", x: P[i][0] - 12, y: P[i][1] - 14, width: 24, height: 24 }, gm);
+      } else {
+        el("circle", { class: "dot", cx: P[i][0], cy: P[i][1], r: 5 }, gm);
+      }
+      const pick = () => {
+        svg.querySelectorAll(".mark.sel").forEach(x => x.classList.remove("sel"));
+        gm.classList.add("sel");
+        info.innerHTML = "<b>" + fmt(p[0]) + " · " + p[2] + "</b>";
+      };
+      gm.addEventListener("mouseenter", pick);
+      gm.addEventListener("click", pick);
+    });
+
+    // you are here
+    const hg = el("g", { style: "opacity:0;animation:fade .6s ease forwards;animation-delay:" + (firstDraw ? 2.4 : 0) + "s" });
+    el("circle", { class: "pulse", cx: here[0], cy: here[1], r: 6 }, hg);
+    el("circle", { class: "here-dot", cx: here[0], cy: here[1], r: 6 }, hg);
+    el("text", { class: "label", x: here[0], y: here[1] + 26, "text-anchor": "middle" }, hg).textContent = "you are here";
+
+    firstDraw = false;
+  }
+
+  render();
+  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(render, 120); });
+</script>
+<footer class="sitefoot">© 2026 yiğit mutlu</footer>
+<script src="../presence.js"></script>
+<script src="../site.js"></script>
+</body>
+</html>
