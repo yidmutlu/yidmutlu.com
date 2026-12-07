@@ -126,19 +126,31 @@ main h1.font-fun { font-size: 34px !important; font-style: italic; }
 .sitefoot { padding: 64px 0 8px; text-align: center; font: 12px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #4b5563; letter-spacing: .02em; }
 @media (max-width: 640px) { .sitefoot { padding-top: 48px; font-size: 11px; color: #3f4651; } }
 
-/* Siteye ilk girişte kedi logosu (oturum başına bir kez). Sayfaların başındaki küçük betik html'e .intro ekler.
-   Site arkada yüklenmeye devam eder; ~1.2 sn sonra giriş kaybolur. "Hareketi azalt" açıksa logo büyümeden sadece belirip kaybolur. */
-html.intro::before { content: ""; position: fixed; inset: 0; z-index: 9998; background: #1a1a1a; pointer-events: none;
-  animation: intro-bg .35s ease .85s forwards; }
-html.intro::after { content: ""; position: fixed; left: 50%; top: 50%; width: 104px; height: 104px; margin: -52px 0 0 -52px;
+/* Siteye ilk girişte "yükleniyor" girişi (oturum başına bir kez). Sayfaların başındaki küçük betik html'e .intro ekler.
+   Koyu ekran + ortada kedi (images/cat-splash.webp) + etrafında saat yönünde dolan ince halka.
+   Halka dolunca kedi hafifçe büyüyüp kaybolur, site arkadan açılır. Toplam ~1.4 sn. Site arkada yüklenmeye devam eder. */
+@property --ip { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+html.intro::before { content: ""; position: fixed; inset: 0; z-index: 9998; pointer-events: none;
+  /* üstten alta: halkanın içi (koyu), halkanın dışı (koyu), dolan halka (açık gri), halkanın boş izi */
+  background:
+    radial-gradient(circle at 50% 50%, #1a1a1a 0 103px, transparent 104px),
+    radial-gradient(circle at 50% 50%, transparent 0 106px, #1a1a1a 107px),
+    conic-gradient(from -90deg at 50% 50%, #e8e8e8 var(--ip), #2c2c2c 0);
+  animation: intro-ring 1s cubic-bezier(.45,.05,.25,1) forwards, intro-bg .4s ease 1.05s forwards; }
+html.intro::after { content: ""; position: fixed; left: 50%; top: 50%; width: 150px; height: 140px; margin: -70px 0 0 -75px;
   z-index: 9999; pointer-events: none; background: url(/images/cat-splash.webp) center / contain no-repeat;
-  filter: drop-shadow(0 10px 28px #0009); animation: intro-cat 1.2s cubic-bezier(.2,.7,.2,1) forwards; }
+  animation: intro-cat 1.45s cubic-bezier(.2,.7,.2,1) forwards; }
+@keyframes intro-ring { from { --ip: 0%; } to { --ip: 100%; } }
 @keyframes intro-bg { to { opacity: 0; visibility: hidden; } }
 @keyframes intro-cat {
-  0%   { opacity: 0; transform: scale(.8); }
-  32%  { opacity: 1; transform: scale(1); }
-  72%  { opacity: 1; transform: scale(1); }
-  100% { opacity: 0; transform: scale(1.06); visibility: hidden; }
+  0%   { opacity: 0; transform: translateY(14px) scale(.85); }
+  22%  { opacity: 1; transform: translateY(-5px) scale(1.02); }
+  34%  { transform: translateY(0) scale(1); }
+  46%  { transform: rotate(-4deg); }
+  56%  { transform: rotate(3deg); }
+  66%  { transform: rotate(0); }
+  74%  { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.35); visibility: hidden; }
 }
-@keyframes intro-cat-calm { 0% { opacity: 0; } 30%, 72% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+@keyframes intro-cat-calm { 0% { opacity: 0; } 25%, 74% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) { html.intro::after { animation-name: intro-cat-calm; } }
