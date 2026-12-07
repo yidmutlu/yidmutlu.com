@@ -127,35 +127,55 @@ main h1.font-fun { font-size: 34px !important; font-style: italic; }
 @media (max-width: 640px) { .sitefoot { padding-top: 48px; font-size: 11px; color: #3f4651; } }
 
 /* Siteye ilk girişte "yükleniyor" girişi (oturum başına bir kez). Sayfaların başındaki küçük betik html'e .intro ekler.
-   Koyu ekran + ortada kedi (images/cat-splash.webp) + etrafında saat yönünde dolan ince halka.
-   Kedi zıplayıp girer, başını yana eğer, ~1 sn görünür kalır, sonra nazikçe kaybolur. Toplam ~1.9 sn.
-   Boyutlar ekran genişliğine göre: --cw/--ch kedi, --r halka yarıçapı. Site arkada yüklenmeye devam eder. */
-@property --ip { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
-html.intro { --cw: 150px; --ch: 140px; --r: 100px; }
-@media (max-width: 640px) { html.intro { --cw: 116px; --ch: 108px; --r: 78px; } }
+   Koyu ekran; ortada kırpılmış kedi (images/cat-splash.webp) "pıt" diye girer, iki kez zıplar (uzar/basılır,
+   altındaki gölge zıplamaya göre küçülür); etrafında dönen kısa yay sonunda tam halkaya döner; sonra her şey
+   küçülüp kaybolur. Toplam ~2 sn. Kullanıcı hareket istediği için "hareketi azalt" istisnası YOK.
+   Ölçüler: --cw/--ch kedi, --r halka yarıçapı (telefonda daha küçük). */
+@property --rot { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@property --arc { syntax: "<percentage>"; inherits: false; initial-value: 18%; }
+@property --shw { syntax: "<length>"; inherits: false; initial-value: 0px; }
+html.intro { --cw: 100px; --ch: 93px; --r: 74px; }
+@media (max-width: 640px) { html.intro { --cw: 86px; --ch: 80px; --r: 64px; } }
 html.intro::before { content: ""; position: fixed; inset: 0; z-index: 9998; pointer-events: none;
-  /* üstten alta: halkanın içi, halkanın dışı (ikisi de zemin rengi), dolan halka, halkanın soluk izi */
+  --shw: 34px;
   background:
+    /* kedinin altındaki yumuşak gölge */
+    radial-gradient(var(--shw) calc(var(--shw) * .22) at 50% calc(50% + var(--ch) * .5 + 4px), #000a, transparent),
+    /* halkanın içi ve dışı zemin rengi; aradaki 2px halka görünür */
     radial-gradient(circle at 50% 50%, #1a1a1a 0 calc(var(--r) - 1px), transparent var(--r)),
     radial-gradient(circle at 50% 50%, transparent 0 calc(var(--r) + 1px), #1a1a1a calc(var(--r) + 2px)),
-    conic-gradient(from -90deg at 50% 50%, #cfcfcf var(--ip), #262626 0);
-  animation: intro-ring 1.25s cubic-bezier(.45,.05,.25,1) .1s both, intro-bg .45s ease 1.45s forwards; }
+    /* dönen yay + soluk iz */
+    conic-gradient(from var(--rot) at 50% 50%, #e6e6e6 0 var(--arc), #2a2a2a var(--arc));
+  animation:
+    intro-spin 1.5s cubic-bezier(.5,.1,.3,1) forwards,
+    intro-arc 1.5s cubic-bezier(.7,0,.3,1) forwards,
+    intro-shadow 1.5s ease-in-out forwards,
+    intro-bg .4s ease 1.65s forwards; }
 html.intro::after { content: ""; position: fixed; left: 50%; top: 50%; width: var(--cw); height: var(--ch);
   margin: calc(var(--ch) / -2) 0 0 calc(var(--cw) / -2);
   z-index: 9999; pointer-events: none; background: url(/images/cat-splash.webp) center / contain no-repeat;
-  transform-origin: 50% 85%; animation: intro-cat 1.9s cubic-bezier(.3,.7,.3,1) forwards; }
-@keyframes intro-ring { from { --ip: 0%; } to { --ip: 100%; } }
+  transform-origin: 50% 100%; animation: intro-cat 2s linear forwards; }
+@keyframes intro-spin { to { --rot: 720deg; } }
+@keyframes intro-arc { 0% { --arc: 18%; } 70% { --arc: 30%; } 100% { --arc: 100%; } }
+@keyframes intro-shadow {
+  0%   { --shw: 0px; }  12% { --shw: 34px; }
+  24%  { --shw: 34px; } 34% { --shw: 20px; } 44% { --shw: 36px; }
+  54%  { --shw: 22px; } 64% { --shw: 36px; } 100% { --shw: 34px; }
+}
 @keyframes intro-bg { to { opacity: 0; visibility: hidden; } }
 @keyframes intro-cat {
-  0%   { opacity: 0; transform: translateY(18px) scale(.9); }
-  16%  { opacity: 1; transform: translateY(-6px) scale(1.03); }
-  24%  { transform: translateY(0) scale(1); }
-  36%  { transform: rotate(-7deg); }
-  50%  { transform: rotate(-7deg); }
-  60%  { transform: rotate(2deg); }
-  68%  { transform: rotate(0); }
-  76%  { opacity: 1; transform: scale(1); }
-  100% { opacity: 0; transform: scale(.94); visibility: hidden; }
+  0%   { opacity: 0; transform: scale(.3); animation-timing-function: cubic-bezier(.3,1.6,.5,1); }
+  12%  { opacity: 1; transform: scale(1); }
+  /* zıplama 1 */
+  22%  { transform: scale(1.1, .9); animation-timing-function: cubic-bezier(.2,.6,.4,1); }
+  34%  { transform: translateY(calc(var(--ch) * -.24)) scale(.94, 1.08); animation-timing-function: cubic-bezier(.6,0,.8,.4); }
+  44%  { transform: scale(1.12, .88); }
+  /* zıplama 2 (biraz daha alçak) */
+  48%  { transform: scale(1); animation-timing-function: cubic-bezier(.2,.6,.4,1); }
+  56%  { transform: translateY(calc(var(--ch) * -.16)) scale(.96, 1.05); animation-timing-function: cubic-bezier(.6,0,.8,.4); }
+  64%  { transform: scale(1.08, .92); }
+  70%  { transform: scale(1); }
+  /* bekle, sonra çık */
+  80%  { opacity: 1; transform: scale(1); animation-timing-function: cubic-bezier(.5,0,.75,0); }
+  100% { opacity: 0; transform: scale(.55); visibility: hidden; }
 }
-@keyframes intro-cat-calm { 0% { opacity: 0; } 20%, 76% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
-@media (prefers-reduced-motion: reduce) { html.intro::after { animation-name: intro-cat-calm; } }
