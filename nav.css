@@ -125,3 +125,20 @@ main h1.font-fun { font-size: 34px !important; font-style: italic; }
 /* Her alt sayfanın en altında küçük imza */
 .sitefoot { padding: 64px 0 8px; text-align: center; font: 12px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #4b5563; letter-spacing: .02em; }
 @media (max-width: 640px) { .sitefoot { padding-top: 48px; font-size: 11px; color: #3f4651; } }
+
+/* Siteye ilk girişte kedi logosu (oturum başına bir kez). Sayfaların başındaki küçük betik html'e .intro ekler.
+   Site arkada yüklenmeye devam eder; ~1.2 sn sonra giriş kaybolur. "Hareketi azalt" açıksa logo büyümeden sadece belirip kaybolur. */
+html.intro::before { content: ""; position: fixed; inset: 0; z-index: 9998; background: #1a1a1a; pointer-events: none;
+  animation: intro-bg .35s ease .85s forwards; }
+html.intro::after { content: ""; position: fixed; left: 50%; top: 50%; width: 104px; height: 104px; margin: -52px 0 0 -52px;
+  z-index: 9999; pointer-events: none; background: url(/images/cat-splash.webp) center / contain no-repeat;
+  filter: drop-shadow(0 10px 28px #0009); animation: intro-cat 1.2s cubic-bezier(.2,.7,.2,1) forwards; }
+@keyframes intro-bg { to { opacity: 0; visibility: hidden; } }
+@keyframes intro-cat {
+  0%   { opacity: 0; transform: scale(.8); }
+  32%  { opacity: 1; transform: scale(1); }
+  72%  { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.06); visibility: hidden; }
+}
+@keyframes intro-cat-calm { 0% { opacity: 0; } 30%, 72% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { html.intro::after { animation-name: intro-cat-calm; } }
