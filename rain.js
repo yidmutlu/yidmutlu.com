@@ -1,9 +1,12 @@
 /*
-  "cozy mode" (keep going, isteğe bağlı; 2026-12-09, 2. sürüm). Sol altta şino'lu küçük düğme: dokununca çok yumuşak
-  yağmur + şömine sesi yavaşça açılır, tekrar dokununca yavaşça kapanır. Her girişte kapalı başlar.
-  Ses DOSYA DEĞİL, tarayıcıda üretilir (Web Audio): indirme yok, telif yok, sayfayı yavaşlatmaz.
-  1-2. sürüm "çok tok, çok yüksek" bulundu. 3. sürüm (kullanıcı tarifi): ÖNDE çıtırdayan yağmur (sık, minik damlalar),
-  ARKADA kısık şömine, ara sıra uzaktan çok yumuşak gök gürültüsü. Genel ses düşük (master 0.45), tizler ve baslar yumuşatılmış.
+  "cozy mode" (keep going, isteğe bağlı). Sol altta şino'lu küçük düğme: dokununca yumuşak ses yavaşça açılır, tekrar dokununca kapanır.
+  Her girişte kapalı başlar. Ses DOSYA DEĞİL, tarayıcıda üretilir (Web Audio): indirme yok, telif yok.
+
+  5. sürüm (2026-12-09), kullanıcının tarifi: "bir kulübedeyiz, dışarıda şimşekli yağmur yağıyor, güvendeyiz, şömine çıtırdıyor".
+  Önceki denemeler: düz hışırtı = "uçak boşluğu", tek tek damlalar = "su damlası". Bu sürümde yağmur GERÇEK yağmur dokusu gibi
+  üretilir: binlerce minik "tanecik" (her biri çok kısa, kendiliğinden sönen hışırtı) üst üste bir kez hesaplanıp döngüye alınır;
+  duvarın/camın arkasından duyulur gibi tizleri kısılır (kulübe içi). Altında hafif, sıcak şömine yanması + çıtırtıları,
+  ara sıra uzaktan yuvarlanan gök gürültüsü. Hepsi kısık.
 */
 (function () {
   var btn = document.createElement('button');
@@ -21,76 +24,85 @@
   document.head.appendChild(css);
   document.body.appendChild(btn);
 
-  var ac, master, running = false, tFire, tDrop;
-  function noise(seconds, pink) {
-    var n = Math.floor(ac.sampleRate * seconds), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
-    var b0 = 0, b1 = 0, b2 = 0;
-    for (var i = 0; i < n; i++) {
-      var w = Math.random() * 2 - 1;
-      if (pink) { b0 = 0.997 * b0 + w * 0.029591; b1 = 0.985 * b1 + w * 0.032534; b2 = 0.95 * b2 + w * 0.048056; d[i] = (b0 + b1 + b2 + w * 0.05) * 2.2; }
-      else d[i] = w;
+  var ac, master, running = false, tFire, tThunder;
+
+  // yağmur dokusu: çok sayıda kısa, sönümlenen gürültü tanesi (yağmurun "taneli" hışırtısı). Bir kez hesaplanır (~6 sn).
+  function rainTexture(sec) {
+    var sr = ac.sampleRate, n = Math.floor(sr * sec), buf = ac.createBuffer(1, n, sr);   // tek kanal: telefonda hesaplama yarıya iner
+    for (var ch = 0; ch < 1; ch++) {
+      var d = buf.getChannelData(ch), grains = Math.floor(sec * 2200);
+      for (var k = 0; k < grains; k++) {
+        var start = Math.floor(Math.random() * n), len = Math.floor(sr * (0.002 + Math.random() * 0.012));
+        var amp = Math.pow(Math.random(), 3) * 0.9 + 0.03, lp = 0, a = 0.25 + Math.random() * 0.6;   // her tanenin tınısı biraz farklı
+        for (var i = 0; i < len; i++) {
+          lp += a * ((Math.random() * 2 - 1) - lp);
+          d[(start + i) % n] += lp * amp * Math.exp(-6 * i / len);
+        }
+      }
+      // altta yağmurun genel, yumuşak "şşş"ı (tanecikleri birbirine bağlar)
+      var b = 0;
+      for (var m = 0; m < n; m++) { b = 0.96 * b + 0.04 * (Math.random() * 2 - 1); d[m] = d[m] * 0.5 + b * 0.9; }
     }
+    return buf;
+  }
+  function noise(sec, smooth) {
+    var n = Math.floor(ac.sampleRate * sec), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0), l = 0;
+    for (var i = 0; i < n; i++) { var w = Math.random() * 2 - 1; if (smooth) { l += smooth * (w - l); d[i] = l * 3; } else d[i] = w; }
     return b;
   }
-  function loop(buf) { var s = ac.createBufferSource(); s.buffer = buf; s.loop = true; return s; }
-  function chain(src, type, freq, q) { var f = ac.createBiquadFilter(); f.type = type; f.frequency.value = freq; if (q) f.Q.value = q; src.connect(f); return f; }
+  function filt(type, f, q) { var x = ac.createBiquadFilter(); x.type = type; x.frequency.value = f; if (q) x.Q.value = q; return x; }
 
   function build() {
     ac = new (window.AudioContext || window.webkitAudioContext)();
-    master = ac.createGain(); master.gain.value = 0;
-    var soft = ac.createBiquadFilter(); soft.type = 'lowpass'; soft.frequency.value = 6500;   // genel yumuşatma, sert tiz yok
-    master.connect(soft); soft.connect(ac.destination);
-    // 4. sürüm: sürekli uğultu/hışırtı YOK (kullanıcı "uçak boşluğu sesi gibi" dedi). Yağmur = tek tek düşen damlalar (dropLoop).
-    // altta sadece duyulur duyulmaz, tiz bir ıslaklık (damlalar birbirine bağlansın diye)
-    var wet = loop(noise(4)), w = chain(chain(wet, 'highpass', 3500), 'lowpass', 7000), wg = ac.createGain(); wg.gain.value = 0.0035;
-    w.connect(wg); wg.connect(master); wet.start();
+    master = ac.createGain(); master.gain.value = 0; master.connect(ac.destination);
+
+    // 1) yağmur (kulübenin içinden: tizler kısık, bas yok)
+    var rain = ac.createBufferSource(); rain.buffer = rainTexture(6); rain.loop = true;
+    var hp = filt('highpass', 220), lp = filt('lowpass', 2400, 0.5), rg = ac.createGain(); rg.gain.value = 0.55;
+    rain.connect(hp); hp.connect(lp); lp.connect(rg); rg.connect(master); rain.start();
+    // yağmur kendiliğinden biraz artıp azalsın (rüzgârla gelen sağanak gibi)
+    var lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = 0.045; lg.gain.value = 0.12;
+    lfo.connect(lg); lg.connect(rg.gain); lfo.start();
+
+    // 2) şömine: ateşin sıcak, alçak yanma sesi (çok kısık)
+    var fire = ac.createBufferSource(); fire.buffer = noise(5, 0.08); fire.loop = true;
+    var fb = filt('bandpass', 380, 0.8), fg = ac.createGain(); fg.gain.value = 0.05;
+    fire.connect(fb); fb.connect(fg); fg.connect(master); fire.start();
   }
+
+  // şömine çıtırtıları: kısa, sıcak, rastgele; bazen art arda
   var pop;
-  // şömine çıtırtısı: kısa, yumuşak, rastgele; bazen art arda küçük çıtırtılar
   function crackle(v) {
-    if (!pop) pop = noise(0.04);
-    var t = ac.currentTime, s = ac.createBufferSource(), bp = ac.createBiquadFilter(), g = ac.createGain();
-    s.buffer = pop; bp.type = 'bandpass'; bp.frequency.value = 1400 + Math.random() * 2600; bp.Q.value = 2.5;
-    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.012 + Math.random() * 0.03);
-    s.connect(bp); bp.connect(g); g.connect(master); s.start(t); s.stop(t + 0.06);
+    if (!pop) pop = noise(0.05);
+    var t = ac.currentTime, s = ac.createBufferSource(), bp = filt('bandpass', 900 + Math.random() * 1800, 1.8), g = ac.createGain();
+    s.buffer = pop;
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.015 + Math.random() * 0.04);
+    s.connect(bp); bp.connect(g); g.connect(master); s.start(t); s.stop(t + 0.08);
   }
   function fireLoop() {
     if (!running) return;
-    var v = 0.006 + Math.random() * 0.018, k = Math.random() < 0.25 ? 2 + Math.floor(Math.random() * 3) : 1;
-    for (var i = 0; i < k; i++) setTimeout(function () { if (running) crackle(v * (0.5 + Math.random() * 0.5)); }, i * (20 + Math.random() * 60));
-    tFire = setTimeout(fireLoop, 200 + Math.random() * 900);
+    var v = 0.03 + Math.random() * 0.07, k = Math.random() < 0.3 ? 2 + Math.floor(Math.random() * 4) : 1;
+    for (var i = 0; i < k; i++) setTimeout(function () { if (running) crackle(v * (0.4 + Math.random() * 0.6)); }, i * (25 + Math.random() * 70));
+    tFire = setTimeout(fireLoop, 150 + Math.random() * 900);
   }
-  // yağmur damlaları: her biri minik bir su damlası "tıp" sesi (yukarı kayan kısa sinüs) ya da cama vuran minik çıtırtı
-  function dropLoop() {
-    if (!running) return;
-    var t = ac.currentTime, g = ac.createGain(), p = ac.createStereoPanner ? ac.createStereoPanner() : null;
-    if (Math.random() < 0.45) {
-      var o = ac.createOscillator(), f0 = 1400 + Math.random() * 2400;
-      o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f0 * 1.6, t + 0.02);
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.004 + Math.random() * 0.01, t + 0.003);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.025 + Math.random() * 0.02);
-      o.connect(g); o.start(t); o.stop(t + 0.06);
-    } else {
-      var sb = ac.createBufferSource(), bp = ac.createBiquadFilter();
-      sb.buffer = pop || (pop = noise(0.04)); bp.type = 'bandpass'; bp.frequency.value = 2500 + Math.random() * 3000; bp.Q.value = 3;
-      g.gain.setValueAtTime(0.002 + Math.random() * 0.008, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.008 + Math.random() * 0.012);
-      sb.connect(bp); bp.connect(g); sb.start(t); sb.stop(t + 0.05);
-    }
-    if (p) { p.pan.value = Math.random() * 1.6 - 0.8; g.connect(p); p.connect(master); } else g.connect(master);
-    tDrop = setTimeout(dropLoop, 8 + Math.random() * 38);
-  }
-  var thunderBuf, tThunder;
+
+  // uzaktan gök gürültüsü: yavaş gelen, yuvarlanan, kısık (ani patlama yok)
+  var thunderBuf;
   function thunder() {
     if (!running) return;
-    if (!thunderBuf) thunderBuf = noise(7, true);
-    var t = ac.currentTime, s = ac.createBufferSource(), lp = ac.createBiquadFilter(), hp = ac.createBiquadFilter(), g = ac.createGain();
-    s.buffer = thunderBuf; lp.type = 'lowpass'; lp.frequency.value = 260 + Math.random() * 140; hp.type = 'highpass'; hp.frequency.value = 45;
-    var peak = 0.015 + Math.random() * 0.015;
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + 1.2 + Math.random());
-    g.gain.exponentialRampToValueAtTime(peak * 0.4, t + 3); g.gain.exponentialRampToValueAtTime(0.0001, t + 6.5);
-    s.connect(hp); hp.connect(lp); lp.connect(g); g.connect(master); s.start(t); s.stop(t + 7);
-    tThunder = setTimeout(thunder, 25000 + Math.random() * 45000);
+    if (!thunderBuf) thunderBuf = noise(8, 0.02);
+    var t = ac.currentTime, s = ac.createBufferSource(), lp = filt('lowpass', 180 + Math.random() * 120), hp = filt('highpass', 35), g = ac.createGain();
+    s.buffer = thunderBuf;
+    var peak = 0.18 + Math.random() * 0.14;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak * 0.5, t + 0.8);
+    g.gain.exponentialRampToValueAtTime(peak, t + 1.6 + Math.random() * 0.8);
+    g.gain.exponentialRampToValueAtTime(peak * 0.35, t + 3.5);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 7.5);
+    s.connect(hp); hp.connect(lp); lp.connect(g); g.connect(master); s.start(t); s.stop(t + 8);
+    tThunder = setTimeout(thunder, 22000 + Math.random() * 40000);
   }
+
   function fade(to, sec) {
     var t = ac.currentTime; master.gain.cancelScheduledValues(t);
     master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(to, t + sec);
@@ -100,9 +112,9 @@
     if (ac.state === 'suspended') ac.resume();
     running = !running;
     btn.classList.toggle('on', running); btn.setAttribute('aria-pressed', running ? 'true' : 'false');
-    fade(running ? 0.3 : 0, running ? 3 : 1.5);
-    clearTimeout(tFire); clearTimeout(tDrop); clearTimeout(tThunder);
-    if (running) { fireLoop(); dropLoop(); tThunder = setTimeout(thunder, 9000 + Math.random() * 12000); }
+    fade(running ? 0.12 : 0, running ? 3 : 1.5);   // genel ses: kısık (kullanıcı tonu beğendi, sesi kıstırdı: 0.22 → 0.12)
+    clearTimeout(tFire); clearTimeout(tThunder);
+    if (running) { fireLoop(); tThunder = setTimeout(thunder, 8000 + Math.random() * 10000); }
     else setTimeout(function () { if (!running && ac) ac.suspend(); }, 1700);   // kapalıyken işlemciyi hiç yormasın
   });
 })();
