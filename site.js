@@ -31,4 +31,18 @@
   addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
   update();
   b.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }); });
+
+  // Şino davet satırı: notların olmadığı her sayfanın altında (imzanın üstünde) küçük bir satır, failures'daki notlara götürür.
+  // Discord sürümünde (/keep-fucking-going/) kendi failed sayfasına gider. 404'te çıkmaz.
+  (function () {
+    if (document.getElementById('sino-notes') || document.querySelector('.nf, .notfound') || /404/.test(document.title)) return;
+    var kfg = location.pathname.indexOf('/keep-fucking-going/') === 0;
+    var p = document.createElement('p');
+    p.className = 'sino-invite';
+    p.innerHTML = '<img src="/images/cat-mark.png" alt="" width="16" height="16"><span>şino carries notes from visitors. <a href="' +
+      (kfg ? '/keep-fucking-going/failed/' : '/how-many-times-ive-failed-so-far/') + '#sino-notes">leave one</a></span>';
+    var foot = document.querySelector('.sitefoot');
+    if (foot) foot.parentNode.insertBefore(p, foot);
+    else { var m = document.querySelector('main'); if (m) m.appendChild(p); }
+  })();
 })();
