@@ -40,7 +40,9 @@
     var a = document.createElement('a');
     a.className = 'sn-chip';
     a.href = document.getElementById('sino-notes') ? '#sino-notes' : (kfg ? '/keep-fucking-going/failed/' : '/how-many-times-ive-failed-so-far/') + '#sino-notes';
-    a.innerHTML = '<img src="/images/cat-mark.png" alt="" width="18" height="18">leave şino a note';
+    // "şino konuşuyor" tasarımı (kullanıcı 3 seçenekten seçti, 2026-12-09): solda şino, yanında küçük krem konuşma balonu
+    a.setAttribute('aria-label', 'leave şino a note');
+    a.innerHTML = '<img src="/images/cat-mark.png" alt="" width="30" height="30"><span class="sn-bub">leave me a note<small>i&#39;ll carry it</small></span>';
     follow.parentNode.insertBefore(a, follow);
   })();
 
