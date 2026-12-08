@@ -68,8 +68,8 @@ main h1.font-fun { font-size: 34px !important; font-style: italic; }
 @media (max-width: 520px) {
   .topnav { flex-wrap: wrap; row-gap: 12px; }
   .topnav .tabs a.on::after { bottom: -5px; }
-  /* "times i've failed" uzun: telefonda menü tek satıra sığsın; çok dar ekranda alt satıra kayar, taşmaz */
-  .topnav .tabs { gap: 6px 8px; flex-wrap: wrap; font-size: 12.5px; }
+  /* telefonda menü 3 sütunlu iki düzenli satır (2026-12-08: play eklenince tek satır çok sıkıştı, kullanıcı "ayrı bölümler olduğu belli olsun" dedi) */
+  .topnav .tabs { display: grid; grid-template-columns: repeat(3, max-content); gap: 12px 28px; font-size: 14px; }
 }
 
 /* keep going: tek satırlık sade açıklama */
