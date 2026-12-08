@@ -92,7 +92,7 @@
   var PINNED = [
     { body: "if you're reading this at 2am: close the tab, drink some water, try again tomorrow. that's what i do.", from: KFG ? 'the one who collected these' : 'yiğit' },
     { body: 'i sleep sixteen hours a day and still get things done. you will be fine.', from: 'şino' },
-    { body: 'five falls on the failures page so far. still here. the line keeps going, so do i.', from: KFG ? 'the one who collected these' : 'yiğit' }
+    { body: "i've failed five times so far. every one of them is on the failures page. i'm still here, still trying.", from: KFG ? 'the one who collected these' : 'yiğit' }
   ];
   var notes = [];
   var listeners = [];
