@@ -20,40 +20,34 @@
     touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
   canvas#g { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
+  /* yazılar sitenin kendisiyle aynı: başlık ve sayılar SiteSerif (EB Garamond, düz, italik değil), küçük metin Helvetica */
   .hud { position: absolute; left: 0; right: 0; top: 10px; display: flex; justify-content: space-between; align-items: baseline;
     pointer-events: none; font-size: 13px; color: #9ca3af; padding: 0 4px; }
-  .hud b { font-weight: 600; font-size: 30px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: #fff; line-height: 1; margin-right: 6px; }
-  .hud .fell b { font-size: 20px; color: #d1d5db; }
+  .hud b { font-family: SiteSerif, Georgia, serif; font-weight: 400; font-size: 34px; color: #fff; line-height: 1; margin-right: 6px; }
+  .hud .fell b { font-size: 22px; color: #d1d5db; }
   .bar { position: absolute; left: 4px; right: 4px; top: 54px; height: 2px; background: #2c2c2c; border-radius: 2px; pointer-events: none; }
   .bar i { display: block; height: 100%; width: 100%; background: #e5e7eb; border-radius: 2px; transform-origin: left; }
 
-  .screen { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    text-align: center; padding: 0 20px 40px; background: rgba(26,26,26,.78); }
+  .screen { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    text-align: center; padding: 64px 20px 30px; background: rgba(26,26,26,.82); overflow-y: auto; touch-action: pan-y; }
   .screen[hidden] { display: none; }
-  .screen img { width: 74px; height: auto; margin-bottom: 14px; }
-  .screen h1 { font-weight: 700; font-size: 34px; letter-spacing: -.03em; line-height: 1; color: #fff; }
-  .screen p { margin-top: 12px; font-size: 14px; line-height: 1.6; color: #9ca3af; max-width: 300px; }
-  .screen p.big { font-size: 19px; font-weight: 600; letter-spacing: -.01em; line-height: 1.35; color: #f3f4f6; }
-  .screen button { margin-top: 24px; font: inherit; font-size: 15px; padding: 12px 26px; border-radius: 999px; border: 0;
+  .screen img { width: 64px; height: auto; margin-bottom: 12px; }
+  .screen h1 { font-family: SiteSerif, Georgia, serif; font-weight: 400; font-size: 42px; line-height: 1; color: #fff; }
+  .screen p { margin-top: 10px; font-size: 14px; line-height: 1.6; color: #9ca3af; max-width: 290px; }
+  .screen button { margin-top: 22px; font: inherit; font-size: 15px; padding: 11px 28px; border-radius: 999px; border: 0;
     background: #f4efe6; color: #1a1a1a; cursor: pointer; }
-  .screen .best { margin-top: 14px; font-size: 12px; color: #6b7280; }
-  /* bitiş ekranı telefonda kayabilsin (skor tablosu uzun) */
-  #start, #end { justify-content: flex-start; overflow-y: auto; touch-action: pan-y; padding-top: 70px; padding-bottom: 30px; }
-  .screen .me { margin-top: 6px; font-size: 12px; color: #6b7280; }
-  .screen .me b { font-weight: 500; color: #c3c8cf; }
-  .lb { width: 100%; max-width: 330px; margin-top: 26px; text-align: left; }
-  .lb h2 { font-weight: 600; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #9ca3af; margin: 18px 0 8px; }
-  .lb h2:first-child { margin-top: 0; }
+  .screen .best { margin-top: 12px; font-size: 12px; color: #6b7280; }
+  /* skor tablosu: sade, tek liste (sıra · ad · basamak) */
+  .lb { width: 100%; max-width: 300px; margin-top: 30px; text-align: left; }
+  .lb h2 { font-family: SiteSerif, Georgia, serif; font-weight: 400; font-size: 20px; color: #e5e7eb; margin-bottom: 6px; }
   .lb ol { list-style: none; padding: 0; margin: 0; }
-  .lb li { display: flex; align-items: baseline; gap: 10px; padding: 7px 0; border-bottom: 1px solid #262626; font-size: 13px; color: #9ca3af; }
-  .lb li .n { width: 16px; color: #4b5563; font-size: 11px; }
-  .lb li .who { flex: 1; color: #c3c8cf; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .lb li .s { color: #fff; font-weight: 600; font-size: 15px; font-variant-numeric: tabular-nums; }
-  .lb li .f { font-size: 11px; color: #6b7280; }
+  .lb li { display: flex; align-items: baseline; gap: 12px; padding: 8px 0; border-bottom: 1px solid #262626; font-size: 13.5px; color: #9ca3af; }
+  .lb li .n { width: 14px; color: #4b5563; font-size: 12px; }
+  .lb li .who { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lb li .s { font-family: SiteSerif, Georgia, serif; font-size: 18px; color: #fff; }
   .lb li.mine .who { color: #f4efe6; }
-  .lb .empty { font-size: 12px; color: #6b7280; padding: 6px 0; }
-  .lb .note { font-size: 11px; color: #6b7280; margin-top: 10px; }
-  .screen .snd { margin: 0; border-radius: 0; position: absolute; right: 6px; bottom: 14px; z-index: 5; font: 12px "Helvetica Neue", Helvetica, Arial, sans-serif;
+  .lb .empty { font-size: 13px; color: #6b7280; }
+  .screen .snd { margin: 0; border-radius: 0; position: absolute; right: 6px; bottom: 10px; font-size: 12px;
     color: #6b7280; background: none; border: 0; padding: 8px; cursor: pointer; }
   .hint { position: absolute; bottom: 18px; left: 0; right: 0; display: flex; justify-content: space-between; padding: 0 10px;
     font-size: 12px; color: #6b7280; pointer-events: none; transition: opacity .6s; }
@@ -70,28 +64,22 @@
   <div class="hint" id="hint"><span>← tap left</span><span>tap right →</span></div>
 
   <div class="screen" id="start">
-    <img src="/images/cat-mark.png" alt="" width="74" height="74">
+    <img src="/images/cat-mark.png" alt="" width="64" height="64">
     <h1>keep climbing</h1>
-    <p>tap left or right to climb the next step. you'll fall sometimes. that's fine. keep going.</p>
-    <button type="button" id="go">start climbing</button>
+    <p>tap left or right to climb. falling is okay.</p>
+    <button type="button" id="go">start</button>
     <div class="best" id="best0"></div>
-    <div class="me" id="me0"></div>
-    <div class="lb"><h2>top climbers</h2><ol id="lbTop0"><li class="empty">loading…</li></ol>
-      <p class="note">names are given by şino. ✉ = also left şino a note.</p></div>
+    <div class="lb"><h2>best climbers</h2><ol id="lbTop0"><li class="empty">loading…</li></ol></div>
     <button type="button" class="snd" id="snd0"></button>
   </div>
 
   <div class="screen" id="end" hidden>
-    <img src="/images/cat-mark.png" alt="" width="74" height="74">
-    <p class="big" id="sum"></p>
+    <img src="/images/cat-mark.png" alt="" width="64" height="64">
+    <h1 id="sum"></h1>
     <p id="sub"></p>
-    <button type="button" id="again">climb again</button>
+    <button type="button" id="again">play again</button>
     <div class="best" id="best1"></div>
-    <div class="lb" id="lb">
-      <h2>top climbers</h2><ol id="lbTop"><li class="empty">loading…</li></ol>
-      <h2>just played</h2><ol id="lbNew"></ol>
-      <p class="note">names are given by şino. ✉ = also left şino a note.</p>
-    </div>
+    <div class="lb"><h2>best climbers</h2><ol id="lbTop"><li class="empty">loading…</li></ol></div>
   </div>
 </div>
 
@@ -127,22 +115,12 @@
   function pos(i) { return { x: W / 2 + ledges[i].c * STEP_X, y: H * .68 - i * STEP_Y }; }
 
   // ---------- mesajlar: her olayda farklı, küçük harf, özgün (aynısı art arda gelmez) ----------
-  var MSG = {   // hepsi şino/kedi temalı, küçük harf; aynısı art arda gelmez (kullanıcı: "kedisel şeyler olsun")
-    fell: ['meow. that didn\'t count.', 'landed on my feet. mostly.', 'i meant to do that.', 'cats always land. try again.',
-      'that step looked closer.', 'nine lives. used one.', 'pretending that was a nap.', 'licks paw. tries again.',
-      'the stairs moved. not me.', 'tail first. still fine.', 'şino slipped. şino is fine.', 'whiskers were off. recalibrating.',
-      'that was a stretch, not a fall.', 'zoomies went the wrong way.', 'no one saw that. right?', 'mrrp. again.',
-      'it was the floor\'s fault.', 'slipped on a sunbeam.', 'a dignified fall.', 'i\'ll blame the dog.',
-      'paws first next time.', 'ears back. climb on.', 'brb, grooming my pride.', 'still a good cat.'],
-    many: ['N falls. N lives left? probably.', 'fell N times. still purring.', 'N tumbles. zero quitting.',
-      'N falls. şino has no shame.', 'N slips. cats don\'t give up on treats.'],
-    streak: ['purrfect rhythm.', 'zoomies activated.', 'tail up. full speed.', 'this cat is unstoppable.',
-      'climbing like there\'s tuna at the top.', 'ten in a row. smug cat face.', 'pounce. pounce. pounce.'],
-    comeback: ['back up. cats always come back.', 'higher than before. smug.', 'fell, sulked, climbed higher.',
-      'like it never happened. (it happened.)'],
-    mile: ['N steps. the view is purrfect.', 'N steps. treat break? no. climb.', 'N steps up. the dog could never.',
-      'N steps. still not on the fridge.', 'N. almost cat-level high.', 'N steps. purring loudly.'],
-    late: ['ten seconds. full zoomies.', 'last stretch. don\'t stop to nap.', 'almost dinner time. hurry.']
+  // kısa, herkesin anlayacağı ingilizce; hafif kedi/şino temalı (aynısı art arda gelmez)
+  var MSG = {
+    fell: ['oops! try again.', 'cats fall too.', 'meow. it\'s okay.', 'up you go!', 'no problem. climb!',
+      'şino fell. şino is fine.', 'shake it off.', 'one more time!', 'that\'s okay. keep going.', 'even cats slip.',
+      'meow! again!', 'back on your paws.'],
+    mile: ['N steps! good cat.', 'N steps. nice!', 'wow, N steps!', 'N steps. keep going!']
   };
   var lastMsg = {};
   function pick(kind, n) {
@@ -179,9 +157,7 @@
       anim = { from: idx, to: idx + 1, t: 0, ok: true }; idx++; streak++;
       if (idx > top) {
         top = idx; $('steps').textContent = top;
-        if (top % 25 === 0) say(pick('mile', top));
-        else if (fellAt > 0 && top === fellAt + 1) { say(pick('comeback')); fellAt = -1; }
-        else if (streak > 0 && streak % 15 === 0) say(pick('streak'));
+        if (top % 20 === 0) say(pick('mile', top));
       }
       sJump();
       if (ledges.length - idx < 30) more(40);
@@ -191,7 +167,7 @@
       if (fellAt < 0) fellAt = top;
       anim = { from: idx, to: to, t: 0, ok: false, dir: dir }; idx = to; fell++; stun = .45; streak = 0;
       $('fell').textContent = fell;
-      say(fell > 1 && fell % 5 === 0 ? pick('many', fell) : pick('fell'));
+      say(pick('fell'));
       sFall();
       if (navigator.vibrate) navigator.vibrate(30);
     }
@@ -218,18 +194,13 @@
   var noted = localStorage.getItem('sn-nid') != null, saved = localStorage.getItem(noted ? 'sn-nid' : 'kc-nid2');
   var myId = saved == null ? NaN : +saved;
   if (!(myId >= 0 && myId < 400)) { myId = 1 + Math.floor(Math.random() * 399); if (!noted) localStorage.setItem('kc-nid2', myId); }
-  $('me0').innerHTML = 'şino calls you <b></b>' + (noted ? ' ✉' : '');
-  $('me0').querySelector('b').textContent = nameOf(myId);
 
   var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndvaW1vYWdmaW10c2ZndWlxdHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2Nzg4MjgsImV4cCI6MjExMjI1NDgyOH0.Nc0BhOh-bMpAJ0qLhe7Bbhcjrw43CfxqdTW5w9efUhM';
   var API = 'https://woimoagfimtsfguiqtyp.supabase.co/rest/v1/scores', HD = { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' };
   function row(r, i) {
     var li = document.createElement('li'); if (r.nid === myId) li.className = 'mine';
-    li.innerHTML = '<span class="n"></span><span class="who"></span><span class="s"></span><span class="f"></span>';
-    li.children[0].textContent = i + 1;
-    li.children[1].textContent = nameOf(r.nid) + (r.noted ? ' ✉' : '');
-    li.children[2].textContent = r.steps;
-    li.children[3].textContent = r.fell ? r.fell + ' fell' : 'no falls';
+    li.innerHTML = '<span class="n"></span><span class="who"></span><span class="s"></span>';
+    li.children[0].textContent = i + 1; li.children[1].textContent = nameOf(r.nid); li.children[2].textContent = r.steps;
     return li;
   }
   function fill(ol, rows) {
@@ -244,7 +215,7 @@
       fetch(API + q + '&order=created_at.desc&limit=5', { headers: HD }).then(function (r) { return r.ok ? r.json() : []; })
     ]).then(function (d) {
       var seen = {}, topRows = d[0].filter(function (r) { if (seen[r.nid]) return false; seen[r.nid] = 1; return true; }).slice(0, 10);
-      fill($('lbTop'), topRows); fill($('lbNew'), d[1]); fill($('lbTop0'), topRows.slice(0, 5));
+      fill($('lbTop'), topRows.slice(0, 5)); fill($('lbTop0'), topRows.slice(0, 5));
     }).catch(function () { $('lbTop').innerHTML = '<li class="empty">couldn\'t reach şino right now.</li>'; });
   }
   function submit() {
@@ -261,11 +232,10 @@
   function finish() {
     playing = false; sDone();
     if (top > best) { best = top; localStorage.setItem('kc-best', best); }
-    $('sum').textContent = fell ? 'you fell ' + fell + (fell === 1 ? ' time.' : ' times.') + ' still climbed ' + top + ' steps.'
-                                : 'you climbed ' + top + ' steps without falling once.';
-    $('sub').textContent = fell ? 'falling is part of it. what matters is that you kept going.' : 'next time, try going faster. falling is allowed.';
-    $('best1').textContent = 'your best: ' + best + ' steps · şino calls you ' + nameOf(myId) + (noted ? ' ✉' : '');
-    $('lbTop').innerHTML = '<li class="empty">loading…</li>'; $('lbNew').textContent = '';
+    $('sum').textContent = top + (top === 1 ? ' step' : ' steps');
+    $('sub').textContent = fell ? 'you fell ' + fell + (fell === 1 ? ' time' : ' times') + ' and kept climbing. şino is proud.' : 'no falls at all. good cat.';
+    $('best1').textContent = 'your best: ' + best + ' · you are "' + nameOf(myId) + '"';
+    $('lbTop').innerHTML = '<li class="empty">loading…</li>';
     $('end').hidden = false; $('end').scrollTop = 0;
     submit();
   }
@@ -280,7 +250,6 @@
     if (playing) {
       var left = 1 - (now - t0) / 1000 / DUR;
       $('time').style.transform = 'scaleX(' + Math.max(0, left) + ')';
-      if (!lateSaid && left < 10 / DUR) { lateSaid = true; say(pick('late')); }
       if (left <= 0) finish();
     }
     if (stun > 0) stun -= dt;
@@ -326,7 +295,7 @@
     // kısa mesaj ("fell. it happens." vb.)
     if (msg) {
       msg.a -= dt; x.globalAlpha = Math.max(0, Math.min(1, msg.a));
-      x.fillStyle = '#e5e7eb'; x.textAlign = 'center'; x.font = '600 16px Helvetica Neue, Helvetica, Arial, sans-serif';
+      x.fillStyle = '#e5e7eb'; x.textAlign = 'center'; x.font = '400 22px SiteSerif, Georgia, serif';
       x.fillText(msg.t, W / 2, H * .3); x.globalAlpha = 1;
       if (msg.a <= 0) msg = null;
     }
