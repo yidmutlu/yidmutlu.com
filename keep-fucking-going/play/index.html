@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>keep climbing</title><meta name="robots" content="noindex, nofollow"><meta property="og:title" content="keep fucking going"><meta property="og:description" content="pictures that kept me going, how many times i've failed so far, and pages that stayed with me."><meta property="og:image" content="https://yidmutlu.com/images/og-kfg.jpg"><meta name="twitter:card" content="summary_large_image">
+
+<link rel="icon" type="image/png" sizes="48x48" href="/images/yigit-icon-48.png"><link rel="icon" type="image/png" sizes="96x96" href="/images/yigit-icon-96.png"><link rel="icon" type="image/png" sizes="192x192" href="/images/yigit-icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="/images/cat-icon-32.png"><link rel="icon" href="/favicon.ico?v=3" sizes="32x32"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png?v=3">
+<!-- keep climbing: şino ile mini oyun (taslak, 2026-12-08). Sola/sağa dokun → şino o yöndeki basamağa zıplar.
+     Yanlış tarafa dokunursan düşer (2 basamak geri, "fell" sayısı artar) ama oyun bitmez. 45 saniye. En iyi skor telefonda saklanır. -->
+<link rel="stylesheet" href="/nav.css?v=11">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body { background: #1a1a1a; color: #ededed; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    padding: 34px 34px 0; display: flex; flex-direction: column; overflow: hidden; overscroll-behavior: none; }
+  @media (max-width: 640px) { body { padding: 22px 16px 0; } }
+  .topnav { flex: none; }
+  #wrap { position: relative; flex: 1; min-height: 0; margin: 0 auto; width: 100%; max-width: 460px;
+    touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+  canvas#g { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  .hud { position: absolute; left: 0; right: 0; top: 10px; display: flex; justify-content: space-between; align-items: baseline;
+    pointer-events: none; font-size: 13px; color: #9ca3af; padding: 0 4px; }
+  .hud b { font-family: SiteSerif, Georgia, serif; font-weight: 400; font-size: 34px; color: #fff; line-height: 1; margin-right: 6px; }
+  .hud .fell b { font-size: 22px; color: #d1d5db; }
+  .bar { position: absolute; left: 4px; right: 4px; top: 54px; height: 2px; background: #2c2c2c; border-radius: 2px; pointer-events: none; }
+  .bar i { display: block; height: 100%; width: 100%; background: #e5e7eb; border-radius: 2px; transform-origin: left; }
+
+  .screen { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 0 20px 40px; background: rgba(26,26,26,.78); }
+  .screen[hidden] { display: none; }
+  .screen img { width: 74px; height: auto; margin-bottom: 14px; }
+  .screen h1 { font-family: SiteSerif, Georgia, serif; font-weight: 400; font-size: 44px; line-height: 1; color: #fff; }
+  .screen p { margin-top: 12px; font-size: 14px; line-height: 1.6; color: #9ca3af; max-width: 300px; }
+  .screen p.big { font-family: SiteSerif, Georgia, serif; font-size: 22px; line-height: 1.35; color: #e5e7eb; }
+  .screen button { margin-top: 24px; font: inherit; font-size: 15px; padding: 12px 26px; border-radius: 999px; border: 0;
+    background: #f4efe6; color: #1a1a1a; cursor: pointer; }
+  .screen .best { margin-top: 14px; font-size: 12px; color: #6b7280; }
+  .hint { position: absolute; bottom: 18px; left: 0; right: 0; display: flex; justify-content: space-between; padding: 0 10px;
+    font-size: 12px; color: #6b7280; pointer-events: none; transition: opacity .6s; }
+</style>
+</head>
+<body>
+
+<nav class="topnav"><div class="tabs"><a href="/keep-fucking-going/">keep going</a><a href="/keep-fucking-going/failed/">failures</a><a href="/keep-fucking-going/pages/">pages</a><a href="/keep-fucking-going/play/" class="on">play</a></div></nav>
+
+<div id="wrap">
+  <canvas id="g"></canvas>
+  <div class="hud"><span><b id="steps">0</b>steps</span><span class="fell"><b id="fell">0</b>fell</span></div>
+  <div class="bar"><i id="time"></i></div>
+  <div class="hint" id="hint"><span>← tap left</span><span>tap right →</span></div>
+
+  <div class="screen" id="start">
+    <img src="/images/cat-mark.png" alt="" width="74" height="74">
+    <h1>keep climbing</h1>
+    <p>tap left or right to climb the next step. you'll fall sometimes. that's fine. keep going.</p>
+    <button type="button" id="go">start climbing</button>
+    <div class="best" id="best0"></div>
+  </div>
+
+  <div class="screen" id="end" hidden>
+    <img src="/images/cat-mark.png" alt="" width="74" height="74">
+    <p class="big" id="sum"></p>
+    <p id="sub"></p>
+    <button type="button" id="again">climb again</button>
+    <div class="best" id="best1"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var cv = document.getElementById('g'), x = cv.getContext('2d'), wrap = document.getElementById('wrap');
+  var $ = function (id) { return document.getElementById(id); };
+  var cat = new Image(); cat.src = '/images/cat-mark.png';
+  var W, H, D, STEP_X = 52, STEP_Y = 46, DUR = 45;
+  var ledges, idx, top, fell, t0, playing = false, anim = null, stun = 0, cam = 0, msg = null, last = 0;
+  var best = +localStorage.getItem('kc-best') || 0;
+
+  function size() {
+    var r = wrap.getBoundingClientRect(); D = Math.min(devicePixelRatio || 1, 2);
+    W = r.width; H = r.height; cv.width = W * D; cv.height = H * D; x.setTransform(D, 0, 0, D, 0, 0);
+    STEP_X = Math.min(60, W / 7);
+  }
+  addEventListener('resize', size); size();
+
+  // basamaklar: her biri bir öncekinin solunda ya da sağında; ekran kenarına gelince yön döner
+  function more(n) {
+    for (var i = 0; i < n; i++) {
+      var p = ledges[ledges.length - 1], d = Math.random() < .5 ? -1 : 1;
+      var lim = Math.floor((W / 2 - 40) / STEP_X);
+      if (Math.abs(p.c + d) > lim) d = -d;
+      ledges.push({ c: p.c + d, d: d });
+    }
+  }
+  function reset() {
+    ledges = [{ c: 0, d: 0 }]; more(60); idx = 0; top = 0; fell = 0; stun = 0; cam = 0; anim = null; msg = null;
+    $('steps').textContent = 0; $('fell').textContent = 0; $('hint').style.opacity = 1;
+  }
+  function pos(i) { return { x: W / 2 + ledges[i].c * STEP_X, y: H * .68 - i * STEP_Y }; }
+
+  function input(dir) {
+    if (!playing || stun > 0 || anim) return;
+    $('hint').style.opacity = 0;
+    var next = ledges[idx + 1];
+    if (next.d === dir) {
+      anim = { from: idx, to: idx + 1, t: 0, ok: true }; idx++;
+      if (idx > top) { top = idx; $('steps').textContent = top; if (top % 25 === 0) say(top + ' steps. still going.'); }
+      if (ledges.length - idx < 30) more(40);
+    } else {
+      // yanlış taraf: düşer, 2 basamak geri, kısa bir sersemleme; oyun bitmez
+      var to = Math.max(0, idx - 2);
+      anim = { from: idx, to: to, t: 0, ok: false, dir: dir }; idx = to; fell++; stun = .45;
+      $('fell').textContent = fell;
+      if (fell === 1) say('fell. it happens.'); else if (fell % 5 === 0) say('fell ' + fell + ' times. still here.');
+      if (navigator.vibrate) navigator.vibrate(30);
+    }
+  }
+  function say(t) { msg = { t: t, a: 2.2 }; }
+
+  wrap.addEventListener('pointerdown', function (e) {
+    if (e.target.closest('button')) return;
+    var r = wrap.getBoundingClientRect(); input(e.clientX - r.left < r.width / 2 ? -1 : 1); e.preventDefault();
+  });
+  addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowLeft' || e.key === 'a') input(-1);
+    else if (e.key === 'ArrowRight' || e.key === 'd') input(1);
+  });
+
+  function begin() {
+    reset(); playing = true; t0 = performance.now();
+    $('start').hidden = true; $('end').hidden = true;
+  }
+  function finish() {
+    playing = false;
+    if (top > best) { best = top; localStorage.setItem('kc-best', best); }
+    $('sum').textContent = fell ? 'you fell ' + fell + (fell === 1 ? ' time.' : ' times.') + ' still climbed ' + top + ' steps.'
+                                : 'you climbed ' + top + ' steps without falling once.';
+    $('sub').textContent = fell ? 'falling is part of it. what matters is that you kept going.' : 'next time, try going faster. falling is allowed.';
+    $('best1').textContent = 'your best: ' + best + ' steps';
+    $('end').hidden = false;
+  }
+  if (best) $('best0').textContent = 'your best: ' + best + ' steps';
+  $('go').onclick = begin; $('again').onclick = begin;
+
+  function draw(now) {
+    requestAnimationFrame(draw);
+    var dt = Math.min((now - last) / 1000, .05); last = now;
+    if (!ledges) return;
+    if (playing) {
+      var left = 1 - (now - t0) / 1000 / DUR;
+      $('time').style.transform = 'scaleX(' + Math.max(0, left) + ')';
+      if (left <= 0) finish();
+    }
+    if (stun > 0) stun -= dt;
+
+    // şino'nun konumu (zıplama / düşme animasyonu)
+    var sx, sy, rot = 0;
+    if (anim) {
+      anim.t += dt / (anim.ok ? .12 : .38);
+      var k = Math.min(1, anim.t), a = pos(anim.from), b = pos(anim.to);
+      if (anim.ok) { sx = a.x + (b.x - a.x) * k; sy = a.y + (b.y - a.y) * k - Math.sin(k * Math.PI) * 14; }
+      else { // önce yanlış tarafa savrulur, sonra aşağı düşer
+        var ox = a.x + anim.dir * STEP_X * .6;
+        if (k < .3) { var q = k / .3; sx = a.x + (ox - a.x) * q; sy = a.y - Math.sin(q * Math.PI / 2) * 10; }
+        else { var q2 = (k - .3) / .7; sx = ox + (b.x - ox) * q2; sy = a.y - 10 + (b.y - a.y + 10) * q2 * q2; }
+        rot = anim.dir * k * 6.28;
+      }
+      if (anim.t >= 1) anim = null;
+    } else { var p = pos(idx); sx = p.x; sy = p.y; }
+
+    // kamera şino'yu yumuşakça takip eder
+    var target = idx * STEP_Y; cam += (target - cam) * Math.min(1, dt * 8);
+
+    x.clearRect(0, 0, W, H);
+    // basamaklar
+    var from = Math.max(0, idx - 12), to = Math.min(ledges.length - 1, idx + 18);
+    for (var i = from; i <= to; i++) {
+      var p2 = pos(i), y = p2.y + cam;
+      if (y < -20 || y > H + 20) continue;
+      var reached = i <= top;
+      x.fillStyle = reached ? '#e5e7eb' : '#4b4f56';
+      x.globalAlpha = i === idx + 1 ? 1 : (reached ? .55 : .9);
+      x.fillRect(p2.x - STEP_X * .42, y + 13, STEP_X * .84, 3);
+      if (i > 0 && i % 25 === 0) { x.globalAlpha = .5; x.fillStyle = '#9ca3af'; x.font = '11px Helvetica, Arial'; x.textAlign = 'center'; x.fillText(i, p2.x, y + 32); }
+    }
+    x.globalAlpha = 1;
+    // şino
+    var S = 34;
+    x.save(); x.translate(sx, sy + cam); x.rotate(rot);
+    if (stun > 0 && Math.floor(stun * 20) % 2) x.globalAlpha = .5;
+    if (cat.complete) x.drawImage(cat, -S / 2, -S / 2 - 4, S, S);
+    x.restore(); x.globalAlpha = 1;
+
+    // kısa mesaj ("fell. it happens." vb.)
+    if (msg) {
+      msg.a -= dt; x.globalAlpha = Math.max(0, Math.min(1, msg.a));
+      x.fillStyle = '#e5e7eb'; x.textAlign = 'center'; x.font = 'italic 20px SiteSerif, Georgia, serif';
+      x.fillText(msg.t, W / 2, H * .3); x.globalAlpha = 1;
+      if (msg.a <= 0) msg = null;
+    }
+  }
+  reset(); requestAnimationFrame(function (t) { last = t; draw(t); });
+})();
+</script>
+<script src="/site.js?v=14"></script>
+</body>
+</html>
