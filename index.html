@@ -116,12 +116,14 @@
   .items .org { color: #f3f4f6; letter-spacing: .02em; display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .items .org .x { color: #6b7280; }
   /* yga: turuncu küçük işaret (yga'nın rengi) → yga.org.tr ; sani şener vakfı → instagram */
-  .items .org-a { display: inline-flex; align-items: center; gap: 6px; color: #f3f4f6; text-decoration: none; border-bottom: 1px solid #3a3a3a; padding-bottom: 1px; transition: border-color .15s, color .15s; }
-  .items .org-a:hover { border-color: #9ca3af; color: #fff; }
-  .items .org-a.yga { border: 0; gap: 4px; color: #f4a259; font-size: 13px; }
-  .items .org-a.yga b { background: #f39200; color: #fff; font: 700 12.5px/1 "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .04em; padding: 5px 7px 4px; border-radius: 6px; }
-  .items .org-a.yga:hover b { background: #ff9f1a; }
-  .items .org-a svg { width: 14px; height: 14px; margin: 0; color: #9ca3af; flex: none; }
+  /* yga ve sani şener vakfı: resmi logolar (yga beyaz yazı, ssv beyaz-altın kuş, şeffaf), tıklanınca yga sitesi / vakfın instagramı */
+  .items .org-a { display: inline-flex; align-items: center; gap: 8px; color: #e5e7eb; text-decoration: none; opacity: .88; transition: opacity .15s; }
+  .items .org-a:hover { opacity: 1; }
+  .items .org-a img { display: block; width: auto; }
+  .items .org-a.yga img { height: 15px; }
+  .items .org-a.ssv img { height: 24px; margin-top: -3px; }
+  .items .org-a.ssv span { font-size: 14px; letter-spacing: .02em; border-bottom: 1px solid #3a3a3a; padding-bottom: 1px; }
+  .items .org-a.ssv:hover span { border-color: #9ca3af; }
   .items .now { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: #a8c3ad; }
   .items .now::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #7faf8a; box-shadow: 0 0 0 3px #7faf8a26; }
   .items .what { margin-top: 14px; font-size: 16px; line-height: 1.7; color: #9ca3af; max-width: 58ch; }
@@ -213,7 +215,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8.5 13.9L7 22l5-3 5 3-1.5-8.1"/></svg>
         <div class="ach">
           <h3 class="serif">vicdanlı bilim gönüllüsü scholar</h3>
-          <p class="meta-line"><span class="org"><a class="org-a yga" href="https://yga.org.tr/" target="_blank" rel="noopener noreferrer" aria-label="yga website"><b>yga</b>↗</a><span class="x">×</span><a class="org-a ssv" href="https://www.instagram.com/sanisenervakfi/" target="_blank" rel="noopener noreferrer" aria-label="sani şener vakfı on instagram">sani şener vakfı<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.6" cy="6.4" r="1" fill="currentColor" stroke="none"/></svg></a></span><span class="now">ongoing</span></p>
+          <p class="meta-line"><span class="org"><a class="org-a yga" href="https://yga.org.tr/" target="_blank" rel="noopener noreferrer" title="yga"><img src="./images/yga-white.png" alt="yga" width="61" height="21"></a><span class="x">×</span><a class="org-a ssv" href="https://www.instagram.com/sanisenervakfi/" target="_blank" rel="noopener noreferrer" title="sani şener vakfı on instagram"><img src="./images/ssv-bird.png" alt="" width="40" height="27"><span>sani şener vakfı</span></a></span><span class="now">ongoing</span></p>
           <p class="what">working on <strong>equal access to education</strong> for children in disadvantaged regions of türkiye, and building a <strong>mentorship programme</strong> that connects them with first-generation university students, to be scaled nationwide.</p>
           <a class="ext" href="https://bilimgonullusussv.yga.org.tr/" target="_blank" rel="noopener noreferrer">programme website ↗</a>
         </div>
