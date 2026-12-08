@@ -53,3 +53,7 @@
 }
 .intro .eksi { color: #81c14b; }
 
+
+/* şu sıralar okunan kitap: sadece bir satır, link/buton yok (kitap değişince index.html'deki .now-reading satırını değiştir) */
+.intro .now-reading { margin-top: 22px; font-size: 13px; line-height: 1.5; color: #6b7280; font-style: normal; }
+.intro .now-reading em { font-family: SiteSerif, Georgia, serif; font-style: italic; font-size: 19px; color: #e5e7eb; padding: 0 2px; }
