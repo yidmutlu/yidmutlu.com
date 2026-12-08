@@ -191,11 +191,16 @@ html { scroll-behavior: smooth; }
 .has-follow .live:not(.has24) .live-tip { display: none; }
 .has-follow .live:hover .live-tip, .has-follow .live.open .live-tip, .has-follow .live:focus-visible .live-tip { opacity: 1; transform: none; }
 /* en üst satırda "leave şino a note" kapsülü (site.js): notlara inmeden önce görülsün diye. Krem renk = şino'nun balonu */
-.has-follow .sn-chip { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px 4px 6px; border-radius: 999px;
-  background: #f1ede4; color: #1a1a1a !important; text-decoration: none !important; font: 600 12.5px/1 "Helvetica Neue", Helvetica, Arial, sans-serif;
-  white-space: nowrap; transition: background .15s; -webkit-tap-highlight-color: transparent; }
-.has-follow .sn-chip:hover { background: #fff; }
-.has-follow .sn-chip img { width: 18px; height: 18px; flex: none; }
+/* 2026-12-09: "şino konuşuyor" tasarımı: solda şino'nun kafası, yanında ondan çıkan küçük krem konuşma balonu */
+.has-follow .sn-chip { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; color: #1a1a1a !important; text-decoration: none !important;
+  font: 600 12.5px/1.15 "Helvetica Neue", Helvetica, Arial, sans-serif; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+.has-follow .sn-chip img { width: 30px; height: 30px; flex: none; filter: drop-shadow(0 2px 3px #0006); transition: transform .2s; }
+.has-follow .sn-chip .sn-bub { position: relative; background: #f1ede4; padding: 6px 12px 6px 11px; border-radius: 12px 12px 12px 4px; transition: background .15s; }
+.has-follow .sn-chip .sn-bub::before { content: ""; position: absolute; left: -5px; bottom: 6px; border: 5px solid transparent; border-right-color: #f1ede4; border-left: 0; transition: border-color .15s; }
+.has-follow .sn-chip .sn-bub small { display: block; font-weight: 400; font-size: 10.5px; color: #6b5a3e; margin-top: 2px; }
+.has-follow .sn-chip:hover .sn-bub { background: #fff; }
+.has-follow .sn-chip:hover .sn-bub::before { border-right-color: #fff; }
+.has-follow .sn-chip:hover img { transform: rotate(-6deg); }
 .has-follow .sn-chip + .live, .has-follow .live + .sn-chip { margin-left: 8px; }
 .has-follow .sn-chip + .follow { margin-left: 6px; }
 @keyframes live-pulse { 50% { box-shadow: 0 0 0 6px #7faf8a10; } }
@@ -203,7 +208,7 @@ html { scroll-behavior: smooth; }
   .has-follow .live { margin-left: 0; order: 2; }          /* telefonda ikonların yanında, aynı satırda */
   .has-follow .live + .follow { width: auto; margin-left: 4px; }
   .live-tip { right: auto; left: 0; }
-  .has-follow .sn-chip { order: 3; margin-left: 0; padding: 6px 14px 6px 7px; font-size: 13px; }
+  .has-follow .sn-chip { order: 3; margin-left: 0; font-size: 13px; }
 }
 /* /canlı sayaç */
 
