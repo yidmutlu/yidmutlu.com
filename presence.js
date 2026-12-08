@@ -9,14 +9,12 @@
     "visits" tablosuna yazılır; sayı visitors_24h() fonksiyonundan gelir. Kurulum: tools/supabase-kurulum.sql
   - URL / anahtar boşsa sayaç hiç görünmez, site normal çalışır.
 
-  Önizleme: adrese ?live-demo eklenirse sahte sayılar gösterir (sadece görünümü denemek için).
 */
 var SUPABASE_URL = "https://woimoagfimtsfguiqtyp.supabase.co";       // örn: https://abcdefgh.supabase.co
 var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndvaW1vYWdmaW10c2ZndWlxdHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2Nzg4MjgsImV4cCI6MjExMjI1NDgyOH0.Nc0BhOh-bMpAJ0qLhe7Bbhcjrw43CfxqdTW5w9efUhM";  // "anon public" / "publishable" anahtar
 
 (function () {
-  var demo = /[?&]live-demo/.test(location.search);
-  if (!demo && (!SUPABASE_URL || !SUPABASE_ANON_KEY)) return;
+  if ((!SUPABASE_URL || !SUPABASE_ANON_KEY)) return;
 
   // yer: sosyal ikonların hemen solu (alt sayfalarda .follow var; about'ta yok → sayaç da yok)
   var follow = document.querySelector('.has-follow .follow');
@@ -40,13 +38,16 @@ var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYm
   function showLive(n) { num.textContent = n; pill.querySelector('.verb').textContent = (n === 1 ? 'keeps' : 'keep') + ' going right now'; pill.hidden = false; }
   function show24(n) { n24.textContent = n; pill.querySelector('.w24').textContent = n === 1 ? 'person has' : 'people have'; pill.classList.add('has24'); }  // sayı gelmezse ipucu hiç görünmez
 
-  if (demo) { showLive(1); show24(184); return; }
 
   var s = document.createElement('script');
-  s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+  s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0';
+  s.crossOrigin = 'anonymous';
+  s.integrity = 'sha384-WNkkpSDVun++lc5olg6hk3UJoG6WIndnfdfLtjOTYBJYWqroRMUETn46wGgXAmM5';
   s.onload = function () {
     try {
-      var client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      var client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+        auth: { persistSession: false, detectSessionInUrl: false, autoRefreshToken: false }
+      });
 
       // 1) şu an sitede olanlar
       var tab = Math.random().toString(36).slice(2) + Date.now().toString(36);
@@ -55,7 +56,7 @@ var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYm
         showLive(Math.max(1, Object.keys(ch.presenceState()).length));
       });
       ch.subscribe(function (status) {
-        if (status === 'SUBSCRIBED') ch.track({ p: location.pathname });
+        if (status === 'SUBSCRIBED') ch.track({ online: true });
       });
 
       // 2) son 24 saat: cihaz başına rastgele kimlik, saatte en fazla bir kayıt
@@ -66,7 +67,8 @@ var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYm
         last = +localStorage.getItem('ym-v-t') || 0;
       } catch (e) { visitor = tab; }
       var write = Date.now() - last > 3600 * 1000
-        ? client.from('visits').insert({ visitor: visitor, path: location.pathname }).then(function () {
+        ? client.from('visits').insert({ visitor: visitor }).then(function (result) {
+            if (result.error) return;
             try { localStorage.setItem('ym-v-t', String(Date.now())); } catch (e) {}
           })
         : Promise.resolve();
