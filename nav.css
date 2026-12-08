@@ -215,6 +215,37 @@ html { scroll-behavior: smooth; }
 .sn-more[hidden] { display: none; }
 @media (max-width: 420px) { .sn-write button { padding: 0 13px; font-size: 13.5px; } .sn-bubble { font-size: 15px; } }
 
+/* keep going galerisinin ARASINDA şino kartları (notes.js + columns.js kgGallery): krem mektuplar + "your turn" kartı */
+.kg-card { border-radius: 8px; padding: 16px 16px 14px; box-shadow: 0 4px 6px -1px #0000001a, 0 2px 4px -2px #0000001a; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.kg-letter { background: #f1ede4; color: #1a1a1a; }
+.kg-letter.fresh { box-shadow: 0 0 0 2px #7faf8a; }
+.kg-l-text { margin: 0 0 12px; font: 500 16px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif; overflow-wrap: anywhere; white-space: pre-line; }
+.kg-letter .sn-by { color: #8a7d66; }
+.kg-letter .sn-by b { color: #6b5a3e; }
+.kg-write { background: #1f1f1f; border: 1px dashed #3a3a3a; display: flex; flex-direction: column; gap: 14px; }
+.kg-w-top { display: flex; align-items: center; gap: 12px; }
+.kg-write .sn-av { width: 60px; height: 56px; }
+.kg-write .sn-av img { width: 60px; height: 56px; }
+.kg-write .sn-cap { left: 11px; top: -13px; width: 38px; }
+.kg-w1 { margin: 0; font: 600 17px/1.2 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #f3f4f6; }
+.kg-w2 { margin: 4px 0 0; font-size: 14px; line-height: 1.5; color: #9ca3af; }
+.kg-w-btn { align-self: flex-start; height: 42px; padding: 0 18px; border: 0; border-radius: 999px; background: #f1ede4; color: #111;
+  font: 600 14px "Helvetica Neue", Helvetica, Arial, sans-serif; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.kg-w-btn:hover { background: #fff; }
+
+/* yerinde açılan yazma penceresi: telefonda alttan, bilgisayarda ortada */
+html.sn-open, html.sn-open body { overflow: hidden; }
+.sn-sheet-wrap { position: fixed; inset: 0; z-index: 9500; }
+.sn-sheet-wrap[hidden] { display: none; }
+.sn-back { position: absolute; inset: 0; background: #000b; }
+.sn-sheet { position: absolute; left: 10px; right: 10px; bottom: 10px; max-width: 520px; margin: 0 auto; box-sizing: border-box;
+  padding: 20px 16px calc(16px + env(safe-area-inset-bottom, 0px)); background: #1a1a1a; border: 1px solid #2c2c2c; border-radius: 20px;
+  box-shadow: 0 -10px 40px #000c; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.sn-sheet .sn-sino { padding-right: 34px; }
+.sn-x { position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: #262626; color: #d1d5db;
+  font-size: 20px; line-height: 1; cursor: pointer; }
+@media (min-width: 761px) { .sn-sheet { bottom: auto; top: 50%; transform: translateY(-50%); } }
+
 /* Giriş ("yükleniyor"): siteyi her açışta ve yenilemede çıkar; site içi menü geçişlerinde çıkmaz
    (karar sayfaların başındaki küçük betikte: html'e .intro ekler). Toplam 1.45 sn.
    Kedi (images/cat-splash.webp) halkanın ortasında YERİNDE kalır, sadece hafifçe "nefes alır"; etrafında kısa bir yay
