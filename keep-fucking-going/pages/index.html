@@ -99,6 +99,25 @@
     <button class="pg paper" type="button" aria-label="open page 56"><img src="/pages-that-stayed-with-me/p/s-57.webp" alt="a page that stayed with me" width="828" height="1204" loading="lazy" decoding="async"></button>
     <button class="pg" type="button" aria-label="open page 57"><img src="/pages-that-stayed-with-me/p/s-58.webp" alt="a page that stayed with me" width="828" height="1210" loading="lazy" decoding="async"></button>
   </div>
+  <script>
+  /* sütun düzeni HEMEN burada, sayfa çizilmeden önce kurulur (2026-12-09: eskiden viewer.js sayfa sonunda kuruyordu;
+     yenilemede sayfa önce kısacık tek satır çizilip sonra uzayınca kaydırma yeri kayıyordu). viewer.js boyut değişince bunu çağırır. */
+  (function () {
+    var grid = document.querySelector('.grid'), pages = window.pgPages = Array.prototype.slice.call(grid.querySelectorAll('.pg')), ncol = 0;
+    window.pgLayout = function () {
+      var w = window.innerWidth, n = w < 640 ? 1 : w < 1000 ? 2 : 3;
+      if (n === ncol) return; ncol = n;
+      var cols = [], hs = [];
+      for (var c = 0; c < n; c++) { var d = document.createElement('div'); d.className = 'col'; cols.push(d); hs.push(0); }
+      pages.forEach(function (p) {
+        var im = p.querySelector('img'), r = (+im.getAttribute('height') || 1) / (+im.getAttribute('width') || 1);
+        var k = hs.indexOf(Math.min.apply(null, hs)); cols[k].appendChild(p); hs[k] += r + 0.06;
+      });
+      grid.textContent = ''; cols.forEach(function (d) { grid.appendChild(d); });
+    };
+    window.pgLayout();
+  })();
+  </script>
 </main>
 
 <div class="viewer" id="viewer" hidden>
@@ -110,7 +129,7 @@
 </div>
 
 
-<script src="/pages-that-stayed-with-me/viewer.js"></script>
+<script src="/pages-that-stayed-with-me/viewer.js?v=2"></script>
 <script src="/presence.js?v=7"></script>
 <script src="/site.js?v=14"></script>
 </body>
