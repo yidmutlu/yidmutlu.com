@@ -98,6 +98,10 @@ main h1.font-fun { font-size: 34px !important; font-style: italic; }
 .kg-note a:hover { color: #d1d5db; }
 html { scroll-behavior: smooth; }
 #sino-notes { scroll-margin-top: 24px; }
+.sino-invite { display: flex; align-items: center; justify-content: center; gap: 7px; margin: 56px auto 0; padding: 0 16px; font: 12.5px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #6b7280; text-align: center; }
+.sino-invite img { width: 16px; height: 16px; flex: none; }
+.sino-invite a { color: #a9b0bb; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: #6b7280; }
+.sino-invite a:hover { color: #d1d5db; }
 
 /* Alt sayfalarda adres satırının sağında sadece sosyal ikonlar (yazısız, çerçevesiz, sade).
    about'ta YOK, bilerek. Telefonda adres satırının altına iner. */
@@ -171,7 +175,7 @@ html { scroll-behavior: smooth; }
 .sn-av { position: relative; width: 72px; height: 67px; flex: none; }
 .sn-av img { width: 72px; height: 67px; object-fit: contain; display: block; }
 .sn-cap { position: absolute; left: 13px; top: -15px; width: 46px; height: auto; transform: rotate(-9deg); filter: drop-shadow(0 2px 2px #0007); }
-.sn-bubble { background: #f1ede4; color: #1a1a1a; border-radius: 16px 16px 16px 4px; padding: 10px 14px 11px; font: italic 17px/1.35 SiteSerif, Georgia, serif; }
+.sn-bubble { background: #f1ede4; color: #1a1a1a; border-radius: 16px 16px 16px 4px; padding: 10px 14px 11px; font: 500 15.5px/1.45 "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: -.005em; }
 .sn-bubble b { display: flex; align-items: center; gap: 5px; margin-bottom: 3px; font: 600 13px "Helvetica Neue", Helvetica, Arial, sans-serif; color: #6b5a3e; letter-spacing: .02em; font-style: normal; }
 .sn-bubble b img { width: 16px; height: 16px; }
 .sn-bubble b span { font-weight: 400; color: #9a8a6c; }
@@ -194,10 +198,11 @@ html { scroll-behavior: smooth; }
 .sn-card { background: #1f1f1f; border: 1px solid #2a2a2a; border-radius: 14px; padding: 13px 15px 11px; }
 .sn-card.fresh { border-color: #4f6b55; }
 .sn-card p { margin: 0 0 9px; font-size: 15px; line-height: 1.5; color: #e5e7eb; overflow-wrap: anywhere; white-space: pre-line; }
-.sn-by { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: #6b7280; }
+.sn-by { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 6px; font-size: 11.5px; line-height: 1.5; color: #6b7280; }
+.sn-by b { font-weight: 400; color: #a8b0b9; font-style: italic; }
 .sn-more { display: block; margin: 14px auto 0; background: none; border: 0; color: #9ca3af; font-size: 13px; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .sn-more[hidden] { display: none; }
-@media (max-width: 420px) { .sn-write button { padding: 0 13px; font-size: 13.5px; } .sn-bubble { font-size: 16px; } }
+@media (max-width: 420px) { .sn-write button { padding: 0 13px; font-size: 13.5px; } .sn-bubble { font-size: 15px; } }
 
 /* Giriş ("yükleniyor"): siteyi her açışta ve yenilemede çıkar; site içi menü geçişlerinde çıkmaz
    (karar sayfaların başındaki küçük betikte: html'e .intro ekler). Toplam 1.45 sn.

@@ -24,12 +24,24 @@
     var d = Math.floor(h / 24); if (d < 30) return d === 1 ? '1 day ago' : d + ' days ago';
     var mo = Math.floor(d / 30); return mo < 12 ? (mo === 1 ? '1 month ago' : mo + ' months ago') : Math.floor(mo / 12) + 'y ago';
   }
+  // her nota temaya uygun bir takma ad: yazısından türetilir, hep aynı kalır (kimlik bilgisi değil)
+  var ADJ = ['stubborn', 'sleepy', 'quiet', 'brave', 'tired', 'hopeful', 'restless', 'gentle', 'curious', 'patient', 'soft-spoken',
+    'half-awake', 'unbothered', 'slow but steady', 'still-trying', 'rainy-day', 'midnight', 'second-chance', 'late-blooming', 'clumsy'];
+  var NOUN = ['sunflower', 'climber', 'night owl', 'wanderer', 'beginner', 'dreamer', 'indoor cat', 'paper plane', 'lighthouse',
+    'early riser', 'tea drinker', 'bookworm', 'runner', 'stargazer', 'small step', 'comeback kid', 'kite', 'snail', 'astronaut', 'pigeon'];
+  function nick(t) {
+    var h = 2166136261; for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); }
+    h = h >>> 0;
+    var a = ADJ[h % ADJ.length], n = NOUN[Math.floor(h / ADJ.length) % NOUN.length];
+    return (/^[aeiou]/.test(a) ? 'an ' : 'a ') + a + ' ' + n;
+  }
   function card(n, fresh) {
     var c = document.createElement('div'); c.className = 'sn-card' + (fresh ? ' fresh' : '');
     var p = document.createElement('p'); p.textContent = n.body; c.appendChild(p);
     var by = document.createElement('div'); by.className = 'sn-by';
     var i = document.createElement('img'); i.src = '/images/cat-mark.png'; i.alt = ''; i.width = 14; i.height = 14; by.appendChild(i);
-    by.appendChild(document.createTextNode('delivered by şino · ' + ago(n.created_at)));
+    var who = document.createElement('b'); who.textContent = 'from ' + nick(n.body); by.appendChild(who);
+    by.appendChild(document.createTextNode(' · delivered by şino · ' + ago(n.created_at)));
     c.appendChild(by); return c;
   }
   function render() {
