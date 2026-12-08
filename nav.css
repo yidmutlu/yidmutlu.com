@@ -112,7 +112,16 @@ main h1.font-fun { font-size: 34px !important; font-style: italic; }
 .to-top.show { opacity: 1; transform: none; }
 .to-top:not(.show) { pointer-events: none; }
 .to-top:hover { color: #fff; border-color: #555; }
-@media (min-width: 761px) { .to-top { right: 28px; bottom: 28px; width: 46px; height: 46px; } }
+.to-top span { display: none; }
+/* bilgisayarda alt ortada, yazılı kapsül: ne işe yaradığı hemen anlaşılsın (kullanıcı istedi) */
+@media (min-width: 761px) {
+  .to-top { right: auto; left: 50%; bottom: 26px; width: auto; height: 40px; padding: 0 18px 0 14px; gap: 8px;
+    border-radius: 999px; transform: translate(-50%, 8px); box-shadow: 0 8px 24px #0009; color: #e5e7eb; border-color: #3a3a3a;
+    font: 13px/1 "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .01em; }
+  .to-top.show { transform: translate(-50%, 0); }
+  .to-top span { display: inline; }
+  .to-top svg { width: 14px; height: 14px; }
+}
 
 /* Her alt sayfanın en altında küçük imza */
 .sitefoot { padding: 64px 0 8px; text-align: center; font: 12px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #4b5563; letter-spacing: .02em; }
