@@ -138,6 +138,8 @@ html { scroll-behavior: smooth; }
   .to-top.show { transform: translate(-50%, 0); }
   .to-top span { display: inline; }
   .to-top svg { width: 14px; height: 14px; }
+  /* alttaki kapsül sayfanın son satırının (imza, şino satırı) üstüne binmesin */
+  body { padding-bottom: 76px !important; }
 }
 
 /* Her alt sayfanın en altında küçük imza */
@@ -161,11 +163,20 @@ html { scroll-behavior: smooth; }
 .live-tip b { color: #fff; font-weight: 600; }
 .has-follow .live:not(.has24) .live-tip { display: none; }
 .has-follow .live:hover .live-tip, .has-follow .live.open .live-tip, .has-follow .live:focus-visible .live-tip { opacity: 1; transform: none; }
+/* en üst satırda "leave şino a note" kapsülü (site.js): notlara inmeden önce görülsün diye. Krem renk = şino'nun balonu */
+.has-follow .sn-chip { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px 4px 6px; border-radius: 999px;
+  background: #f1ede4; color: #1a1a1a !important; text-decoration: none !important; font: 600 12.5px/1 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  white-space: nowrap; transition: background .15s; -webkit-tap-highlight-color: transparent; }
+.has-follow .sn-chip:hover { background: #fff; }
+.has-follow .sn-chip img { width: 18px; height: 18px; flex: none; }
+.has-follow .sn-chip + .live, .has-follow .live + .sn-chip { margin-left: 8px; }
+.has-follow .sn-chip + .follow { margin-left: 6px; }
 @keyframes live-pulse { 50% { box-shadow: 0 0 0 6px #7faf8a10; } }
 @media (max-width: 640px) {
   .has-follow .live { margin-left: 0; order: 2; }          /* telefonda ikonların yanında, aynı satırda */
   .has-follow .live + .follow { width: auto; margin-left: 4px; }
   .live-tip { right: auto; left: 0; }
+  .has-follow .sn-chip { order: 3; margin-left: 0; padding: 6px 14px 6px 7px; font-size: 13px; }
 }
 /* /canlı sayaç */
 
