@@ -20,6 +20,7 @@
   items.sort(function (a, b) { return a.key - b.key; });
 
   function ratio(el) {
+    if (el.dataset && el.dataset.ratio) return +el.dataset.ratio; // şino kartları (notes.js)
     var m = el.tagName === 'IMG' || el.tagName === 'VIDEO' ? el : el.querySelector('img,video');
     var w = m && +m.getAttribute('width'), h = m && +m.getAttribute('height');
     return w && h ? h / w : 1;
@@ -56,6 +57,20 @@
     });
     wrap.replaceChildren.apply(wrap, newCols);
   }
+
+  // notes.js için: galeriye kart ekle. n = kaçıncı görselden sonra (1'den başlar). Sıra korunur, düzen yeniden kurulur.
+  var originals = items.slice(), extra = 0;
+  window.kgGallery = {
+    count: originals.length,
+    insertAfter: function (n, el, r) {
+      var base = originals[Math.max(0, Math.min(originals.length, n) - 1)];
+      el.dataset.ratio = r || 0.6;
+      extra += 0.001;
+      items.push({ el: el, key: (base ? base.key : 0) + 0.3 + extra });
+      items.sort(function (a, b) { return a.key - b.key; });
+      current = 0; layout();
+    }
+  };
 
   if (btnOut) btnOut.addEventListener('click', function () { if (count() < MAX) { offset++; layout(); } });
   if (btnIn) btnIn.addEventListener('click', function () { if (count() > MIN) { offset--; layout(); } });
