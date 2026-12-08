@@ -68,7 +68,7 @@ main h1.font-fun { font-size: 34px !important; font-style: italic; }
 @media (max-width: 520px) {
   .topnav { flex-wrap: wrap; row-gap: 12px; }
   .topnav .tabs a.on::after { bottom: -5px; }
-  /* "times i've failed" uzun: telefonda menü tek satıra sığsın; çok dar ekranda alt satıra kayar, taşmaz */
+  /* 5 sekme telefonda tek satıra sığsın (yazı boyu aynı); çok dar ekranda alt satıra kayar, taşmaz */
   .topnav .tabs { gap: 6px 11px; flex-wrap: wrap; font-size: 12.5px; }
 }
 
@@ -149,7 +149,8 @@ main h1.font-fun { font-size: 34px !important; font-style: italic; }
 @property --arc { syntax: "<percentage>"; inherits: false; initial-value: 16%; }
 html.intro { --cw: 100px; --ch: 93px; --r: 74px; }
 @media (max-width: 640px) { html.intro { --cw: 86px; --ch: 80px; --r: 64px; } }
-html.intro::before { content: ""; position: fixed; inset: 0; z-index: 9998; pointer-events: none;
+/* inset alt-üst -25vh: telefonda adres çubuğu kayınca altta şerit açılmasın (eşit taştığı için halka yine tam ortada) */
+html.intro::before { content: ""; position: fixed; inset: -25vh 0; z-index: 9998; pointer-events: none;
   background:
     radial-gradient(circle at 50% 50%, #1a1a1a 0 calc(var(--r) - 1px), transparent var(--r)),
     radial-gradient(circle at 50% 50%, transparent 0 calc(var(--r) + 1px), #1a1a1a calc(var(--r) + 2px)),
