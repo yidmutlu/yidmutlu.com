@@ -32,6 +32,18 @@
   update();
   b.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }); });
 
+  // En üst satırda (adres + sayaç + ikonlar) "leave şino a note" kapsülü: notlar sayfanın altında, buradan tek dokunuşla gidilir.
+  (function () {
+    var follow = document.querySelector('.has-follow .follow');
+    if (!follow) return;
+    var kfg = location.pathname.indexOf('/keep-fucking-going/') === 0;
+    var a = document.createElement('a');
+    a.className = 'sn-chip';
+    a.href = document.getElementById('sino-notes') ? '#sino-notes' : (kfg ? '/keep-fucking-going/failed/' : '/how-many-times-ive-failed-so-far/') + '#sino-notes';
+    a.innerHTML = '<img src="/images/cat-mark.png" alt="" width="18" height="18">leave şino a note';
+    follow.parentNode.insertBefore(a, follow);
+  })();
+
   // Şino davet satırı: notların olmadığı her sayfanın altında (imzanın üstünde) küçük bir satır, failures'daki notlara götürür.
   // Discord sürümünde (/keep-fucking-going/) kendi failed sayfasına gider. 404'te çıkmaz.
   (function () {
