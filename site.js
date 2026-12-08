@@ -57,4 +57,80 @@
     if (foot) foot.parentNode.insertBefore(p, foot);
     else { var m = document.querySelector('main'); if (m) m.appendChild(p); }
   })();
+
+  // Kar (kullanıcı isteği, 2026-12-08; 4. deneme, kullanıcı "sana bıraktım" dedi): about (ana sayfa) HARİÇ her sayfada.
+  // Gerçek kış karı: yuvarlak, yumuşak taneler, üç derinlik katmanı (uzakta çok sayıda küçük ve yavaş, önde az sayıda
+  // iri ve bulanık), hafif değişen rüzgâr; tanelerin bir kısmı ışığı yakalayıp hafifçe parlar. Tıklamaları engellemez.
+  // Kapatmak için bu bloğu sil (ve html'lerde site.js?v=N'yi artır).
+  (function () {
+    var p = location.pathname.replace(/index\.html$/, '');
+    if (p === '/') return;
+    // Telefonu yormasın: sayfa yüklendikten (ve giriş ekranı bittikten) SONRA başlar; telefonda 1x çözünürlük,
+    // saniyede 30 kare, en fazla 70 tane; her tane önceden çizilmiş tek bir resmin kopyası (çok ucuz).
+    var mobile = matchMedia('(max-width: 820px), (pointer: coarse)').matches;
+    var weak = (navigator.hardwareConcurrency || 4) <= 2 || (navigator.connection && navigator.connection.saveData);
+    function sprite(soft) {
+      var s = document.createElement('canvas'), N = 64; s.width = s.height = N;
+      var g = s.getContext('2d'), gr = g.createRadialGradient(N / 2, N / 2, 0, N / 2, N / 2, N / 2);
+      if (soft) { // önde, odak dışı iri tane
+        gr.addColorStop(0, 'rgba(240,246,255,.75)'); gr.addColorStop(.5, 'rgba(240,246,255,.35)'); gr.addColorStop(1, 'rgba(240,246,255,0)');
+      } else {    // net tane: dolu çekirdek + ince ışıltı
+        gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.38, 'rgba(255,255,255,.95)');
+        gr.addColorStop(.55, 'rgba(235,243,255,.35)'); gr.addColorStop(1, 'rgba(235,243,255,0)');
+      }
+      g.fillStyle = gr; g.fillRect(0, 0, N, N); return s;
+    }
+    function start() {
+      var c = document.createElement('canvas');
+      c.setAttribute('aria-hidden', 'true');
+      c.style.cssText = 'position:fixed;left:0;top:0;width:100vw;pointer-events:none;z-index:40;opacity:0;transition:opacity 2s';
+      document.body.appendChild(c);
+      var x = c.getContext('2d'), W = 0, H = 0, D = mobile ? 1 : Math.min(devicePixelRatio || 1, 2), flakes = [];
+      var SHARP = sprite(false), SOFT = sprite(true);
+      function flake(top) {
+        var L = Math.random(), f;
+        if (L < .55)      f = { z: .2, size: 2.5 + Math.random() * 2.5, v: 16 + Math.random() * 10, a: .45 + Math.random() * .25, img: SHARP }; // uzak
+        else if (L < .92) f = { z: .6, size: 5 + Math.random() * 4,     v: 34 + Math.random() * 16, a: .75 + Math.random() * .2,  img: SHARP }; // orta
+        else              f = { z: 1,  size: 16 + Math.random() * (mobile ? 10 : 16), v: 60 + Math.random() * 25, a: .35 + Math.random() * .2, img: SOFT }; // önde, bulanık
+        f.x = Math.random() * (W + 60) - 30; f.y = top ? -f.size : Math.random() * H;
+        f.s = Math.random() * 6.28; f.sw = .4 + Math.random() * .9; f.amp = (6 + Math.random() * 16) * (.5 + f.z);
+        f.tw = Math.random() < .15 ? 1.5 + Math.random() * 2 : 0; f.ph = Math.random() * 6.28;   // ışığı yakalayıp parlayanlar
+        return f;
+      }
+      function size() {
+        // telefonda adres çubuğu kayınca yükseklik değişir; tuvali yalnızca genişlik değişince ya da büyüyünce yeniden kur
+        var w = innerWidth, h = Math.max(innerHeight, mobile ? screen.height || 0 : 0);
+        if (w === W && h <= H) return;
+        W = w; H = h; c.width = W * D; c.height = H * D; c.style.height = H + 'px'; x.setTransform(D, 0, 0, D, 0, 0);
+        var n = Math.round(W * H / (mobile ? 4300 : 6500));
+        n = Math.min(n, mobile ? (weak ? 40 : 70) : 170);
+        while (flakes.length < n) flakes.push(flake(false));
+        flakes.length = n;
+      }
+      size(); addEventListener('resize', size);
+      var last = 0, step = mobile ? 1000 / 30 : 0, time = 0;
+      function tick(t) {
+        requestAnimationFrame(tick);
+        if (t - last < step - 2) return;
+        var dt = Math.min((t - last) / 1000, .1); last = t; time += dt;
+        var wind = 6 + Math.sin(time * .11) * 14 + Math.sin(time * .37) * 6;   // yavaşça değişen rüzgâr
+        x.clearRect(0, 0, W, H);
+        for (var i = 0; i < flakes.length; i++) {
+          var f = flakes[i];
+          f.y += f.v * dt; f.s += dt * f.sw; f.x += wind * (.3 + f.z) * dt;
+          if (f.y > H + f.size) { flakes[i] = flake(true); continue; }
+          if (f.x > W + 30) f.x = -30; else if (f.x < -30) f.x = W + 30;
+          x.globalAlpha = f.tw ? Math.min(1, f.a + .35 * Math.max(0, Math.sin(time * f.tw + f.ph))) : f.a;
+          var h2 = f.size / 2;
+          x.drawImage(f.img, f.x + Math.sin(f.s) * f.amp - h2, f.y - h2, f.size, f.size);
+        }
+      }
+      requestAnimationFrame(function (t) { last = t; c.style.opacity = 1; tick(t); });
+    }
+    function later() {
+      var wait = document.documentElement.classList.contains('intro') ? 1500 : 300;
+      setTimeout(function () { (window.requestIdleCallback || setTimeout)(start, { timeout: 1500 }); }, wait);
+    }
+    if (document.readyState === 'complete') later(); else addEventListener('load', later);
+  })();
 })();
