@@ -70,19 +70,6 @@ main h1.font-fun { font-size: 34px !important; font-style: italic; }
   .topnav .tabs a.on::after { bottom: -5px; }
 }
 
-/* canlı ziyaretçi sayacı (presence.js) */
-.topnav .nav-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.live {
-  display: inline-flex; align-items: center; gap: 7px; flex: none;
-  padding: 6px 11px 6px 10px; border-radius: 999px; background: #0f2a1a; border: 1px solid #14532d;
-  font: 13px "Helvetica Neue", Helvetica, Arial, sans-serif; color: #86efac; white-space: nowrap;
-}
-.live[hidden] { display: none; }
-.live b { color: #4ade80; font-weight: 600; }
-.live i { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; animation: livePulse 2s ease-out infinite; }
-@keyframes livePulse { 0% { box-shadow: 0 0 0 0 #22c55e99; } 100% { box-shadow: 0 0 0 7px #22c55e00; } }
-@media (prefers-reduced-motion: reduce) { .live i { animation: none; } }
-
 /* keep going: tek satırlık sade açıklama */
 .kg-line { margin: -14px 0 26px; font: 14px/1.6 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #6b7280; }
 .kg-line span { color: #d1d5db; }
@@ -114,17 +101,59 @@ main h1.font-fun { font-size: 34px !important; font-style: italic; }
   .follow { margin-left: -7px; width: 100%; }
 }
 
-/* Telefonda aşağı kaydırınca beliren "yukarı çık" butonu (site.js) */
-.to-top { position: fixed; right: 18px; bottom: 22px; z-index: 50; width: 42px; height: 42px; border-radius: 50%;
-  border: 1px solid #333; background: #1a1a1aee; color: #d1d5db; display: none; align-items: center; justify-content: center;
-  opacity: 0; transform: translateY(8px); transition: opacity .2s ease, transform .2s ease; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.to-top svg { width: 16px; height: 16px; }
-.to-top.show { opacity: 1; transform: none; }
-@media (max-width: 760px) { .to-top { display: inline-flex; } .to-top:not(.show) { pointer-events: none; } }
+/* Telefon menüsü (site.js): aşağı kaydırınca sağ altta ☰, dokununca alttan panel. Bilgisayarda yok. */
+.mmenu { display: none; }
+@media (max-width: 760px) { .mmenu { display: block; } }
+.mbtn { position: fixed; right: 18px; bottom: 22px; z-index: 60; width: 46px; height: 46px; border-radius: 50%;
+  border: 1px solid #333; background: #1a1a1aee; color: #e5e7eb; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 8px 24px #0008; opacity: 0; transform: translateY(10px); pointer-events: none;
+  transition: opacity .2s ease, transform .2s ease; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mbtn.show { opacity: 1; transform: none; pointer-events: auto; }
+.mbtn svg { width: 18px; height: 18px; }
+.mback { position: fixed; inset: 0; z-index: 70; background: #0009; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.msheet { position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 71; background: #1f1f1f; border: 1px solid #2c2c2c;
+  border-radius: 20px; padding: 10px 8px 8px; transform: translateY(calc(100% + 20px)); visibility: hidden;
+  transition: transform .28s cubic-bezier(.2,.8,.2,1), visibility 0s .28s;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; box-shadow: 0 -10px 40px #000a; }
+html.mopen .mback { opacity: 1; pointer-events: auto; }
+html.mopen .msheet { transform: none; visibility: visible; transition: transform .28s cubic-bezier(.2,.8,.2,1); }
+html.mopen .mbtn { opacity: 0; pointer-events: none; }
+.msheet .grab { width: 38px; height: 4px; border-radius: 4px; background: #3a3a3a; margin: 2px auto 8px; }
+.msheet a { display: flex; align-items: center; justify-content: space-between; padding: 15px 16px; border-radius: 12px;
+  color: #9ca3af; text-decoration: none; font-size: 16px; -webkit-tap-highlight-color: transparent; }
+.msheet a.on { color: #fff; background: #262626; }
+.msheet a.on::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #fff; }
+.msheet hr { border: 0; border-top: 1px solid #2c2c2c; margin: 6px 10px; }
+.msheet .top { color: #d1d5db; justify-content: center; font-size: 14px; }
 
 /* Her alt sayfanın en altında küçük imza */
 .sitefoot { padding: 64px 0 8px; text-align: center; font: 12px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #4b5563; letter-spacing: .02em; }
 @media (max-width: 640px) { .sitefoot { padding-top: 48px; font-size: 11px; color: #3f4651; } }
+
+/* Canlı sayaç (presence.js): "● 1 keeping going right now", üzerine gelince/dokununca son 24 saat.
+   Alt sayfalarda sosyal ikonların solunda. Yeşil sitenin yumuşak yeşili (achievements'taki "ongoing" ile aynı). */
+.has-follow .live { margin-left: auto; position: relative; display: inline-flex; align-items: center; gap: 7px;
+  padding: 5px 11px; border: 1px solid #2c2c2c; border-radius: 999px; background: #1f1f1f; color: #a8c3ad;
+  font: 12.5px/1 "Helvetica Neue", Helvetica, Arial, sans-serif; cursor: default; -webkit-tap-highlight-color: transparent; }
+.has-follow .live[hidden] { display: none; }
+.has-follow .live i { width: 7px; height: 7px; border-radius: 50%; background: #7faf8a; box-shadow: 0 0 0 3px #7faf8a26;
+  animation: live-pulse 2.4s ease-in-out infinite; }
+.has-follow .live > b { font-weight: 600; color: #d8e8db; }
+.has-follow .live + .follow { margin-left: 6px; }
+.live-tip { position: absolute; top: calc(100% + 8px); right: 0; white-space: nowrap; pointer-events: none;
+  padding: 8px 12px; border-radius: 10px; background: #111827; border: 1px solid #2b3240; color: #c5ccd6;
+  font: 12.5px/1 "Helvetica Neue", Helvetica, Arial, sans-serif; font-style: normal; z-index: 20;
+  opacity: 0; transform: translateY(-3px); transition: opacity .15s, transform .15s; }
+.live-tip b { color: #fff; font-weight: 600; }
+.has-follow .live:not(.has24) .live-tip { display: none; }
+.has-follow .live:hover .live-tip, .has-follow .live.open .live-tip, .has-follow .live:focus-visible .live-tip { opacity: 1; transform: none; }
+@keyframes live-pulse { 50% { box-shadow: 0 0 0 6px #7faf8a10; } }
+@media (max-width: 640px) {
+  .has-follow .live { margin-left: 0; order: 2; }          /* telefonda ikonların yanında, aynı satırda */
+  .has-follow .live + .follow { width: auto; margin-left: 4px; }
+  .live-tip { right: auto; left: 0; }
+}
+/* /canlı sayaç */
 
 /* Giriş ("yükleniyor"): siteyi her açışta ve yenilemede çıkar; site içi menü geçişlerinde çıkmaz
    (karar sayfaların başındaki küçük betikte: html'e .intro ekler). Toplam 1.45 sn.

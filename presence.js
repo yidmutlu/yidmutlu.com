@@ -1,54 +1,77 @@
 /*
-  Canlı ziyaretçi sayacı: "● 3 here right now"
-  Bütün sayfalardaki ziyaretçileri birlikte sayar (Supabase Realtime Presence).
+  Canlı ziyaretçi sayacı: "● 1 keeping going right now"
+  Üzerine gelince / dokununca: "184 visitors in the last 24 hours"
+  Alt sayfalarda adres satırının sağında, sosyal ikonların solunda durur (about me'de YOK).
 
-  KURULUM: supabase.com'da ücretsiz proje aç, Project Settings > API kısmındaki
-  iki değeri aşağıya yapıştır. Boş bırakılırsa sayaç hiç görünmez, site normal çalışır.
-  Ziyaretçiden hiçbir kişisel bilgi alınmaz; her sekme rastgele bir kimlikle sayılır.
+  Nasıl sayar (Supabase, ücretsiz):
+  - Şu an sitede olanlar: Realtime Presence (her sekme rastgele bir kimlikle; kişisel bilgi YOK).
+  - Son 24 saat: her cihaz için tarayıcıda rastgele bir kimlik tutulur, saatte en fazla bir kez
+    "visits" tablosuna yazılır; sayı visitors_24h() fonksiyonundan gelir. Kurulum: tools/supabase-kurulum.sql
+  - URL / anahtar boşsa sayaç hiç görünmez, site normal çalışır.
 
-  Önizleme: adrese ?live-demo eklenirse sahte bir sayı gösterir (sadece görünümü denemek için).
+  Önizleme: adrese ?live-demo eklenirse sahte sayılar gösterir (sadece görünümü denemek için).
 */
-var SUPABASE_URL = "";       // örn: https://abcdefgh.supabase.co
-var SUPABASE_ANON_KEY = "";  // "anon public" anahtar
+var SUPABASE_URL = "https://woimoagfimtsfguiqtyp.supabase.co";       // örn: https://abcdefgh.supabase.co
+var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndvaW1vYWdmaW10c2ZndWlxdHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2Nzg4MjgsImV4cCI6MjExMjI1NDgyOH0.Nc0BhOh-bMpAJ0qLhe7Bbhcjrw43CfxqdTW5w9efUhM";  // "anon public" / "publishable" anahtar
 
 (function () {
   var demo = /[?&]live-demo/.test(location.search);
   if (!demo && (!SUPABASE_URL || !SUPABASE_ANON_KEY)) return;
 
-  // sayacı üst menüde "follow me on" kapsülünün soluna yerleştir
-  var soc = document.querySelector(".topnav .soc");
-  if (!soc) return;
-  var right = document.createElement("div");
-  right.className = "nav-right";
-  soc.parentNode.insertBefore(right, soc);
-  var pill = document.createElement("span");
-  pill.className = "live";
+  // yer: sosyal ikonların hemen solu (alt sayfalarda .follow var; about'ta yok → sayaç da yok)
+  var follow = document.querySelector('.has-follow .follow');
+  var row = follow && follow.parentNode;
+  if (!row) return;
+
+  var pill = document.createElement('button');
+  pill.type = 'button';
+  pill.className = 'live';
   pill.hidden = true;
-  pill.innerHTML = '<i></i><b>1</b><span>here right now</span>';
-  right.appendChild(pill);
-  right.appendChild(soc);
-  var num = pill.querySelector("b");
+  pill.setAttribute('aria-label', 'visitors');
+  pill.innerHTML = '<i></i><b>1</b><span>keeping going right now</span>' +
+    '<em class="live-tip" role="tooltip"><b class="n24">…</b> visitors in the last 24 hours</em>';
+  row.insertBefore(pill, follow);
+  var num = pill.querySelector('b'), n24 = pill.querySelector('.n24');
 
-  function show(n) {
-    num.textContent = n;
-    pill.title = n === 1 ? "just you right now" : n + " people on the site right now";
-    pill.hidden = false;
-  }
+  // telefonda dokununca ipucu açılsın/kapansın
+  pill.addEventListener('click', function (e) { e.stopPropagation(); pill.classList.toggle('open'); });
+  document.addEventListener('click', function () { pill.classList.remove('open'); });
 
-  if (demo) { show(3); return; }
+  function showLive(n) { num.textContent = n; pill.hidden = false; }
+  function show24(n) { n24.textContent = n; pill.classList.add('has24'); }  // sayı gelmezse ipucu hiç görünmez
 
-  var s = document.createElement("script");
-  s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+  if (demo) { showLive(1); show24(184); return; }
+
+  var s = document.createElement('script');
+  s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
   s.onload = function () {
     try {
       var client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-      var id = Math.random().toString(36).slice(2) + Date.now().toString(36);
-      var ch = client.channel("yidmutlu-live", { config: { presence: { key: id } } });
-      ch.on("presence", { event: "sync" }, function () {
-        show(Math.max(1, Object.keys(ch.presenceState()).length));
+
+      // 1) şu an sitede olanlar
+      var tab = Math.random().toString(36).slice(2) + Date.now().toString(36);
+      var ch = client.channel('yidmutlu-live', { config: { presence: { key: tab } } });
+      ch.on('presence', { event: 'sync' }, function () {
+        showLive(Math.max(1, Object.keys(ch.presenceState()).length));
       });
       ch.subscribe(function (status) {
-        if (status === "SUBSCRIBED") ch.track({ page: location.pathname });
+        if (status === 'SUBSCRIBED') ch.track({ p: location.pathname });
+      });
+
+      // 2) son 24 saat: cihaz başına rastgele kimlik, saatte en fazla bir kayıt
+      var visitor = '', last = 0;
+      try {
+        visitor = localStorage.getItem('ym-v') || '';
+        if (!visitor) { visitor = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('ym-v', visitor); }
+        last = +localStorage.getItem('ym-v-t') || 0;
+      } catch (e) { visitor = tab; }
+      var write = Date.now() - last > 3600 * 1000
+        ? client.from('visits').insert({ visitor: visitor, path: location.pathname }).then(function () {
+            try { localStorage.setItem('ym-v-t', String(Date.now())); } catch (e) {}
+          })
+        : Promise.resolve();
+      write.then(function () { return client.rpc('visitors_24h'); }).then(function (r) {
+        if (r && typeof r.data === 'number' && r.data > 0) show24(r.data);
       });
     } catch (e) { /* sayaç çalışmazsa sessizce gizli kalsın */ }
   };
