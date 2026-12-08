@@ -29,7 +29,7 @@ var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYm
   pill.hidden = true;
   pill.setAttribute('aria-label', 'visitors');
   pill.innerHTML = '<i></i><b>1</b><span>keeping going right now</span>' +
-    '<em class="live-tip" role="tooltip"><b class="n24">…</b> visitors in the last 24 hours</em>';
+    '<em class="live-tip" role="tooltip"><b class="n24">…</b> <span class="w24">visitors</span> in the last 24 hours</em>';
   row.insertBefore(pill, follow);
   var num = pill.querySelector('b'), n24 = pill.querySelector('.n24');
 
@@ -38,7 +38,7 @@ var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYm
   document.addEventListener('click', function () { pill.classList.remove('open'); });
 
   function showLive(n) { num.textContent = n; pill.hidden = false; }
-  function show24(n) { n24.textContent = n; pill.classList.add('has24'); }  // sayı gelmezse ipucu hiç görünmez
+  function show24(n) { n24.textContent = n; pill.querySelector('.w24').textContent = n === 1 ? 'visitor' : 'visitors'; pill.classList.add('has24'); }  // sayı gelmezse ipucu hiç görünmez
 
   if (demo) { showLive(1); show24(184); return; }
 
