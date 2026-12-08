@@ -159,10 +159,10 @@ html.intro::before { content: ""; position: fixed; inset: -25vh 0; z-index: 9998
     intro-spin 1.1s cubic-bezier(.45,.1,.3,1) forwards,
     intro-arc 1.1s cubic-bezier(.7,0,.3,1) forwards,
     intro-out .3s ease 1.15s forwards; }
-html.intro::after { content: ""; position: fixed; left: 50%; top: 50%; width: var(--cw); height: var(--ch);
-  margin: calc(var(--ch) / -2) 0 0 calc(var(--cw) / -2);
-  z-index: 9999; pointer-events: none; background: url(/images/cat-splash.webp) center / contain no-repeat;
-  transform-origin: 50% 80%;
+/* kedi katmanı halkayla AYNI kutuda (inset -25vh 0): gerçek telefonda adres çubuğu yüzünden ikisi ayrı yere ortalanmasın */
+html.intro::after { content: ""; position: fixed; inset: -25vh 0;
+  z-index: 9999; pointer-events: none; background: url(/images/cat-splash.webp) center / var(--cw) var(--ch) no-repeat;
+  transform-origin: 50% calc(50% + var(--ch) * .3);
   animation: intro-cat-in .3s cubic-bezier(.3,1.5,.5,1) both, intro-breathe .8s ease-in-out .3s 1, intro-out .3s ease 1.15s forwards; }
 @keyframes intro-spin { to { --rot: 540deg; } }
 @keyframes intro-arc { 0% { --arc: 16%; } 72% { --arc: 28%; } 100% { --arc: 100%; } }
