@@ -1,6 +1,6 @@
 // Bütün sayfalarda ortak küçük davranışlar:
 // 1) Tarayıcının kendi sayfa geçişi yoksa: linke tıklayınca sayfa hafifçe söner (nav.css: html.no-vt).
-// 2) Telefonda aşağı kaydırınca sağ altta "yukarı çık" butonu belirir (kullanıcı ☰ menüyü istemedi, sadece bu).
+// 2) Telefonda ve bilgisayarda aşağı kaydırınca sağ altta "yukarı çık" butonu belirir (kullanıcı ☰ menüyü istemedi, sadece bu).
 (function () {
   var html = document.documentElement;
   var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
