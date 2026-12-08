@@ -91,6 +91,13 @@ main h1.font-fun { font-size: 34px !important; font-style: italic; }
 .kg-long { margin-top: 8px; font-size: 12.5px; line-height: 1.7; color: #4b5563; }
 .kg-long a { color: #a9b0bb; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: #6b7280; }
 .kg-long a:hover { color: #d1d5db; }
+/* keep going üstünde: şino'nun notlarına inen satır (notlar sayfanın en altında, gözden kaçmasın) */
+.kg-note { display: flex; align-items: center; gap: 7px; margin-top: 12px; font-size: 12.5px; line-height: 1.5; color: #6b7280; }
+.kg-note img { width: 16px; height: 16px; flex: none; }
+.kg-note a { color: #a9b0bb; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: #6b7280; }
+.kg-note a:hover { color: #d1d5db; }
+html { scroll-behavior: smooth; }
+#sino-notes { scroll-margin-top: 24px; }
 
 /* Alt sayfalarda adres satırının sağında sadece sosyal ikonlar (yazısız, çerçevesiz, sade).
    about'ta YOK, bilerek. Telefonda adres satırının altına iner. */
