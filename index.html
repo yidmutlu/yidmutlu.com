@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>(function(d){if(!("onpagereveal" in window))d.classList.add("no-vt");try{var n=performance.getEntriesByType("navigation")[0],t=n?n.type:"navigate",r=document.referrer,ic=r&&r.indexOf(location.origin+"/")===0;if(t==="reload"||!ic)d.classList.add("intro")}catch(e){d.classList.add("intro")}})(document.documentElement)</script><link rel="preload" as="image" href="/images/cat-splash.webp">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>yiğit mutlu - political science student</title>
-<link rel="icon" type="image/png" sizes="32x32" href="./images/favicon-32.png"><link rel="apple-touch-icon" href="./images/apple-touch-icon.png">
+<link rel="icon" href="/favicon.ico?v=2" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/images/yigit-icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png?v=2"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png?v=2">
 <meta name="description" content="yiğit mutlu (yigit mutlu): political science student at ankara bilim university, mainly focusing on local district governorship in türkiye.">
 <link rel="canonical" href="https://yidmutlu.com/">
 <meta name="author" content="yiğit mutlu">
@@ -60,7 +60,7 @@
       "nationality": { "@type": "Country", "name": "Türkiye" },
       "knowsAbout": ["Political Science", "Local Government", "District Governorship", "Public Administration", "Public Service", "Educational Equality", "Mentorship"],
       "knowsLanguage": ["English", "French", "Turkish"],
-      "award": "Vicdanlı Bilim Gönüllüsü Programme (YGA × Sani Şener Vakfı)",
+      "award": "Vicdanlı Bilim Gönüllüsü Scholar (YGA × Sani Şener Vakfı)",
       "sameAs": [
         "https://www.linkedin.com/in/yigitmutlu/",
         "https://www.instagram.com/yidmutlu/",
@@ -71,7 +71,7 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="./nav.css?v=3">
+<link rel="stylesheet" href="./nav.css?v=4">
 <style>
   * { box-sizing: border-box; margin: 0; }
   body { background: #1a1a1a; color: #ededed; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; padding: 34px; }
@@ -113,7 +113,15 @@
   .items p { margin-top: 8px; font-size: 15px; line-height: 1.6; color: #9ca3af; }
   .items .ach { flex: 1; }
   .items .meta-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
-  .items .org { color: #f3f4f6; letter-spacing: .02em; }
+  .items .org { color: #f3f4f6; letter-spacing: .02em; display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .items .org .x { color: #6b7280; }
+  /* yga: turuncu küçük işaret (yga'nın rengi) → yga.org.tr ; sani şener vakfı → instagram */
+  .items .org-a { display: inline-flex; align-items: center; gap: 6px; color: #f3f4f6; text-decoration: none; border-bottom: 1px solid #3a3a3a; padding-bottom: 1px; transition: border-color .15s, color .15s; }
+  .items .org-a:hover { border-color: #9ca3af; color: #fff; }
+  .items .org-a.yga { border: 0; gap: 4px; color: #f4a259; font-size: 13px; }
+  .items .org-a.yga b { background: #f39200; color: #fff; font: 700 12.5px/1 "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .04em; padding: 5px 7px 4px; border-radius: 6px; }
+  .items .org-a.yga:hover b { background: #ff9f1a; }
+  .items .org-a svg { width: 14px; height: 14px; margin: 0; color: #9ca3af; flex: none; }
   .items .now { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: #a8c3ad; }
   .items .now::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #7faf8a; box-shadow: 0 0 0 3px #7faf8a26; }
   .items .what { margin-top: 14px; font-size: 16px; line-height: 1.7; color: #9ca3af; max-width: 58ch; }
@@ -204,8 +212,8 @@
       <li>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8.5 13.9L7 22l5-3 5 3-1.5-8.1"/></svg>
         <div class="ach">
-          <h3 class="serif">selected as a vicdanlı bilim gönüllüsü</h3>
-          <p class="meta-line"><span class="org">yga × sani şener vakfı</span><span class="now">ongoing</span></p>
+          <h3 class="serif">selected as vicdanlı bilim gönüllüsü scholar</h3>
+          <p class="meta-line"><span class="org"><a class="org-a yga" href="https://yga.org.tr/" target="_blank" rel="noopener noreferrer" aria-label="yga website"><b>yga</b>↗</a><span class="x">×</span><a class="org-a ssv" href="https://www.instagram.com/sanisenervakfi/" target="_blank" rel="noopener noreferrer" aria-label="sani şener vakfı on instagram">sani şener vakfı<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.6" cy="6.4" r="1" fill="currentColor" stroke="none"/></svg></a></span><span class="now">ongoing</span></p>
           <p class="what">working on <strong>equal access to education</strong> for children in disadvantaged regions of türkiye, and building a <strong>mentorship programme</strong> that connects them with first-generation university students, to be scaled nationwide.</p>
           <a class="ext" href="https://bilimgonullusussv.yga.org.tr/" target="_blank" rel="noopener noreferrer">programme website ↗</a>
         </div>
@@ -226,6 +234,6 @@
   </section>
 </main>
 
-<script src="./site.js?v=3"></script>
+<script src="./site.js?v=4"></script>
 </body>
 </html>
