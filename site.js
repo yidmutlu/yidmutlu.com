@@ -157,4 +157,19 @@
     }
     if (document.readyState === 'complete') later(); else addEventListener('load', later);
   })();
+
+  // telefonda alt sekme çubuğu: üstteki menünün linklerinden kurulur (stil nav.css ".tabbar")
+  (function () {
+    var tabs = document.querySelectorAll('.topnav .tabs a'); if (!tabs.length) return;
+    var bar = document.createElement('nav'); bar.className = 'tabbar'; bar.setAttribute('aria-label', 'pages');
+    var SHORT = { 'about me': 'about', 'my articles': 'articles' };
+    Array.prototype.forEach.call(tabs, function (t) {
+      var a = document.createElement('a'); a.href = t.getAttribute('href');
+      var txt = t.textContent.trim(); a.textContent = SHORT[txt] || txt;
+      if (t.classList.contains('on')) { a.className = 'on'; a.setAttribute('aria-current', 'page'); }
+      bar.appendChild(a);
+    });
+    document.body.appendChild(bar);
+    document.documentElement.classList.add('has-tabbar');
+  })();
 })();

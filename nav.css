@@ -69,7 +69,34 @@ main h1.font-fun { font-size: 34px !important; font-style: italic; }
   .topnav { flex-wrap: wrap; row-gap: 12px; }
   .topnav .tabs a.on::after { bottom: -5px; }
   /* telefonda menü 3 sütunlu iki düzenli satır (2026-12-08: play eklenince tek satır çok sıkıştı, kullanıcı "ayrı bölümler olduğu belli olsun" dedi) */
-  .topnav .tabs { display: grid; grid-template-columns: repeat(3, max-content); gap: 12px 28px; font-size: 14px; }
+  .topnav .tabs { display: grid; grid-template-columns: repeat(3, max-content); gap: 2px 28px; font-size: 14px; }
+  /* dokunma alanı büyük (yazı aynı): her sekme ~38px yüksekliğinde basılabilir */
+  .topnav .tabs a { padding: 10px 0; }
+  .topnav .tabs a.on::after { bottom: 5px; }
+}
+/* telefonda alt sekme çubuğu (2026-12-09, kullanıcı: "sayfaya giren biri diğer sekmelere geçmek için parmağını ekranın tepesine
+   uzatmak zorunda"). Başparmağın yanında, hep görünür. site.js üstteki menüden kurar (Discord sürümünde de kendi sekmeleri).
+   Bilgisayarda yok. Üstteki menü olduğu gibi duruyor. */
+.tabbar { display: none; }
+@media (max-width: 640px) {
+  .tabbar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 70;
+    padding: 0 4px env(safe-area-inset-bottom); background: rgba(22,22,22,.96); border-top: 1px solid #2a2a2a;
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  .tabbar a { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; position: relative;
+    min-height: 54px; padding: 0 2px; color: #7c838d; text-decoration: none; white-space: nowrap;
+    font: 12px/1 "Helvetica Neue", Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+  .tabbar a.on { color: #fff; }
+  .tabbar a.on::before { content: ""; position: absolute; top: -1px; left: 22%; right: 22%; height: 2px; border-radius: 2px; background: #fff; }
+  html.has-tabbar body { padding-bottom: calc(76px + env(safe-area-inset-bottom)) !important; }
+  html.has-tabbar .cozy-btn { bottom: calc(68px + env(safe-area-inset-bottom)) !important; }
+  html.sn-open .tabbar { display: none; }
+}
+/* alt çubuk tasarımı: "şino işaretli" (kullanıcı 3 tasarım arasından seçti, 2026-12-09): bulunduğun sekmenin üstünde şino'nun minik kafası */
+@media (max-width: 640px) {
+  .tabbar a { flex-direction: column; gap: 4px; min-height: 58px; padding-top: 6px; }
+  .tabbar a::after { content: ""; width: 4px; height: 4px; border-radius: 50%; background: transparent; order: -1; margin: 6px 0; }
+  .tabbar a.on::after { width: 16px; height: 16px; margin: 0; background: url(/images/cat-mark.png) center / contain no-repeat; }
+  .tabbar a.on::before { display: none; }
 }
 
 /* keep going: tek satırlık sade açıklama */
