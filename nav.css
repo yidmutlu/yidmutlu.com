@@ -68,6 +68,8 @@ main h1.font-fun { font-size: 34px !important; font-style: italic; }
 @media (max-width: 520px) {
   .topnav { flex-wrap: wrap; row-gap: 12px; }
   .topnav .tabs a.on::after { bottom: -5px; }
+  /* "times i've failed" uzun: telefonda menü tek satıra sığsın; çok dar ekranda alt satıra kayar, taşmaz */
+  .topnav .tabs { gap: 6px 11px; flex-wrap: wrap; font-size: 12.5px; }
 }
 
 /* keep going: tek satırlık sade açıklama */
@@ -101,30 +103,13 @@ main h1.font-fun { font-size: 34px !important; font-style: italic; }
   .follow { margin-left: -7px; width: 100%; }
 }
 
-/* Telefon menüsü (site.js): aşağı kaydırınca sağ altta ☰, dokununca alttan panel. Bilgisayarda yok. */
-.mmenu { display: none; }
-@media (max-width: 760px) { .mmenu { display: block; } }
-.mbtn { position: fixed; right: 18px; bottom: 22px; z-index: 60; width: 46px; height: 46px; border-radius: 50%;
-  border: 1px solid #333; background: #1a1a1aee; color: #e5e7eb; display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 8px 24px #0008; opacity: 0; transform: translateY(10px); pointer-events: none;
-  transition: opacity .2s ease, transform .2s ease; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.mbtn.show { opacity: 1; transform: none; pointer-events: auto; }
-.mbtn svg { width: 18px; height: 18px; }
-.mback { position: fixed; inset: 0; z-index: 70; background: #0009; opacity: 0; pointer-events: none; transition: opacity .2s; }
-.msheet { position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 71; background: #1f1f1f; border: 1px solid #2c2c2c;
-  border-radius: 20px; padding: 10px 8px 8px; transform: translateY(calc(100% + 20px)); visibility: hidden;
-  transition: transform .28s cubic-bezier(.2,.8,.2,1), visibility 0s .28s;
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; box-shadow: 0 -10px 40px #000a; }
-html.mopen .mback { opacity: 1; pointer-events: auto; }
-html.mopen .msheet { transform: none; visibility: visible; transition: transform .28s cubic-bezier(.2,.8,.2,1); }
-html.mopen .mbtn { opacity: 0; pointer-events: none; }
-.msheet .grab { width: 38px; height: 4px; border-radius: 4px; background: #3a3a3a; margin: 2px auto 8px; }
-.msheet a { display: flex; align-items: center; justify-content: space-between; padding: 15px 16px; border-radius: 12px;
-  color: #9ca3af; text-decoration: none; font-size: 16px; -webkit-tap-highlight-color: transparent; }
-.msheet a.on { color: #fff; background: #262626; }
-.msheet a.on::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #fff; }
-.msheet hr { border: 0; border-top: 1px solid #2c2c2c; margin: 6px 10px; }
-.msheet .top { color: #d1d5db; justify-content: center; font-size: 14px; }
+/* Telefonda aşağı kaydırınca beliren "yukarı çık" butonu (site.js). ☰ menü denendi, kullanıcı istemedi. */
+.to-top { position: fixed; right: 18px; bottom: 22px; z-index: 50; width: 42px; height: 42px; border-radius: 50%;
+  border: 1px solid #333; background: #1a1a1aee; color: #d1d5db; display: none; align-items: center; justify-content: center;
+  opacity: 0; transform: translateY(8px); transition: opacity .2s ease, transform .2s ease; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.to-top svg { width: 16px; height: 16px; }
+.to-top.show { opacity: 1; transform: none; }
+@media (max-width: 760px) { .to-top { display: inline-flex; } .to-top:not(.show) { pointer-events: none; } }
 
 /* Her alt sayfanın en altında küçük imza */
 .sitefoot { padding: 64px 0 8px; text-align: center; font: 12px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #4b5563; letter-spacing: .02em; }
