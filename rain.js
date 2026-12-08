@@ -112,7 +112,7 @@
     if (ac.state === 'suspended') ac.resume();
     running = !running;
     btn.classList.toggle('on', running); btn.setAttribute('aria-pressed', running ? 'true' : 'false');
-    fade(running ? 0.12 : 0, running ? 3 : 1.5);   // genel ses: kısık (kullanıcı tonu beğendi, sesi kıstırdı: 0.22 → 0.12)
+    fade(running ? 0.04 : 0, running ? 3 : 1.5);   // genel ses: çok kısık (kullanıcı tonu beğendi, sesi üç kez kıstırdı: 0.22 → 0.12 → 0.04)
     clearTimeout(tFire); clearTimeout(tThunder);
     if (running) { fireLoop(); tThunder = setTimeout(thunder, 8000 + Math.random() * 10000); }
     else setTimeout(function () { if (!running && ac) ac.suspend(); }, 1700);   // kapalıyken işlemciyi hiç yormasın
