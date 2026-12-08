@@ -1,6 +1,6 @@
 /*
   Canlı ziyaretçi sayacı: "● 1 keeping going right now"
-  Üzerine gelince / dokununca: "184 visits so far" (TOPLAM ziyaret, sıfırlanmaz; visits_total())
+  Üzerine gelince / dokununca: "27 people have kept going here so far" (TOPLAM farklı ziyaretçi, sıfırlanmaz; visitors_total())
   Alt sayfalarda adres satırının sağında, sosyal ikonların solunda durur (about me'de YOK).
 
   Nasıl sayar (Supabase, ücretsiz):
@@ -29,7 +29,7 @@ var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYm
   pill.hidden = true;
   pill.setAttribute('aria-label', 'visitors');
   pill.innerHTML = '<i></i><b>1</b><span class="verb">keeps going right now</span>' +
-    '<em class="live-tip" role="tooltip"><b class="n24">…</b> <span class="w24">visits</span> so far</em>';
+    '<em class="live-tip" role="tooltip"><b class="n24">…</b> <span class="w24">people have</span> kept going here so far</em>';
   row.insertBefore(pill, follow);
   var num = pill.querySelector('b'), n24 = pill.querySelector('.n24');
 
@@ -38,7 +38,7 @@ var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYm
   document.addEventListener('click', function () { pill.classList.remove('open'); });
 
   function showLive(n) { num.textContent = n; pill.querySelector('.verb').textContent = (n === 1 ? 'keeps' : 'keep') + ' going right now'; pill.hidden = false; }
-  function show24(n) { n24.textContent = n; pill.querySelector('.w24').textContent = n === 1 ? 'visit' : 'visits'; pill.classList.add('has24'); }  // sayı gelmezse ipucu hiç görünmez
+  function show24(n) { n24.textContent = n; pill.querySelector('.w24').textContent = n === 1 ? 'person has' : 'people have'; pill.classList.add('has24'); }  // sayı gelmezse ipucu hiç görünmez
 
   if (demo) { showLive(1); show24(184); return; }
 
@@ -70,7 +70,7 @@ var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYm
             try { localStorage.setItem('ym-v-t', String(Date.now())); } catch (e) {}
           })
         : Promise.resolve();
-      write.then(function () { return client.rpc('visits_total'); }).then(function (r) {
+      write.then(function () { return client.rpc('visitors_total'); }).then(function (r) {
         if (r && typeof r.data === 'number' && r.data > 0) show24(r.data);
       });
     } catch (e) { /* sayaç çalışmazsa sessizce gizli kalsın */ }
