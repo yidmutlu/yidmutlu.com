@@ -41,9 +41,11 @@
   .lb { width: 100%; max-width: 300px; margin-top: 30px; text-align: left; }
   .lb h2 { font-family: SiteSerif, Georgia, serif; font-weight: 400; font-size: 20px; color: #e5e7eb; margin-bottom: 6px; }
   .lb ol { list-style: none; padding: 0; margin: 0; }
-  .lb li { display: flex; align-items: baseline; gap: 12px; padding: 8px 0; border-bottom: 1px solid #262626; font-size: 13.5px; color: #9ca3af; }
+  .lb li { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid #262626; font-size: 13.5px; color: #9ca3af; }
   .lb li .n { width: 14px; color: #4b5563; font-size: 12px; }
-  .lb li .who { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lb li .who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .lb li .who span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lb li .who small { font-size: 11px; color: #5f6670; }
   .lb li .s { font-family: SiteSerif, Georgia, serif; font-size: 18px; color: #fff; }
   .lb li.mine .who { color: #f4efe6; }
   .lb .empty { font-size: 13px; color: #6b7280; }
@@ -197,10 +199,17 @@
 
   var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndvaW1vYWdmaW10c2ZndWlxdHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2Nzg4MjgsImV4cCI6MjExMjI1NDgyOH0.Nc0BhOh-bMpAJ0qLhe7Bbhcjrw43CfxqdTW5w9efUhM';
   var API = 'https://woimoagfimtsfguiqtyp.supabase.co/rest/v1/scores', HD = { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' };
+  // skorun ne zaman yapıldığı: "just now", "5m ago", "2h ago", "yesterday", "3 days ago"
+  function ago(iso) {
+    var m = Math.max(0, (Date.now() - new Date(iso).getTime()) / 60000);
+    if (m < 1) return 'just now'; if (m < 60) return Math.floor(m) + 'm ago';
+    var h = m / 60; if (h < 24) return Math.floor(h) + 'h ago';
+    var d = Math.floor(h / 24); return d === 1 ? 'yesterday' : d < 30 ? d + ' days ago' : Math.floor(d / 30) + ' mo ago';
+  }
   function row(r, i) {
     var li = document.createElement('li'); if (r.nid === myId) li.className = 'mine';
-    li.innerHTML = '<span class="n"></span><span class="who"></span><span class="s"></span>';
-    li.children[0].textContent = i + 1; li.children[1].textContent = nameOf(r.nid); li.children[2].textContent = r.steps;
+    li.innerHTML = '<span class="n"></span><span class="who"><span></span><small></small></span><span class="s"></span>';
+    li.children[0].textContent = i + 1; li.children[1].children[0].textContent = nameOf(r.nid); li.children[1].children[1].textContent = ago(r.created_at); li.children[2].textContent = r.steps;
     return li;
   }
   function fill(ol, rows) {
