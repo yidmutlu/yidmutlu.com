@@ -1,6 +1,6 @@
 /*
   Canlı ziyaretçi sayacı: "● 1 keeping going right now"
-  Üzerine gelince / dokununca: "27 people have kept going here so far" (TOPLAM farklı ziyaretçi, sıfırlanmaz; visitors_total())
+  Üzerine gelince / dokununca: "27 people have kept going so far" (TOPLAM farklı ziyaretçi, sıfırlanmaz; visitors_total())
   Alt sayfalarda adres satırının sağında, sosyal ikonların solunda durur (about me'de YOK).
 
   Nasıl sayar (Supabase, ücretsiz):
@@ -29,7 +29,7 @@ var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYm
   pill.hidden = true;
   pill.setAttribute('aria-label', 'visitors');
   pill.innerHTML = '<i></i><b>1</b><span class="verb">keeps going right now</span>' +
-    '<em class="live-tip" role="tooltip"><b class="n24">…</b> <span class="w24">people have</span> kept going here so far</em>';
+    '<em class="live-tip" role="tooltip"><b class="n24">…</b> <span class="w24">people have</span> kept going so far</em>';
   row.insertBefore(pill, follow);
   var num = pill.querySelector('b'), n24 = pill.querySelector('.n24');
 
