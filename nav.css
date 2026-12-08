@@ -68,7 +68,7 @@ main h1.font-fun { font-size: 34px !important; font-style: italic; }
 @media (max-width: 520px) {
   .topnav { flex-wrap: wrap; row-gap: 12px; }
   .topnav .tabs a.on::after { bottom: -5px; }
-  /* 5 sekme telefonda tek satıra sığsın (yazı boyu aynı); çok dar ekranda alt satıra kayar, taşmaz */
+  /* "times i've failed" uzun: telefonda menü tek satıra sığsın; çok dar ekranda alt satıra kayar, taşmaz */
   .topnav .tabs { gap: 6px 11px; flex-wrap: wrap; font-size: 12.5px; }
 }
 
