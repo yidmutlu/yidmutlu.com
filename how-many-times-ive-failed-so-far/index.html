@@ -78,7 +78,14 @@
   .legend span { display: inline-flex; align-items: center; gap: 6px; }
   .legend i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
 
-  .quote { margin-top: 56px; text-align: center; font-family: SiteSerif, Georgia, serif; font-style: italic; font-size: clamp(26px, 6vw, 38px); color: #fff; }
+  /* "i caused it..." : gerçek italik bir kitap yazı tipi (Libre Baskerville Italic, siteye gömülü). EB Garamond'un italiği yapay duruyordu. */
+  @font-face { font-family: QuoteItalic; font-style: italic; font-weight: 400; font-display: swap; src: url(/fonts/LibreBaskerville-Italic.woff2) format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: QuoteItalic; font-style: italic; font-weight: 400; font-display: swap; src: url(/fonts/LibreBaskerville-Italic-ext.woff2) format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+  .quote { margin-top: 56px; padding: 0 12px; text-align: center; font-family: QuoteItalic, Georgia, serif; font-style: italic; font-weight: 400;
+    font-size: clamp(21px, 4.6vw, 30px); line-height: 1.4; letter-spacing: -.005em; color: #f3f4f6; }
+  .quote span { display: inline-block; }
 
   footer { margin-top: auto; padding-top: 56px; text-align: center; font-size: 12px; color: #6b7280; display: flex; flex-direction: column; align-items: center; gap: 14px; }
   .links { display: flex; gap: 12px; color: #9ca3af; font-size: 14px; }
@@ -128,7 +135,7 @@
   </div>
 </section>
 
-<p class="quote">i caused it. but i'm learning from it.</p>
+<p class="quote"><span>i caused it.</span> <span>but i'm learning from it.</span></p>
 
 <section id="sino-notes" class="sn" aria-label="notes şino delivered">
   <div class="sn-sino">
