@@ -107,7 +107,7 @@
         var L = Math.random(), f;
         if (L < .42)      f = { z: .2, size: 2.5 + Math.random() * 2.5, v: 16 + Math.random() * 10, a: .45 + Math.random() * .25, img: SHARP }; // uzak
         else if (L < .66) f = { z: .6, size: 5 + Math.random() * 4,     v: 34 + Math.random() * 16, a: .75 + Math.random() * .2,  img: SHARP }; // orta
-        else if (L < .94) f = { z: .7, size: (mobile ? 16 : 18) + Math.random() * (mobile ? 12 : 16), v: 30 + Math.random() * 22,
+        else if (L < .94) f = { z: .7, size: (mobile ? 10 : 12) + Math.random() * (mobile ? 6 : 8), v: 30 + Math.random() * 22,
                                 a: .8 + Math.random() * .2, img: ICON, rot: Math.random() * 6.28, spin: (Math.random() - .5) * .8 }; // ❄ ikon
         else              f = { z: 1,  size: 16 + Math.random() * (mobile ? 10 : 16), v: 60 + Math.random() * 25, a: .35 + Math.random() * .2, img: SOFT }; // önde, bulanık
         f.x = Math.random() * (W + 60) - 30; f.y = top ? -f.size : Math.random() * H;
