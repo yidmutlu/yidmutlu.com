@@ -69,7 +69,7 @@ main h1.font-fun { font-size: 34px !important; font-style: italic; }
   .topnav { flex-wrap: wrap; row-gap: 12px; }
   .topnav .tabs a.on::after { bottom: -5px; }
   /* "times i've failed" uzun: telefonda menü tek satıra sığsın; çok dar ekranda alt satıra kayar, taşmaz */
-  .topnav .tabs { gap: 6px 10px; flex-wrap: wrap; font-size: 12.5px; }
+  .topnav .tabs { gap: 6px 8px; flex-wrap: wrap; font-size: 12.5px; }
 }
 
 /* keep going: tek satırlık sade açıklama */
