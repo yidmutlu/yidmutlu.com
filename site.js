@@ -59,6 +59,7 @@
   })();
 
   // Kar (kullanıcı isteği, 2026-12-08; 4. deneme, kullanıcı "sana bıraktım" dedi): about (ana sayfa) HARİÇ her sayfada.
+  // 5. sürüm (kullanıcı: "herkesin bildiği kar ikonu olsun"): yuvarlak tanelerin arasında ~%28 ikonik ❄ tane, yavaşça döner.
   // Gerçek kış karı: yuvarlak, yumuşak taneler, üç derinlik katmanı (uzakta çok sayıda küçük ve yavaş, önde az sayıda
   // iri ve bulanık), hafif değişen rüzgâr; tanelerin bir kısmı ışığı yakalayıp hafifçe parlar. Tıklamaları engellemez.
   // Kapatmak için bu bloğu sil (ve html'lerde site.js?v=N'yi artır).
@@ -80,17 +81,34 @@
       }
       g.fillStyle = gr; g.fillRect(0, 0, N, N); return s;
     }
+    function icon() {
+      // herkesin bildiği ❄ ikonu: 6 kol, her kolda iki çift V dal, uçta küçük çatal; bir kez çizilir, sonra kopyalanır
+      var s = document.createElement('canvas'), N = 96; s.width = s.height = N;
+      var g = s.getContext('2d'); g.translate(N / 2, N / 2);
+      g.strokeStyle = '#fff'; g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = 4.2;
+      g.shadowColor = 'rgba(200,225,255,.9)'; g.shadowBlur = 6;
+      for (var k = 0; k < 6; k++) {
+        g.save(); g.rotate(k * Math.PI / 3); g.beginPath();
+        g.moveTo(0, 0); g.lineTo(0, -38);
+        g.moveTo(-10, -24); g.lineTo(0, -15); g.lineTo(10, -24);
+        g.moveTo(-8, -35); g.lineTo(0, -27); g.lineTo(8, -35);
+        g.stroke(); g.restore();
+      }
+      return s;
+    }
     function start() {
       var c = document.createElement('canvas');
       c.setAttribute('aria-hidden', 'true');
       c.style.cssText = 'position:fixed;left:0;top:0;width:100vw;pointer-events:none;z-index:40;opacity:0;transition:opacity 2s';
       document.body.appendChild(c);
       var x = c.getContext('2d'), W = 0, H = 0, D = mobile ? 1 : Math.min(devicePixelRatio || 1, 2), flakes = [];
-      var SHARP = sprite(false), SOFT = sprite(true);
+      var SHARP = sprite(false), SOFT = sprite(true), ICON = icon();
       function flake(top) {
         var L = Math.random(), f;
-        if (L < .55)      f = { z: .2, size: 2.5 + Math.random() * 2.5, v: 16 + Math.random() * 10, a: .45 + Math.random() * .25, img: SHARP }; // uzak
-        else if (L < .92) f = { z: .6, size: 5 + Math.random() * 4,     v: 34 + Math.random() * 16, a: .75 + Math.random() * .2,  img: SHARP }; // orta
+        if (L < .42)      f = { z: .2, size: 2.5 + Math.random() * 2.5, v: 16 + Math.random() * 10, a: .45 + Math.random() * .25, img: SHARP }; // uzak
+        else if (L < .66) f = { z: .6, size: 5 + Math.random() * 4,     v: 34 + Math.random() * 16, a: .75 + Math.random() * .2,  img: SHARP }; // orta
+        else if (L < .94) f = { z: .7, size: (mobile ? 16 : 18) + Math.random() * (mobile ? 12 : 16), v: 30 + Math.random() * 22,
+                                a: .8 + Math.random() * .2, img: ICON, rot: Math.random() * 6.28, spin: (Math.random() - .5) * .8 }; // ❄ ikon
         else              f = { z: 1,  size: 16 + Math.random() * (mobile ? 10 : 16), v: 60 + Math.random() * 25, a: .35 + Math.random() * .2, img: SOFT }; // önde, bulanık
         f.x = Math.random() * (W + 60) - 30; f.y = top ? -f.size : Math.random() * H;
         f.s = Math.random() * 6.28; f.sw = .4 + Math.random() * .9; f.amp = (6 + Math.random() * 16) * (.5 + f.z);
@@ -102,8 +120,8 @@
         var w = innerWidth, h = Math.max(innerHeight, mobile ? screen.height || 0 : 0);
         if (w === W && h <= H) return;
         W = w; H = h; c.width = W * D; c.height = H * D; c.style.height = H + 'px'; x.setTransform(D, 0, 0, D, 0, 0);
-        var n = Math.round(W * H / (mobile ? 4300 : 6500));
-        n = Math.min(n, mobile ? (weak ? 40 : 70) : 170);
+        var n = Math.round(W * H / (mobile ? 5500 : 8000));
+        n = Math.min(n, mobile ? (weak ? 35 : 55) : 140);
         while (flakes.length < n) flakes.push(flake(false));
         flakes.length = n;
       }
@@ -122,7 +140,13 @@
           if (f.x > W + 30) f.x = -30; else if (f.x < -30) f.x = W + 30;
           x.globalAlpha = f.tw ? Math.min(1, f.a + .35 * Math.max(0, Math.sin(time * f.tw + f.ph))) : f.a;
           var h2 = f.size / 2;
-          x.drawImage(f.img, f.x + Math.sin(f.s) * f.amp - h2, f.y - h2, f.size, f.size);
+          var fx = f.x + Math.sin(f.s) * f.amp;
+          if (f.img === ICON) {
+            f.rot += f.spin * dt;
+            x.setTransform(D, 0, 0, D, fx * D, f.y * D); x.rotate(f.rot);
+            x.drawImage(ICON, -h2, -h2, f.size, f.size);
+            x.setTransform(D, 0, 0, D, 0, 0);
+          } else x.drawImage(f.img, fx - h2, f.y - h2, f.size, f.size);
         }
       }
       requestAnimationFrame(function (t) { last = t; c.style.opacity = 1; tick(t); });
