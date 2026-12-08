@@ -214,8 +214,10 @@
   var NOUN = ['sunflower', 'climber', 'night owl', 'wanderer', 'beginner', 'dreamer', 'indoor cat', 'paper plane', 'lighthouse',
     'early riser', 'tea drinker', 'bookworm', 'runner', 'stargazer', 'small step', 'comeback kid', 'kite', 'snail', 'astronaut', 'pigeon'];
   function nameOf(id) { var a = ADJ[Math.floor(id / NOUN.length)], n = NOUN[id % NOUN.length]; return (/^[aeiou]/.test(a) ? 'an ' : 'a ') + a + ' ' + n; }
-  var noted = localStorage.getItem('sn-nid') != null, myId = noted ? +localStorage.getItem('sn-nid') : +localStorage.getItem('kc-nid');
-  if (!noted && !(myId >= 0 && myId < 400)) { myId = Math.floor(Math.random() * 400); localStorage.setItem('kc-nid', myId); }
+  // her cihaza kendi rastgele adı (eski hata: boş kayıt 0 sayılıyordu, herkes 'a stubborn sunflower' oluyordu → kc-nid2)
+  var noted = localStorage.getItem('sn-nid') != null, saved = localStorage.getItem(noted ? 'sn-nid' : 'kc-nid2');
+  var myId = saved == null ? NaN : +saved;
+  if (!(myId >= 0 && myId < 400)) { myId = 1 + Math.floor(Math.random() * 399); if (!noted) localStorage.setItem('kc-nid2', myId); }
   $('me0').innerHTML = 'şino calls you <b></b>' + (noted ? ' ✉' : '');
   $('me0').querySelector('b').textContent = nameOf(myId);
 
