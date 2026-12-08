@@ -37,6 +37,24 @@
   .screen button { margin-top: 24px; font: inherit; font-size: 15px; padding: 12px 26px; border-radius: 999px; border: 0;
     background: #f4efe6; color: #1a1a1a; cursor: pointer; }
   .screen .best { margin-top: 14px; font-size: 12px; color: #6b7280; }
+  /* bitiş ekranı telefonda kayabilsin (skor tablosu uzun) */
+  #end { justify-content: flex-start; overflow-y: auto; touch-action: pan-y; padding-top: 70px; padding-bottom: 30px; }
+  .screen .me { margin-top: 6px; font-size: 12px; color: #6b7280; }
+  .screen .me b { font-weight: 400; font-style: italic; color: #a8b0b9; }
+  .lb { width: 100%; max-width: 330px; margin-top: 26px; text-align: left; }
+  .lb h2 { font-family: SiteSerif, Georgia, serif; font-weight: 400; font-size: 19px; color: #e5e7eb; margin: 18px 0 8px; }
+  .lb h2:first-child { margin-top: 0; }
+  .lb ol { list-style: none; padding: 0; margin: 0; }
+  .lb li { display: flex; align-items: baseline; gap: 10px; padding: 7px 0; border-bottom: 1px solid #262626; font-size: 13px; color: #9ca3af; }
+  .lb li .n { width: 16px; color: #4b5563; font-size: 11px; }
+  .lb li .who { flex: 1; font-style: italic; color: #c3c8cf; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lb li .s { color: #fff; font-family: SiteSerif, Georgia, serif; font-size: 16px; }
+  .lb li .f { font-size: 11px; color: #6b7280; }
+  .lb li.mine .who { color: #f4efe6; }
+  .lb .empty { font-size: 12px; color: #6b7280; padding: 6px 0; }
+  .lb .note { font-size: 11px; color: #6b7280; margin-top: 10px; }
+  .snd { position: absolute; right: 6px; bottom: 14px; z-index: 5; font: 12px "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color: #6b7280; background: none; border: 0; padding: 8px; cursor: pointer; }
   .hint { position: absolute; bottom: 18px; left: 0; right: 0; display: flex; justify-content: space-between; padding: 0 10px;
     font-size: 12px; color: #6b7280; pointer-events: none; transition: opacity .6s; }
 </style>
@@ -57,6 +75,8 @@
     <p>tap left or right to climb the next step. you'll fall sometimes. that's fine. keep going.</p>
     <button type="button" id="go">start climbing</button>
     <div class="best" id="best0"></div>
+    <div class="me" id="me0"></div>
+    <button type="button" class="snd" id="snd0"></button>
   </div>
 
   <div class="screen" id="end" hidden>
@@ -65,6 +85,11 @@
     <p id="sub"></p>
     <button type="button" id="again">climb again</button>
     <div class="best" id="best1"></div>
+    <div class="lb" id="lb">
+      <h2>top climbers</h2><ol id="lbTop"><li class="empty">loading…</li></ol>
+      <h2>just played</h2><ol id="lbNew"></ol>
+      <p class="note">names are given by şino. ✉ = also left şino a note.</p>
+    </div>
   </div>
 </div>
 
@@ -99,27 +124,80 @@
   }
   function pos(i) { return { x: W / 2 + ledges[i].c * STEP_X, y: H * .68 - i * STEP_Y }; }
 
+  // ---------- mesajlar: her olayda farklı, küçük harf, özgün (aynısı art arda gelmez) ----------
+  var MSG = {
+    fell: ['fell. it happens.', 'okay. again.', 'gravity won this round.', 'ouch. still here though.', 'not the end. just a step back.',
+      'that one was slippery.', 'you fell. you didn\'t quit.', 'two steps back. that\'s all.', 'şino says: shake it off.',
+      'a fall is just a pause.', 'breathe. climb.', 'even cats miss a jump.', 'the stairs don\'t care. keep going.',
+      'that counted as practice.', 'down a little. up a lot.', 'nobody saw that. (şino did.)', 'oops. on we go.',
+      'wrong way, right attitude.', 'every climber slips.', 'still counts as trying.', 'dust off. look up.',
+      'you\'re still higher than where you started.', 'falling is allowed here.', 'tiny setback. tiny.'],
+    many: ['fell N times. still here.', 'N falls. zero quits.', 'N times down. not done.', 'N falls and still climbing.',
+      'that\'s N. the number doesn\'t matter.'],
+    streak: ['ten in a row. look at you.', 'clean run. keep it going.', 'smooth. don\'t think, just climb.',
+      'you\'re in the flow now.', 'şino is impressed. quietly.', 'no slips. nice rhythm.'],
+    comeback: ['back where you fell. and past it.', 'new height after a fall. that\'s the whole point.',
+      'came back stronger.', 'that fall didn\'t stop you.'],
+    mile: ['N steps. still going.', 'N steps up.', 'N. don\'t look down.', 'N steps. the view is getting better.',
+      'N steps. not bad for an indoor cat.', 'N. keep climbing.'],
+    late: ['ten seconds left. go.', 'almost there. don\'t stop now.', 'last few steps. make them count.']
+  };
+  var lastMsg = {};
+  function pick(kind, n) {
+    var a = MSG[kind], t, k = 0;
+    do { t = a[Math.floor(Math.random() * a.length)]; } while (a.length > 1 && t === lastMsg[kind] && ++k < 5);
+    lastMsg[kind] = t; return t.replace('N', n);
+  }
+
+  // ---------- sesler: çok yumuşak, kısık (Web Audio ile üretilir, dosya yok) ----------
+  var ac = null, sound = localStorage.getItem('kc-sound') !== 'off';
+  var SCALE = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];   // pentatonik: zıplamalar küçük bir melodi gibi
+  function audio() { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (ac && ac.state === 'suspended') ac.resume(); }
+  function tone(f1, f2, dur, vol, type) {
+    if (!sound || !ac) return;
+    var t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f1, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    lp.type = 'lowpass'; lp.frequency.value = 1800;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(lp); lp.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur + 0.05);
+  }
+  function sJump() { tone(SCALE[top % SCALE.length], 0, 0.16, 0.035); }
+  function sFall() { tone(392, 196, 0.45, 0.03); tone(294, 147, 0.5, 0.015, 'triangle'); }
+  function sDone() { tone(659.25, 0, 0.5, 0.03); setTimeout(function () { tone(880, 0, 0.7, 0.025); }, 140); }
+  function sndLabel() { $('snd0').textContent = sound ? 'sound: on' : 'sound: off'; }
+  $('snd0').onclick = function () { sound = !sound; localStorage.setItem('kc-sound', sound ? 'on' : 'off'); sndLabel(); };
+  sndLabel();
+
+  var streak = 0, fellAt = -1, lateSaid = false;
   function input(dir) {
     if (!playing || stun > 0 || anim) return;
     $('hint').style.opacity = 0;
     var next = ledges[idx + 1];
     if (next.d === dir) {
-      anim = { from: idx, to: idx + 1, t: 0, ok: true }; idx++;
-      if (idx > top) { top = idx; $('steps').textContent = top; if (top % 25 === 0) say(top + ' steps. still going.'); }
+      anim = { from: idx, to: idx + 1, t: 0, ok: true }; idx++; streak++;
+      if (idx > top) {
+        top = idx; $('steps').textContent = top;
+        if (top % 25 === 0) say(pick('mile', top));
+        else if (fellAt > 0 && top === fellAt + 1) { say(pick('comeback')); fellAt = -1; }
+        else if (streak > 0 && streak % 15 === 0) say(pick('streak'));
+      }
+      sJump();
       if (ledges.length - idx < 30) more(40);
     } else {
       // yanlış taraf: düşer, 2 basamak geri, kısa bir sersemleme; oyun bitmez
       var to = Math.max(0, idx - 2);
-      anim = { from: idx, to: to, t: 0, ok: false, dir: dir }; idx = to; fell++; stun = .45;
+      if (fellAt < 0) fellAt = top;
+      anim = { from: idx, to: to, t: 0, ok: false, dir: dir }; idx = to; fell++; stun = .45; streak = 0;
       $('fell').textContent = fell;
-      if (fell === 1) say('fell. it happens.'); else if (fell % 5 === 0) say('fell ' + fell + ' times. still here.');
+      say(fell > 1 && fell % 5 === 0 ? pick('many', fell) : pick('fell'));
+      sFall();
       if (navigator.vibrate) navigator.vibrate(30);
     }
   }
   function say(t) { msg = { t: t, a: 2.2 }; }
 
   wrap.addEventListener('pointerdown', function (e) {
-    if (e.target.closest('button')) return;
+    if (!playing || e.target.closest('button')) return;
     var r = wrap.getBoundingClientRect(); input(e.clientX - r.left < r.width / 2 ? -1 : 1); e.preventDefault();
   });
   addEventListener('keydown', function (e) {
@@ -127,18 +205,65 @@
     else if (e.key === 'ArrowRight' || e.key === 'd') input(1);
   });
 
+  // ---------- takma ad + skor tablosu (supabase "scores", kurallar: tools/supabase-skorlar.sql) ----------
+  // ad notes.js ile aynı listelerden; şino'ya not bırakan cihaz notundaki adı kullanır (✉).
+  var ADJ = ['stubborn', 'sleepy', 'quiet', 'brave', 'tired', 'hopeful', 'restless', 'gentle', 'curious', 'patient', 'soft-spoken',
+    'half-awake', 'unbothered', 'slow but steady', 'still-trying', 'rainy-day', 'midnight', 'second-chance', 'late-blooming', 'clumsy'];
+  var NOUN = ['sunflower', 'climber', 'night owl', 'wanderer', 'beginner', 'dreamer', 'indoor cat', 'paper plane', 'lighthouse',
+    'early riser', 'tea drinker', 'bookworm', 'runner', 'stargazer', 'small step', 'comeback kid', 'kite', 'snail', 'astronaut', 'pigeon'];
+  function nameOf(id) { var a = ADJ[Math.floor(id / NOUN.length)], n = NOUN[id % NOUN.length]; return (/^[aeiou]/.test(a) ? 'an ' : 'a ') + a + ' ' + n; }
+  var noted = localStorage.getItem('sn-nid') != null, myId = noted ? +localStorage.getItem('sn-nid') : +localStorage.getItem('kc-nid');
+  if (!noted && !(myId >= 0 && myId < 400)) { myId = Math.floor(Math.random() * 400); localStorage.setItem('kc-nid', myId); }
+  $('me0').innerHTML = 'şino calls you <b></b>' + (noted ? ' ✉' : '');
+  $('me0').querySelector('b').textContent = nameOf(myId);
+
+  var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndvaW1vYWdmaW10c2ZndWlxdHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2Nzg4MjgsImV4cCI6MjExMjI1NDgyOH0.Nc0BhOh-bMpAJ0qLhe7Bbhcjrw43CfxqdTW5w9efUhM';
+  var API = 'https://woimoagfimtsfguiqtyp.supabase.co/rest/v1/scores', HD = { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' };
+  function row(r, i) {
+    var li = document.createElement('li'); if (r.nid === myId) li.className = 'mine';
+    li.innerHTML = '<span class="n"></span><span class="who"></span><span class="s"></span><span class="f"></span>';
+    li.children[0].textContent = i + 1;
+    li.children[1].textContent = nameOf(r.nid) + (r.noted ? ' ✉' : '');
+    li.children[2].textContent = r.steps;
+    li.children[3].textContent = r.fell ? r.fell + ' fell' : 'no falls';
+    return li;
+  }
+  function fill(ol, rows) {
+    ol.textContent = '';
+    if (!rows.length) { var e = document.createElement('li'); e.className = 'empty'; e.textContent = 'nobody yet. be the first.'; ol.appendChild(e); return; }
+    rows.forEach(function (r, i) { ol.appendChild(row(r, i)); });
+  }
+  function board() {
+    var q = '?select=nid,steps,fell,noted,created_at';
+    Promise.all([
+      fetch(API + q + '&order=steps.desc,created_at.asc&limit=60', { headers: HD }).then(function (r) { return r.ok ? r.json() : []; }),
+      fetch(API + q + '&order=created_at.desc&limit=5', { headers: HD }).then(function (r) { return r.ok ? r.json() : []; })
+    ]).then(function (d) {
+      var seen = {}, topRows = d[0].filter(function (r) { if (seen[r.nid]) return false; seen[r.nid] = 1; return true; }).slice(0, 10);
+      fill($('lbTop'), topRows); fill($('lbNew'), d[1]);
+    }).catch(function () { $('lbTop').innerHTML = '<li class="empty">couldn\'t reach şino right now.</li>'; });
+  }
+  function submit() {
+    if (top < 1) { board(); return; }
+    fetch(API, { method: 'POST', headers: Object.assign({ Prefer: 'return=minimal' }, HD),
+      body: JSON.stringify({ nid: myId, steps: Math.min(top, 400), fell: Math.min(fell, 400), noted: noted }) })
+      .then(board, board);
+  }
+
   function begin() {
-    reset(); playing = true; t0 = performance.now();
+    audio(); reset(); playing = true; t0 = performance.now(); streak = 0; fellAt = -1; lateSaid = false;
     $('start').hidden = true; $('end').hidden = true;
   }
   function finish() {
-    playing = false;
+    playing = false; sDone();
     if (top > best) { best = top; localStorage.setItem('kc-best', best); }
     $('sum').textContent = fell ? 'you fell ' + fell + (fell === 1 ? ' time.' : ' times.') + ' still climbed ' + top + ' steps.'
                                 : 'you climbed ' + top + ' steps without falling once.';
     $('sub').textContent = fell ? 'falling is part of it. what matters is that you kept going.' : 'next time, try going faster. falling is allowed.';
-    $('best1').textContent = 'your best: ' + best + ' steps';
-    $('end').hidden = false;
+    $('best1').textContent = 'your best: ' + best + ' steps · şino calls you ' + nameOf(myId) + (noted ? ' ✉' : '');
+    $('lbTop').innerHTML = '<li class="empty">loading…</li>'; $('lbNew').textContent = '';
+    $('end').hidden = false; $('end').scrollTop = 0;
+    submit();
   }
   if (best) $('best0').textContent = 'your best: ' + best + ' steps';
   $('go').onclick = begin; $('again').onclick = begin;
@@ -150,6 +275,7 @@
     if (playing) {
       var left = 1 - (now - t0) / 1000 / DUR;
       $('time').style.transform = 'scaleX(' + Math.max(0, left) + ')';
+      if (!lateSaid && left < 10 / DUR) { lateSaid = true; say(pick('late')); }
       if (left <= 0) finish();
     }
     if (stun > 0) stun -= dt;

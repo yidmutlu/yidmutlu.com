@@ -1,26 +1,14 @@
 // Bir sayfaya dokununca tam ekran açar. Oklar / kaydırma ile önceki-sonraki,
 // görsele dokununca büyütür (uzun yazıyı okumak için), Esc / × ile kapanır.
 (function () {
-  var pages = Array.prototype.slice.call(document.querySelectorAll('.pg'));
+  var pages = window.pgPages || Array.prototype.slice.call(document.querySelectorAll('.pg'));   // asıl sıra (sütunlara dağıtılmadan önceki)
   var v = document.getElementById('viewer');
   if (!pages.length || !v) return;
   var stage = v.querySelector('.v-stage'), img = stage.querySelector('img'), count = v.querySelector('.v-count');
   var cur = 0, lastFocus = null;
 
-  // sütun düzeni: her sayfa sırayla en kısa sütuna (ilk sayfalar hep en üstte kalır)
-  var grid = document.querySelector('.grid'), ncol = 0;
-  function layout() {
-    var w = window.innerWidth, n = w < 640 ? 1 : w < 1000 ? 2 : 3;
-    if (n === ncol) return; ncol = n;
-    var cols = [], hs = [];
-    for (var c = 0; c < n; c++) { var d = document.createElement('div'); d.className = 'col'; cols.push(d); hs.push(0); }
-    pages.forEach(function (p) {
-      var im = p.querySelector('img'), r = (+im.getAttribute('height') || 1) / (+im.getAttribute('width') || 1);
-      var k = hs.indexOf(Math.min.apply(null, hs)); cols[k].appendChild(p); hs[k] += r + 0.06;
-    });
-    grid.innerHTML = ''; cols.forEach(function (d) { grid.appendChild(d); });
-  }
-  layout();
+  // sütun düzeni index.html'de, grid'in hemen altındaki küçük betikte (window.pgLayout); burada sadece boyut değişince tekrar kurulur
+  var layout = window.pgLayout || function () {};
   window.addEventListener('resize', layout);
   if (window.ResizeObserver) new ResizeObserver(layout).observe(document.documentElement);
 

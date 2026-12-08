@@ -38,6 +38,13 @@
     var a = ADJ[h % ADJ.length], n = NOUN[Math.floor(h / ADJ.length) % NOUN.length];
     return (/^[aeiou]/.test(a) ? 'an ' : 'a ') + a + ' ' + n;
   }
+  // takma adın numarası (0-399): oyunun skor tablosu aynı listelerle aynı adı üretir (play/index.html, listeler orada da var)
+  function nid(t) {
+    var h = 2166136261; for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); }
+    h = h >>> 0; return (h % ADJ.length) * NOUN.length + Math.floor(h / ADJ.length) % NOUN.length;
+  }
+  // notlar her zaman küçük harf görünür (kullanıcı isteği: 'Meow' → 'meow'); türkçe İ ve I düzgün çevrilir
+  function low(t) { t = String(t); var tr = /[çğıöşüÇĞÖŞÜİ]/.test(t); return t.replace(/İ/g, 'i').replace(/I/g, tr ? 'ı' : 'i').toLowerCase(); }
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   function byLine(n) {
     var by = el('div', 'sn-by' + (n.from ? ' pinned' : ''));
@@ -76,7 +83,7 @@
     function say(t, cls) { msg.textContent = t; msg.className = 'sn-msg' + (cls ? ' ' + cls : ''); }
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      var t = ta.value.replace(/\s+/g, ' ').trim();
+      var t = low(ta.value).replace(/\s+/g, ' ').trim();
       btn.disabled = true; say('şino is reading it…');
       send(t).then(function (err) {
         btn.disabled = false;
@@ -84,6 +91,7 @@
         say('got it. şino is on the way. 🐾', 'ok');
         ta.value = ''; ta.blur();
         var n = { body: t, created_at: new Date().toISOString(), fresh: true };
+        try { localStorage.setItem('sn-nid', nid(t)); } catch (x) {}   // oyunun skor tablosunda aynı takma ad
         notes.unshift(n);
         added(n);
         if (onDone) onDone();
@@ -99,6 +107,10 @@
     { body: 'i sleep sixteen hours a day and still get things done. you will be fine.', from: 'şino' },
     { body: "still trying. that's the whole plan.", from: KFG ? 'the one who collected these' : 'yiğit' }
   ];
+  // şino'nun 'sixteen hours' notu HER ZAMAN görünür (kullanıcı isteği): alttaki 4'lü alanda hep 4. sırada,
+  // galeride hep 2. mektup. Diğer yerler en yeni notlarla yenilenir.
+  var SINO = PINNED[1], REST = PINNED.filter(function (p) { return p !== SINO; });
+  function ordered(k) { var o = notes.concat(REST); return o.slice(0, k).concat([SINO], o.slice(k)); }
   var notes = [];
   var listeners = [];
   function added(n) { listeners.forEach(function (f) { f(n); }); }
@@ -107,10 +119,10 @@
   if (box) (function () {
     var list = box.querySelector('.sn-list'), more = box.querySelector('.sn-more'), count = box.querySelector('.sn-count'),
         head = box.querySelector('.sn-head'), shown = 4;
-    function card(n) { var c = el('div', 'sn-card' + (n.fresh ? ' fresh' : '')); c.appendChild(el('p', null, n.body)); c.appendChild(byLine(n)); return c; }
+    function card(n) { var c = el('div', 'sn-card' + (n.fresh ? ' fresh' : '')); c.appendChild(el('p', null, low(n.body))); c.appendChild(byLine(n)); return c; }
     function render() {
       list.textContent = '';
-      var all = notes.concat(PINNED);
+      var all = ordered(3);
       all.slice(0, shown).forEach(function (n) { list.appendChild(card(n)); });
       head.hidden = false;
       count.textContent = notes.length ? (notes.length >= 50 ? '' : '· ' + notes.length) : '';
@@ -129,7 +141,7 @@
 
   function letter(n) {
     var c = el('div', 'kg-card kg-letter' + (n.fresh ? ' fresh' : ''));
-    c.appendChild(el('p', 'kg-l-text', n.body));
+    c.appendChild(el('p', 'kg-l-text', low(n.body)));
     c.appendChild(byLine(n));
     return c;
   }
@@ -191,7 +203,7 @@
     .then(function (d) {
       notes = Array.isArray(d) ? d : [];
       if (box && box._render) box._render();
-      if (gallery) notes.concat(PINNED).slice(0, NOTE_AT.length).forEach(function (n, i) {
+      if (gallery) ordered(1).slice(0, NOTE_AT.length).forEach(function (n, i) {
         if (NOTE_AT[i] <= gallery.count) gallery.insertAfter(NOTE_AT[i], letter(n), estRatio(n.body));
       });
     })
