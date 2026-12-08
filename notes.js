@@ -41,7 +41,12 @@
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   function byLine(n) {
     var by = el('div', 'sn-by' + (n.from ? ' pinned' : ''));
-    var i = el('img'); i.src = '/images/cat-mark.png'; i.alt = ''; i.width = 14; i.height = 14; by.appendChild(i);
+    var i = el('img'); i.src = '/images/cat-mark.png'; i.alt = ''; i.width = 14; i.height = 14;
+    if (n.from === 'yiğit') { // yiğit'in notlarında şino yerine onun küçük fotoğrafı
+      i.src = '/images/yigit-icon-48.png'; i.width = i.height = 18;
+      i.style.cssText = 'border-radius:50%;object-fit:cover;width:18px;height:18px';
+    }
+    by.appendChild(i);
     if (n.from) { by.appendChild(el('b', null, 'from ' + n.from)); by.appendChild(document.createTextNode(' · pinned')); return by; }
     by.appendChild(el('b', null, 'from ' + nick(n.body)));
     by.appendChild(document.createTextNode(' · delivered by şino · ' + ago(n.created_at)));
@@ -92,7 +97,7 @@
   var PINNED = [
     { body: "if you're reading this at 2am: close the tab, drink some water, try again tomorrow. that's what i do.", from: KFG ? 'the one who collected these' : 'yiğit' },
     { body: 'i sleep sixteen hours a day and still get things done. you will be fine.', from: 'şino' },
-    { body: "i've failed five times so far. every one of them is on the failures page. i'm still here, still trying.", from: KFG ? 'the one who collected these' : 'yiğit' }
+    { body: "still trying. that's the whole plan.", from: KFG ? 'the one who collected these' : 'yiğit' }
   ];
   var notes = [];
   var listeners = [];
