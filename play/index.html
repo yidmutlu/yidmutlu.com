@@ -8,12 +8,36 @@
 <link rel="icon" type="image/png" sizes="48x48" href="/images/yigit-icon-48.png"><link rel="icon" type="image/png" sizes="96x96" href="/images/yigit-icon-96.png"><link rel="icon" type="image/png" sizes="192x192" href="/images/yigit-icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="/images/cat-icon-32.png"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png?v=3">
 <!-- keep climbing: şino ile mini oyun (taslak, 2026-12-08). Sola/sağa dokun → şino o yöndeki basamağa zıplar.
      Yanlış tarafa dokunursan düşer (2 basamak geri, "fell" sayısı artar) ama oyun bitmez. 45 saniye. En iyi skor telefonda saklanır. -->
-<link rel="stylesheet" href="/nav.css?v=16">
+<link rel="stylesheet" href="/nav.css?v=18">
 <style>
+  /* oyun içi mesajlar: failures sayfasındaki "i caused it..." cümlesinin yazı tipi (Libre Baskerville Italic); EB Garamond düz "bayık ve tok" bulundu */
+  @font-face { font-family: QuoteItalic; font-style: italic; font-weight: 400; font-display: swap; src: url(/fonts/LibreBaskerville-Italic.woff2) format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: QuoteItalic; font-style: italic; font-weight: 400; font-display: swap; src: url(/fonts/LibreBaskerville-Italic-ext.woff2) format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
   * { box-sizing: border-box; margin: 0; }
   html, body { height: 100%; }
   body { background: #1a1a1a; color: #ededed; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-    padding: 34px 34px 0; display: flex; flex-direction: column; overflow: hidden; overscroll-behavior: none; }
+    padding: 34px 34px 0; display: flex; flex-direction: column; overflow: hidden; overscroll-behavior: none;
+    touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+  /* oynarken ekranın tamamı dokunma alanı (ipad/bilgisayarda sadece ortadaki dar şerit değil) */
+  html.kc-on, html.kc-on body { touch-action: none; }
+  html.kc-on body { cursor: pointer; }
+  /* dokunulan tarafta kısa, çok hafif bir parıltı: "bu tarafın tamamı çalışıyor" hissi */
+  .side { position: fixed; top: 0; bottom: 0; width: 50%; pointer-events: none; opacity: 0; transition: opacity .35s ease; z-index: 1; }
+  .side.l { left: 0; background: linear-gradient(90deg, rgba(244,239,230,.07), rgba(244,239,230,0) 70%); }
+  .side.r { right: 0; background: linear-gradient(270deg, rgba(244,239,230,.07), rgba(244,239,230,0) 70%); }
+  .side.lit { opacity: 1; transition: none; }
+  .side.bad { background: none; }
+  .side.l.bad { background: linear-gradient(90deg, rgba(160,160,160,.05), rgba(160,160,160,0) 70%); }
+  .side.r.bad { background: linear-gradient(270deg, rgba(160,160,160,.05), rgba(160,160,160,0) 70%); }
+  /* geniş ekranda ipucu ekranın kenarlarında */
+  @media (min-width: 641px) {
+    #hint { position: fixed; bottom: 28px; padding: 0 40px; font-size: 13px; }
+    html:not(.kc-on) #hint { visibility: hidden; }
+    .screen .new { color: #f4efe6; }
+  }
+  .screen .new { margin-top: 8px; font-size: 13px; color: #f4efe6; letter-spacing: .02em; }
   @media (max-width: 640px) { body { padding: 22px 16px 0; } }
   .topnav { flex: none; }
   #wrap { position: relative; flex: 1; min-height: 0; margin: 0 auto; width: 100%; max-width: 460px;
@@ -59,16 +83,17 @@
 
 <nav class="topnav"><div class="tabs"><a href="/keep-going/">keep going</a><a href="/how-many-times-ive-failed-so-far/">failures</a><a href="/">about me</a><a href="/articles/">my articles</a><a href="/pages-that-stayed-with-me/">pages</a><a href="/play/" class="on">play</a></div></nav>
 
+<div class="side l" id="sideL"></div><div class="side r" id="sideR"></div>
 <div id="wrap">
   <canvas id="g"></canvas>
   <div class="hud"><span><b id="steps">0</b>steps</span><span class="fell"><b id="fell">0</b>fell</span></div>
   <div class="bar"><i id="time"></i></div>
-  <div class="hint" id="hint"><span>← tap left</span><span>tap right →</span></div>
+  <div class="hint" id="hint"><span id="hl">← tap left</span><span id="hr">tap right →</span></div>
 
   <div class="screen" id="start">
     <img src="/images/cat-mark.png" alt="" width="64" height="64">
     <h1>keep climbing</h1>
-    <p>tap left or right to climb. falling is okay.</p>
+    <p id="how">tap left or right to climb. falling is okay.</p>
     <button type="button" id="go">start</button>
     <div class="best" id="best0"></div>
     <div class="lb"><h2>best climbers</h2><ol id="lbTop0"><li class="empty">loading…</li></ol></div>
@@ -79,6 +104,7 @@
     <img src="/images/cat-mark.png" alt="" width="64" height="64">
     <h1 id="sum"></h1>
     <p id="sub"></p>
+    <div class="new" id="newBest" hidden>new personal best!</div>
     <button type="button" id="again">play again</button>
     <div class="best" id="best1"></div>
     <div class="lb"><h2>best climbers</h2><ol id="lbTop"><li class="empty">loading…</li></ol></div>
@@ -111,7 +137,7 @@
     }
   }
   function reset() {
-    ledges = [{ c: 0, d: 0 }]; more(60); idx = 0; top = 0; fell = 0; stun = 0; cam = 0; anim = null; msg = null;
+    queued = 0; ledges = [{ c: 0, d: 0 }]; more(60); idx = 0; top = 0; fell = 0; stun = 0; cam = 0; anim = null; msg = null;
     $('steps').textContent = 0; $('fell').textContent = 0; $('hint').style.opacity = 1;
   }
   function pos(i) { return { x: W / 2 + ledges[i].c * STEP_X, y: H * .68 - i * STEP_Y }; }
@@ -119,10 +145,12 @@
   // ---------- mesajlar: her olayda farklı, küçük harf, özgün (aynısı art arda gelmez) ----------
   // kısa, herkesin anlayacağı ingilizce; hafif kedi/şino temalı (aynısı art arda gelmez)
   var MSG = {
-    fell: ['oops! try again.', 'cats fall too.', 'meow. it\'s okay.', 'up you go!', 'no problem. climb!',
-      'şino fell. şino is fine.', 'shake it off.', 'one more time!', 'that\'s okay. keep going.', 'even cats slip.',
-      'meow! again!', 'back on your paws.'],
-    mile: ['N steps! good cat.', 'N steps. nice!', 'wow, N steps!', 'N steps. keep going!']
+    fell: ['the floor is wet. mom just mopped.', 'mom saw that.', "it's the evil eye. not you.", 'the neighbor aunt saw that.',
+      'drink some çay. try again.', 'şino: "i meant to do that."', 'the wifi dropped. definitely the wifi.',
+      'even street cats fall sometimes.', 'kolonya, then try again.', 'mom: "i told you so."', "the dolmuş didn't wait either.",
+      'blame the slippers.', 'one more try, then dinner.', 'şino is pretending nothing happened.'],
+    mile: ['N steps. maşallah.', 'N steps! mom is calling the relatives.', 'N steps. the neighbors are talking.',
+      'N steps! simit break?', 'N steps. çay is on me.', 'N steps! knock on wood.', 'N steps. şino approves.']
   };
   var lastMsg = {};
   function pick(kind, n) {
@@ -149,12 +177,28 @@
   function sndLabel() { $('snd0').textContent = sound ? 'sound: on' : 'sound: off'; }
   $('snd0').onclick = function () { sound = !sound; localStorage.setItem('kc-sound', sound ? 'on' : 'off'); sndLabel(); };
   sndLabel();
+  var desk = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (desk) {
+    $('how').textContent = 'click left or right to climb. falling is okay.';
+    $('hl').textContent = '← click left'; $('hr').textContent = 'click right →';
+  } else if (innerWidth > 640) {
+    $('how').textContent = 'tap left or right to climb. falling is okay.';
+  }
+  var sideT = null;
+  function flash(dir, ok) {
+    var el = $(dir < 0 ? 'sideL' : 'sideR'), o = $(dir < 0 ? 'sideR' : 'sideL');
+    o.classList.remove('lit'); el.classList.toggle('bad', !ok); el.classList.add('lit');
+    clearTimeout(sideT); sideT = setTimeout(function () { el.classList.remove('lit'); }, 90);
+  }
 
   var streak = 0, fellAt = -1, lateSaid = false;
+  var queued = 0;
   function input(dir) {
+    if (playing && anim && anim.ok && !queued) { queued = dir; return; }
     if (!playing || stun > 0 || anim) return;
     $('hint').style.opacity = 0;
     var next = ledges[idx + 1];
+    flash(dir, next.d === dir);
     if (next.d === dir) {
       anim = { from: idx, to: idx + 1, t: 0, ok: true }; idx++; streak++;
       if (idx > top) {
@@ -175,14 +219,17 @@
     }
   }
   function say(t) { msg = { t: t, a: 2.2 }; }
+  if (document.fonts && document.fonts.load) document.fonts.load('italic 20px QuoteItalic', 'şino çay');
 
-  wrap.addEventListener('pointerdown', function (e) {
-    if (!playing || e.target.closest('button')) return;
-    var r = wrap.getBoundingClientRect(); input(e.clientX - r.left < r.width / 2 ? -1 : 1); e.preventDefault();
+  document.addEventListener('pointerdown', function (e) {
+    if (!playing || e.button > 0 || e.target.closest('a, button, .topnav, .tabbar, .to-top')) return;
+    input(e.clientX < innerWidth / 2 ? -1 : 1); e.preventDefault();
   });
   addEventListener('keydown', function (e) {
-    if (e.key === 'ArrowLeft' || e.key === 'a') input(-1);
-    else if (e.key === 'ArrowRight' || e.key === 'd') input(1);
+    var k = e.key;
+    if (k === 'ArrowLeft' || k === 'a' || k === 'A') { input(-1); e.preventDefault(); }
+    else if (k === 'ArrowRight' || k === 'd' || k === 'D') { input(1); e.preventDefault(); }
+    else if ((k === ' ' || k === 'Enter') && !playing && document.activeElement.tagName !== 'BUTTON') { e.preventDefault(); begin(); }
   });
 
   // ---------- takma ad + skor tablosu (supabase "scores", kurallar: tools/supabase-skorlar.sql) ----------
@@ -235,11 +282,12 @@
   }
 
   function begin() {
-    audio(); reset(); playing = true; t0 = performance.now(); streak = 0; fellAt = -1; lateSaid = false;
+    audio(); reset(); playing = true; document.documentElement.classList.add('kc-on'); t0 = performance.now(); streak = 0; fellAt = -1; lateSaid = false;
     $('start').hidden = true; $('end').hidden = true;
   }
   function finish() {
-    playing = false; sDone();
+    playing = false; sDone(); document.documentElement.classList.remove('kc-on');
+    $('newBest').hidden = !(top > best && best > 0);
     if (top > best) { best = top; localStorage.setItem('kc-best', best); }
     $('sum').textContent = top + (top === 1 ? ' step' : ' steps');
     $('sub').textContent = fell ? 'you fell ' + fell + (fell === 1 ? ' time' : ' times') + ' and kept climbing. şino is proud.' : 'no falls at all. good cat.';
@@ -275,7 +323,7 @@
         else { var q2 = (k - .3) / .7; sx = ox + (b.x - ox) * q2; sy = a.y - 10 + (b.y - a.y + 10) * q2 * q2; }
         rot = anim.dir * k * 6.28;
       }
-      if (anim.t >= 1) anim = null;
+      if (anim.t >= 1) { anim = null; if (queued) { var qd = queued; queued = 0; input(qd); } }
     } else { var p = pos(idx); sx = p.x; sy = p.y; }
 
     // kamera şino'yu yumuşakça takip eder
@@ -304,14 +352,16 @@
     // kısa mesaj ("fell. it happens." vb.)
     if (msg) {
       msg.a -= dt; x.globalAlpha = Math.max(0, Math.min(1, msg.a));
-      x.fillStyle = '#e5e7eb'; x.textAlign = 'center'; x.font = '400 22px SiteSerif, Georgia, serif';
-      x.fillText(msg.t, W / 2, H * .3); x.globalAlpha = 1;
+      x.fillStyle = '#f4efe6'; x.textAlign = 'center';
+      var fs = Math.min(20, W / 19); x.font = 'italic 400 ' + fs + 'px QuoteItalic, Georgia, serif';
+      while (fs > 12 && x.measureText(msg.t).width > W - 24) { fs--; x.font = 'italic 400 ' + fs + 'px QuoteItalic, Georgia, serif'; }
+      x.fillText(msg.t, W / 2, H * .3 - (1 - Math.min(1, msg.a)) * 8); x.globalAlpha = 1;
       if (msg.a <= 0) msg = null;
     }
   }
   reset(); requestAnimationFrame(function (t) { last = t; draw(t); });
 })();
 </script>
-<script src="/site.js?v=18"></script>
+<script src="/site.js?v=19"></script>
 </body>
 </html>

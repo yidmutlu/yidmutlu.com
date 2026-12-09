@@ -53,10 +53,17 @@
       i.src = '/images/yigit-icon-48.png'; i.width = i.height = 18;
       i.style.cssText = 'border-radius:50%;object-fit:cover;width:18px;height:18px';
     }
-    by.appendChild(i);
-    if (n.from) { by.appendChild(el('b', null, 'from ' + n.from)); by.appendChild(document.createTextNode(' · pinned')); return by; }
-    by.appendChild(el('b', null, 'from ' + nick(n.body)));
-    by.appendChild(document.createTextNode(' · delivered by şino · ' + ago(n.created_at)));
+    if (n.from) { by.appendChild(i); by.appendChild(el('b', null, 'from ' + n.from)); by.appendChild(document.createTextNode(' · pinned')); return by; }
+    // ziyaretçi: başta takma adındaki ismin baş harfi ("a stubborn kite" → k). şino'nun kafası sadece "delivered by şino"nun yanında,
+    // böylece şino'nun kendi notuyla karışmaz (kullanıcı isteği 2026-12-09)
+    var name = nick(n.body), ini = el('span', 'sn-ini', name.split(' ').pop().charAt(0));
+    ini.setAttribute('aria-hidden', 'true');
+    by.appendChild(ini);
+    by.appendChild(el('b', null, 'from ' + name));
+    by.appendChild(document.createTextNode('·'));
+    var d = el('span', 'sn-dl', 'delivered by'); i.width = i.height = 13; d.appendChild(i); d.appendChild(document.createTextNode('şino'));
+    by.appendChild(d);
+    by.appendChild(document.createTextNode(' · ' + ago(n.created_at)));
     return by;
   }
   var CAP = '<svg class="sn-cap" viewBox="0 0 60 36"><path d="M9 25C9 10 20 3 31 3c12 0 21 8 21 21z" fill="#2c3b57"/><path d="M14 14c4-6 10-9 17-9" stroke="#3d5075" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M3 25.5Q30 19 58 27q-1.5 6-27 4.5Q8 31 3 25.5z" fill="#1c2638"/><rect x="24.5" y="10" width="13" height="9.5" rx="1.6" fill="#f1ede4"/><path d="M24.8 10.6l6.2 4.8 6.2-4.8" stroke="#2c3b57" stroke-width="1.3" fill="none" stroke-linejoin="round"/></svg>';
