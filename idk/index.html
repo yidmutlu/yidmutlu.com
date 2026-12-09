@@ -1260,7 +1260,7 @@ function weatherTick(dt, t) { const w = WXS[WX.cur]; WX.b = Math.min(1, WX.b + d
 // ---------- SOHBET + ÇEVRİMİÇİ: gerçek oyuncular (supabase realtime). vatandaş sözleri ayrı: küçük krem balon, listeye girmez ----------
 const SB_URL = 'https://woimoagfimtsfguiqtyp.supabase.co', SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndvaW1vYWdmaW10c2ZndWlxdHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2Nzg4MjgsImV4cCI6MjExMjI1NDgyOH0.Nc0BhOh-bMpAJ0qLhe7Bbhcjrw43CfxqdTW5w9efUhM';
 const myId = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3);   // her açılışta yeni (aynı tarayıcıda iki sekme karışmasın)
-const VER = 19;   // yayınlarken artır, ver.js içindeki sayıyı da aynı yap → oyundaki herkes kendiliğinden yenilenir
+const VER = 20;   // yayınlarken artır, ver.js içindeki sayıyı da aynı yap → oyundaki herkes kendiliğinden yenilenir
 let verBusy = false;
 async function checkVer() { if (verBusy) return; verBusy = true;
   try { const r = await fetch('/idk/ver.js?n=' + Date.now(), { cache: 'no-store' }); const v = parseInt(await r.text(), 10);
@@ -1270,8 +1270,7 @@ setInterval(checkVer, 120000);
 const others = new Map(); let chan = null, chatOpen = false, lastSent = 0, lastPos = { x: 1e9, z: 0, t: 0 };
 const BAD = ['amk', 'aq', 'amina', 'amına', 'amcik', 'amcık', 'orospu', 'oç', 'piç', 'pic', 'sik', 'sikerim', 'siktir', 'yarrak', 'yarak', 'göt', 'got', 'pezevenk', 'kahpe', 'ibne', 'yavşak', 'gavat', 'fuck', 'shit', 'bitch', 'dick'];
 function clean(txt) { txt = String(txt).replace(/\s+/g, ' ').trim().slice(0, 80); if (!txt) return null; if (/https?:|www\.|\.(com|net|org|tr|io)\b/i.test(txt)) return null;
-  const flat = txt.toLocaleLowerCase('tr').replace(/(?<=\b\w)[.\s](?=\w\b)/g, '');
-  return flat.split(/[^\p{L}\p{N}]+/u).some((w) => BAD.includes(w)) ? txt.replace(/[^\s]/g, '*').slice(0, 12) + ' (şino bunu taşımadı)' : txt; }
+  return txt; }   // küfür filtresi KALDIRILDI (kullanıcı isteği, 2026-12-09); sadece link engeli ve 80 karakter sınırı var. BAD listesi kullanılmıyor
 function logLine(name, text, sys) { const d = document.createElement('div'); if (sys) { d.className = 'sys'; d.textContent = text; } else { const b = document.createElement('b'); b.textContent = name + ': '; d.append(b, text); }
   $('log').append(d); while ($('log').children.length > (phone ? 4 : 6)) $('log').firstChild.remove(); setTimeout(() => { d.style.opacity = 0; setTimeout(() => d.remove(), 1000); }, 25000); }
 function openChat() { if (!started) return; chatOpen = true; $('chatbox').hidden = false; $('chatIn').value = ''; setTimeout(() => $('chatIn').focus(), 30); }
