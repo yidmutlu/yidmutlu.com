@@ -118,7 +118,9 @@
   .nmrow { display: flex; gap: 6px; } .nmrow input { flex: 1; min-width: 0; } .nmrow button { flex: none; font: 15px Tiny5, monospace; text-transform: uppercase; padding: 0 9px; border: 2px solid var(--ink); background: var(--yel); color: var(--ink); cursor: pointer; }
   .card input.err { border-color: var(--red); background: #ffe3de; animation: shake .3s; } @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
   /* koşma düğmesi (telefon), hız göstergesi, performans uyarısı, yol çizgisi */
-  .runb { position: fixed; left: 112px; bottom: calc(26px + env(safe-area-inset-bottom)); z-index: 2; width: 52px; height: 52px; border-radius: 50%; display: none;
+  .touch #home .lbl { display: none; } .touch #home { padding: 0 9px; font-size: 18px; }
+  @media (max-width: 640px) { #home .lbl { display: none; } #home { padding: 0 9px; font-size: 18px; } }
+  .runb { position: fixed; left: 110px; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 4; width: 60px; height: 60px; border-radius: 50%; display: none; line-height: 1.05; padding: 0 4px;
     border: 2px solid var(--ink); background: rgba(246,239,220,.85); color: var(--ink); font: 13px Tiny5, monospace; text-transform: uppercase; touch-action: manipulation; }
   .touch .runb { display: block; } .runb.on { background: var(--yel); box-shadow: 0 0 0 3px rgba(246,211,90,.45); }
   .speedo { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 3; pointer-events: none; text-align: center;
@@ -132,7 +134,7 @@
 </head>
 <body>
 <div class="hud tl">
-  <div class="row1"><a class="pbtn white" href="/">‹ çık</a><span class="pbtn red">beta</span><button class="pbtn white" id="home" type="button" aria-label="başladığın yere dön">⌂ meydan</button></div>
+  <div class="row1"><a class="pbtn white" href="/">‹ çık</a><span class="pbtn red">beta</span><button class="pbtn white" id="home" type="button" aria-label="başladığın yere dön">⌂<span class="lbl"> meydan</span></button></div>
   <div class="chip" id="place">kaymakamlık meydanı</div>
   <div class="chip green" id="online">çevrimiçi 1</div>
 </div>
@@ -1011,7 +1013,9 @@ function turn(d) { view.yawT += d * Math.PI / 2; }
 const $ = (id) => document.getElementById(id);
 $('rl').onclick = () => turn(-1); $('rr').onclick = () => turn(1); $('me').onclick = () => { view.distT = D0; view.pitch = .88; };
 const RUN = { on: false, now: false };
-$('runBtn').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); RUN.on = !RUN.on; $('runBtn').classList.toggle('on', RUN.on); });
+function toggleRun(e) { if (e) { e.preventDefault(); e.stopPropagation(); } const n = performance.now(); if (n - (toggleRun.t || 0) < 350) return; toggleRun.t = n;
+  RUN.on = !RUN.on; const b = $('runBtn'); b.classList.toggle('on', RUN.on); b.textContent = RUN.on ? 'koşu açık' : 'koş'; }
+for (const ev of ['touchstart', 'pointerdown', 'click']) $('runBtn').addEventListener(ev, toggleRun, { passive: false });
 $('home').onclick = () => { if (!started) return; if (CAR.v) exitCar(); if (CAR.ride) unride(); if (ACT.sit) standUp(); me.position.set(-4, 0, 11); sino.position.set(-3, 0, 12); goal = null; lastPos.t = -1e9; view.yawT = view.yaw = -.4; logLine('', 'kaymakamlık meydanına döndün.', true); };
 $('zin').onclick = () => { view.distT = Math.max(10, view.distT * .8); }; $('zout').onclick = () => { view.distT = Math.min(300, view.distT * 1.25); };
 // joystick (telefon): sol altta, sürükledikçe kameraya göre yürür
@@ -1251,7 +1255,7 @@ function weatherTick(dt, t) { const w = WXS[WX.cur]; WX.b = Math.min(1, WX.b + d
 // ---------- SOHBET + ÇEVRİMİÇİ: gerçek oyuncular (supabase realtime). vatandaş sözleri ayrı: küçük krem balon, listeye girmez ----------
 const SB_URL = 'https://woimoagfimtsfguiqtyp.supabase.co', SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndvaW1vYWdmaW10c2ZndWlxdHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2Nzg4MjgsImV4cCI6MjExMjI1NDgyOH0.Nc0BhOh-bMpAJ0qLhe7Bbhcjrw43CfxqdTW5w9efUhM';
 const myId = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3);   // her açılışta yeni (aynı tarayıcıda iki sekme karışmasın)
-const VER = 17;   // yayınlarken artır, ver.js içindeki sayıyı da aynı yap → oyundaki herkes kendiliğinden yenilenir
+const VER = 18;   // yayınlarken artır, ver.js içindeki sayıyı da aynı yap → oyundaki herkes kendiliğinden yenilenir
 let verBusy = false;
 async function checkVer() { if (verBusy) return; verBusy = true;
   try { const r = await fetch('/idk/ver.js?n=' + Date.now(), { cache: 'no-store' }); const v = parseInt(await r.text(), 10);
@@ -1532,7 +1536,7 @@ function exitCar() { const v = CAR.v; if (!v) return; CAR.driving = false; CAR.s
   if (v === AUDIV) { const [sx, sz, sry] = CAR.spot; if (Math.hypot(audi.position.x - sx, audi.position.z - sz) < 4.5) { audi.position.set(sx, 0, sz); audi.rotation.y = sry; logLine('', 'makam aracı park yerine bırakıldı.', true); } }
   v.g.rotation.x = v.g.rotation.z = 0; const [fx, fz] = fwd(v.g.rotation.y), off = v.W / 2 + 1.3; let px = v.g.position.x + fz * off, pz = v.g.position.z - fx * off;
   if (blocked(px, pz)) { px = v.g.position.x - fz * off; pz = v.g.position.z + fx * off; }
-  CAR.v = null; me.position.set(px, groundY(px, pz), pz); me.visible = true; sino.position.set(px + 1, 0, pz + 1); sino.visible = true; sfx.door && v.m.prof !== 'bike' && sfx.door(); goHome(v); carSend(v, true, true); carUI(); }
+  CAR.v = null; me.position.set(px, groundY(px, pz), pz); me.visible = true; sino.position.set(px + 1, 0, pz + 1); sino.visible = true; sfx.door && v.m.prof !== 'bike' && sfx.door(); carSend(v, true); carUI(); }   // araç bırakıldığı yerde kalır
 function rideCar(v) { CAR.ride = v; me.visible = false; sino.visible = false; goal = null; camDrive(true, false); logLine('', 'yolcusun: ' + v.m.name + ' · şoför ' + (v.dname || 'arkadaşın'), true); lastPos.t = -1e9; carUI(); }
 function unride() { const v = CAR.ride; if (!v) return; CAR.ride = null; camDrive(false); const [fx, fz] = fwd(v.g.rotation.y); let px = v.g.position.x - fz * (v.W / 2 + 1.3), pz = v.g.position.z + fx * (v.W / 2 + 1.3);
   if (blocked(px, pz)) { px = v.g.position.x + fz * (v.W / 2 + 1.3); pz = v.g.position.z - fx * (v.W / 2 + 1.3); }
@@ -1585,7 +1589,7 @@ function drive(dt, mx, mz) {
 }
 // trafik + başkalarının sürdüğü araçlar (yumuşak takip)
 function vehTick(dt) {
-  vehTick.c = (vehTick.c || 0) + dt; if (vehTick.c > 1) { vehTick.c = 0; const now = performance.now();
+  vehTick.c = (vehTick.c || 0) + dt; if (false && vehTick.c > 1) {   // kapalı: araçlar bırakıldığı yerde kalır vehTick.c = 0; const now = performance.now();
     for (const v of VEH) { if (v.ai || v === CAR.v || v === CAR.ride || v === POLV || (v.driver && now - v.lastMsg < 6000)) { v.idle = 0; continue; }
       const p = v.g.position, road = (p.z > 13.8 && p.z < 31.3 && Math.abs(p.x) < 212) || Math.abs(p.x) > 203 || p.z < -101;
       if (!road || (v.home && Math.hypot(p.x - v.home[0], p.z - v.home[1]) < 1)) { v.idle = 0; continue; }
@@ -1792,7 +1796,7 @@ function frame(now = 0) {
   if (ACT.sit && (mx || mz || goal)) standUp();
   const s = Math.sin(view.yaw), c = Math.cos(view.yaw);
   let vx = 0, vz = 0;
-  RUN.now = started && !CAR.v && !CAR.ride && (keys.shift || RUN.on || Math.hypot(joy.x, joy.y) > .88);
+  RUN.now = started && !CAR.v && !CAR.ride && (keys.shift || RUN.on || Math.hypot(joy.x, joy.y) > .72);
   if (CAR.driving) { drive(dt, mx, mz); mx = mz = 0; goal = null; }
   if (CAR.ride) { me.position.copy(CAR.ride.g.position); sino.position.copy(me.position); mx = mz = 0; goal = null; }
   let spd = 1;
