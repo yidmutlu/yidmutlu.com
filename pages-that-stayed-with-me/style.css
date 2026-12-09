@@ -56,7 +56,7 @@
 
 /* şu sıralar okunan kitap: sadece bir satır, link/buton yok (kitap değişince index.html'deki .now-reading satırını değiştir) */
 .intro .now-reading { margin-top: 22px; display: flex; align-items: center; gap: 12px; font-size: 13px; line-height: 1.5; color: #6b7280; font-style: normal; }
-.intro .now-reading em { font-family: SiteSerif, Georgia, serif; font-style: normal; font-size: 20px; letter-spacing: .005em; color: #f3f4f6; }
+.intro .now-reading em { font-family: "Courier Prime", "Courier New", monospace; font-style: normal; font-size: 17px; letter-spacing: -.01em; color: #eceef1; }   /* hafif daktilo havası (kullanıcı 2026-12-09) */
 /* küçük kitap: yazısız koyu kapak, solda sırt, kapakta iki ince çizgi (kitap gibi dursun diye; sahte italik yazı YOK) */
 .intro .now-reading .book { width: 28px; height: 40px; border-radius: 2px 4px 4px 2px; flex: none; position: relative;
   background: linear-gradient(90deg, #0f1418 0 4px, #1e272e 4px); box-shadow: inset 0 0 0 1px #ffffff14, 0 4px 10px -4px #000; }
