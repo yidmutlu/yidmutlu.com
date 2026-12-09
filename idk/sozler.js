@@ -42,18 +42,24 @@ window.SOZLER = {
   ],
   selamDelal: [
     "delal hoca, oğlana ingilizce ders verir misin?", "hocam, \"nasılsın\" ingilizce nasıl denir?", "delal hoca, torun ingilizceden zayıf getirdi!", "hocam, yabancı turist yol sordu, gel bi çevir.", "delal hoca, bizim kız erasmus'a gidecek, mektup yazar mısın?", "hocam, şu ilacın prospektüsü ingilizce, bi okusana.", "delal hoca, yarın veli toplantısı var mı?", "hocam, \"hoş geldiniz\" tabelası yazdıralım, yardım et.", "delal hoca, akşam kursu açsana, biz de öğrenelim.", "hocam, oğlanın ödevini yapamadık, sen bi bak.", "delal hoca, telefonum ingilizceye döndü, düzelt hele.", "hocam, \"thank you\" mu \"tenk yu\" mu?", "delal hoca, köy okuluna kitap lazım.", "hocam, dizi izliyom, altyazı hızlı geçiyo.", "delal hoca, pansiyona yabancı gelecek, ne diycez?", "hocam, kızım öğretmen olmak istiyo, sen örnek oldun.", "delal hoca, yds'ye nasıl çalışılır?", "hocam, gözlükler pek yakışmış.", "delal hoca, çay koydum, bi uğra.", "hocam, bizim oğlan sınıfta yaramazlık yapıyo mu?", "delal hoca, \"good morning\" de bakalım, öğrenelim.", "hocam, almanca da biliyon mu?", "delal hoca, bize de ingilizce isim koy.", "hocam, şino ingilizce anlıyo mu?"
+,
+    "delal hoca, kızın ingilizce sunumu var, bi bakar mısın?", "hocam, \"bi kilo domates\" ingilizce nasıl?", "delal hoca, yarın okulda gösteri var mı?", "hocam, oğlan ingilizce şarkı söylüyo, sayende!", "delal hoca, köye yabancı gelin geldi, tercümanlık eder misin?", "hocam, çocuklar seni çok seviyo, bizim de selamımız var."
   ],
   delalCevap: [
     "tabii, akşam uğrayın.", "\"how are you\" denir.", "ödevini birlikte yaparız.", "kursu cumartesi açıyoruz!", "very good!", "thank you, çok naziksiniz.", "okula kitap kampanyası başlatalım.", "telefonu verin, düzelteyim.", "önce kelime, sonra dizi.", "çocuk çok zeki, merak etmeyin.", "\"welcome\" yazalım.", "yarın veli toplantısı var, bekliyorum."
   ],
   delalNpc: [
     "good morning! günaydın!", "ödevini yaptın mı {ad}?", "how are you? iyi misin?", "yarın quiz var, haberin olsun.", "kelimeleri her gün tekrar et.", "\"cat\" kedi demek. şino bir cat.", "deniz ne güzel bugün, beautiful.", "çocuklar bugün harikaydı.", "see you later!", "kitap okumayı ihmal etme."
+,
+    "bugünün kelimesi: friend, arkadaş.", "çocuklar, teneffüs bitti!", "\"sea\" deniz demek. bak, şurada!", "english is fun, korkma!", "ödevler cuma günü toplanacak.", "yarın şarkı söyleyeceğiz, hazırlan.", "okuma kitabını unutma.", "sınıf temizliğini birlikte yapalım."
   ],
   anne: [
     "yiğit'imi gördünüz mü? yemeğe gelmedi.", "şino'ya mama aldım, yiğit unutur.", "üşüme evladım, hırkanı al.", "dolma yaptım, akşama gel.", "pazardan domates aldım, pek güzel.", "çayı demledim, buyur otur.", "yiğit'im çok çalışıyo, bi dinlensin.", "evladım, kendine iyi bak.", "komşu kızı da pek akıllı, söyleyeyim.", "telefonu açmıyo bu çocuk!", "yiğit'in fotoğrafını gösteriyim mi?", "aç mısın? börek var.", "şino yine kucağıma yattı."
   ],
   demirDeniz: [
     "beşiktaş'ım sen çok yaşa!", "kartal gol gol gol!", "golf'ü yeni yıkadık, dokunma ha.", "maça geliyon mu {ad}?", "bu sene şampiyon biziz.", "kaymakam bizim kanka, haberin olsun.", "golf'e bin, bi tur at, anahtar üstünde.", "atkıyı arabaya bağladık, uğur getiriyo.", "çarşı geliyo, çarşı!", "yiğit nerde ya, maç başlıyo."
+,
+    "bi soğuk ayran daha aç!", "şerefe!", "deniz manzarasına karşı muhabbet başka.", "emre yine yeni piercing taktırmış.", "golf'ü buraya park ettik, manzara güzel."
   ],
   ddSohbet: [
     ["maç kaçta?","dokuzda.","yiğit'i de alalım.","kaymakam şimdi o, gelir mi?","gelir gelir."], ["golf'ün lastiği indi mi?","yok yok, bi şey olmaz.","geçen sefer de öyle dedin."], ["kartal gol gol gol!","beşiktaş!","bu sene bizim sene.","her sene öyle diyoz."], ["diyarbakır'a ne zaman dönüyoz?","bayramda.","ciğer yiyelim önce."], ["atkıyı kim bağladı?","ben.","ters bağlamışsın.","öyle daha uğurlu."]
@@ -87,6 +93,15 @@ window.SOZLER = {
   ],
   demirDeniz2: [
     
+  ],
+  ingKelime: [
+    "apple = elma", "sea = deniz", "cat = kedi", "friend = arkadaş", "school = okul", "beautiful = güzel", "tea = çay", "village = köy", "olive = zeytin", "sunset = gün batımı", "market = pazar", "teacher = öğretmen", "happy = mutlu", "bread = ekmek", "rain = yağmur", "star = yıldız", "bird = kuş", "road = yol", "dream = hayal", "home = ev"
+  ],
+  delalDersVer: [
+    "çocuklar, bugün renkleri öğreniyoruz: red, blue, green!", "repeat after me: good morning!", "\"apple\" ne demek? elma! very good!", "herkes defterini açsın, quiz var!", "şarkı söylüyoruz: head, shoulders, knees and toes!", "\"cat\" ne demek? şino! yani kedi.", "bugün ödev yok, enjoy!", "\"how are you?\" diye sorunca ne denir?"
+  ],
+  cocukIng: [
+    "hello teacher!", "ay em fayn tenk yu!", "hocam ödevi unuttum...", "red! blue! green!", "elma! apple!", "yes teacher!", "hocam teneffüs ne zaman?", "şino kedi, cat!"
   ],
   oyuncuCevap: ['merhaba!', 'selam!', 'iyiyim sağ ol.', 'teşekkürler!', 'iyi akşamlar!', 'aleyküm selam.'],
   // vatandaşların kendi aralarındaki sohbetler (iki kişi, sırayla)
