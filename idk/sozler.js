@@ -103,6 +103,18 @@ window.SOZLER = {
   cocukIng: [
     "hello teacher!", "ay em fayn tenk yu!", "hocam ödevi unuttum...", "red! blue! green!", "elma! apple!", "yes teacher!", "hocam teneffüs ne zaman?", "şino kedi, cat!"
   ],
+  arkadasBirbirine: [
+    "{o}! kartal gol gol gol!", "{o}, golf'ün anahtarı sende mi?", "{o} maç kaçta lan?", "beşiktaş'ım sen çok yaşa, değil mi {o}?", "{o}, sahile gidiyoz, gel!", "{o}, bi ayran ısmarla da görelim.", "{o}, atkını unutma bu akşam.", "{o}, yiğit kaymakam olmuş, duydun mu?"
+  ],
+  arkadasCevap: [
+    "çarşı geliyo!", "kartal!", "anahtar bende kanka.", "dokuzda başlıyo!", "geliyom geliyom.", "bu sene bizim sene!", "beşiktaş!"
+  ],
+  ekipKarsilar: [
+    "{ad} geldi! yer açın!", "ooo {ad}! ayran soğuk, al bi tane.", "{ad}, maç başlamadan geldin, aferin.", "kanka nerdesin, golf'ü yıkadık.", "{ad}! kartal gol gol gol!"
+  ],
+  selamArkadas: [
+    "beşiktaşlı mısın {evlat}? maşallah.", "atkın nerde, maç var bu akşam!", "golf'ünüz pek temiz, kim yıkadı?", "sizin ekip yine sahilde mi takılıyo?", "çarşı geliyo diye bağırmayın gece.", "kaymakam bey'in arkadaşları siz misiniz?", "beyaz golf sizin mi? park yasak oraya ha!"
+  ],
   oyuncuCevap: ['merhaba!', 'selam!', 'iyiyim sağ ol.', 'teşekkürler!', 'iyi akşamlar!', 'aleyküm selam.'],
   // vatandaşların kendi aralarındaki sohbetler (iki kişi, sırayla)
   sohbetler: [
