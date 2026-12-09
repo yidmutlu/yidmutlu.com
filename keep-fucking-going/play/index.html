@@ -49,11 +49,22 @@
   /* yazılar sitenin kendisiyle aynı: başlık ve sayılar SiteSerif (EB Garamond, düz, italik değil), küçük metin Helvetica */
   /* oyundan çıkış (kullanıcı 2026-12-09: "oynarken çıkamıyoruz, tarayıcının geri tuşuna basmak gerekiyor"):
      oyun sırasında üst ortada "✕ quit" → başlangıç ekranına döner (skor kaydedilmez); bitiş ekranında "look around the site" linki */
-  .quit { position: absolute; left: 50%; top: 4px; transform: translateX(-50%); z-index: 2; display: none; align-items: center; gap: 6px;
+  /* 2. sürüm (kullanıcı: "quit çok yukarıda, parmak yetişmiyor"): alt ortada, iki ipucunun arasında. dokununca oyun DURUR ve sorar
+     ("leave the game?" keep climbing / quit), yanlışlıkla dokunan oyunu kaybetmesin */
+  .quit { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 2; display: none; align-items: center; gap: 6px;
     font: 12.5px/1 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #9ca3af; background: #232323; border: 1px solid #333;
     border-radius: 999px; padding: 9px 14px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .quit:hover { color: #fff; border-color: #555; }
   html.kc-on .quit { display: inline-flex; }
+  .ask { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; background: rgba(26,26,26,.78); }
+  .ask[hidden] { display: none; }
+  @media (max-width: 640px) { .ask { align-items: flex-end; padding-bottom: 26px; } }   /* telefonda düğmeler başparmağın yanında */
+  .ask div { text-align: center; padding: 26px 22px 22px; border-radius: 18px; background: #222; border: 1px solid #333; width: min(290px, 86%); }
+  .ask p { font-family: SiteSerif, Georgia, serif; font-size: 24px; color: #fff; line-height: 1.1; }
+  .ask small { display: block; margin-top: 6px; font-size: 13px; color: #9ca3af; }
+  .ask button { display: block; width: 100%; margin-top: 12px; font: 15px/1 "Helvetica Neue", Helvetica, Arial, sans-serif; padding: 14px; border-radius: 999px; border: 0; cursor: pointer; }
+  .ask .stay { margin-top: 20px; background: #f4efe6; color: #1a1a1a; }
+  .ask .leave { background: none; color: #9ca3af; border: 1px solid #3a3a3a; }
   .screen .out { margin-top: 14px; font-size: 13px; color: #9ca3af; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #4b5563; }
   .screen .out:hover { color: #fff; }
   .hud { position: absolute; left: 0; right: 0; top: 10px; display: flex; justify-content: space-between; align-items: baseline;
@@ -98,6 +109,8 @@
 <div id="wrap">
   <canvas id="g"></canvas>
   <button type="button" class="quit" id="quit" aria-label="quit the game"><span aria-hidden="true">✕</span> quit</button>
+  <div class="ask" id="ask" hidden><div><p>leave the game?</p><small>şino will wait right here.</small>
+    <button type="button" class="stay" id="stay">keep climbing</button><button type="button" class="leave" id="leave">quit</button></div></div>
   <div class="hud"><span><b id="steps">0</b>steps</span><span class="fell"><b id="fell">0</b>fell</span></div>
   <div class="bar"><i id="time"></i></div>
   <div class="hint" id="hint"><span id="hl">← tap left</span><span id="hr">tap right →</span></div>
@@ -209,8 +222,9 @@
   var streak = 0, fellAt = -1, lateSaid = false;
   var queued = 0;
   function input(dir) {
+    if (paused) return;
     if (playing && anim && anim.ok && !queued) { queued = dir; return; }
-    if (!playing || stun > 0 || anim) return;
+    if (!playing || paused || stun > 0 || anim) return;
     $('hint').style.opacity = 0;
     var next = ledges[idx + 1];
     flash(dir, next.d === dir);
@@ -236,6 +250,14 @@
   function say(t) { msg = { t: t, a: 2.2 }; }
   if (document.fonts && document.fonts.load) document.fonts.load('italic 20px QuoteItalic', 'şino çay');
 
+  function freeTarget(e) { return e.target.closest && e.target.closest('a, button, .topnav, .tabbar, .to-top, .screen'); }
+  document.addEventListener('touchstart', function (e) {
+    if (e.touches.length > 1) { e.preventDefault(); return; }               // iki parmak = yakınlaştırma, oyunda yok
+    if (playing && !freeTarget(e)) e.preventDefault();                       // oyun alanına hızlı dokunuşlar zoom yapmasın
+  }, { passive: false });
+  document.addEventListener('touchmove', function (e) { if (e.touches.length > 1 || (playing && !freeTarget(e))) e.preventDefault(); }, { passive: false });
+  document.addEventListener('touchend', function (e) { if (playing && !freeTarget(e)) e.preventDefault(); }, { passive: false });
+  ['gesturestart', 'gesturechange', 'dblclick'].forEach(function (t) { document.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false }); });
   document.addEventListener('pointerdown', function (e) {
     if (!playing || e.button > 0 || e.target.closest('a, button, .topnav, .tabbar, .to-top')) return;
     input(e.clientX < innerWidth / 2 ? -1 : 1); e.preventDefault();
@@ -297,13 +319,21 @@
   }
 
   // oyundan çık: skor kaydetmeden başlangıç ekranına dön (oradan alttaki/üstteki menüyle siteye geçilir)
+  var paused = 0;   // duraklatıldığı an (0 = oynuyor)
+  function ask() { if (!playing || paused) return; paused = performance.now(); queued = 0; $('ask').hidden = false; }
+  function stay() { if (!paused) return; t0 += performance.now() - paused; paused = 0; $('ask').hidden = true; }
   function quit() {
     if (!playing) return;
+    paused = 0; $('ask').hidden = true;
     playing = false; document.documentElement.classList.remove('kc-on'); reset();
     $('time').style.transform = 'scaleX(1)'; $('start').hidden = false; $('start').scrollTop = 0; board();
   }
-  $('quit').addEventListener('click', quit);
-  addEventListener('keydown', function (e) { if (e.key === 'Escape') quit(); });
+  $('quit').addEventListener('click', ask);
+  $('stay').addEventListener('click', stay);
+  $('leave').addEventListener('click', quit);
+  addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (paused) stay(); else ask(); } });
+  // sekme arka plana giderse (telefon kilitlenir, başka uygulama) oyun kendiliğinden durur
+  document.addEventListener('visibilitychange', function () { if (document.hidden) ask(); });
   function begin() {
     audio(); reset(); playing = true; document.documentElement.classList.add('kc-on'); t0 = performance.now(); streak = 0; fellAt = -1; lateSaid = false;
     $('start').hidden = true; $('end').hidden = true;
@@ -327,7 +357,7 @@
     requestAnimationFrame(draw);
     var dt = Math.min((now - last) / 1000, .05); last = now;
     if (!ledges) return;
-    if (playing) {
+    if (playing && !paused) {
       var left = 1 - (now - t0) / 1000 / DUR;
       $('time').style.transform = 'scaleX(' + Math.max(0, left) + ')';
       if (left <= 0) finish();
