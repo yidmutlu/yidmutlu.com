@@ -254,7 +254,8 @@ html { scroll-behavior: smooth; }
 .kg-l-text { margin: 0 0 12px; font: 500 16px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif; overflow-wrap: anywhere; white-space: pre-line; }
 .kg-letter .sn-by { color: #8a7d66; }
 .kg-letter .sn-by b { color: #6b5a3e; }
-.kg-write { background: #1f1f1f; border: 1px dashed #3a3a3a; display: flex; flex-direction: column; gap: 14px; }
+/* 2026-12-09: kesikli çerçeve "ai slop" bulundu; çerçevesiz, şömine ışığı gibi çok hafif sıcak bir zemin */
+.kg-write { background: linear-gradient(170deg, #26221e, #1d1c1b 70%); border: 0; box-shadow: inset 0 1px 0 #ffffff0f, 0 12px 26px -16px #000; display: flex; flex-direction: column; gap: 14px; }
 .kg-w-top { display: flex; align-items: center; gap: 12px; }
 .kg-write .sn-av { width: 60px; height: 56px; }
 .kg-write .sn-av img { width: 60px; height: 56px; }
