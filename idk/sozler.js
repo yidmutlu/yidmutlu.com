@@ -28,6 +28,18 @@ window.SOZLER = {
     'eksik olmayın.', 'yarın ilk iş bakıyoruz.', 'muhtara da söylerim.', 'allah razı olsun.', 'tebrikler, maşallah!',
     'hayırlı olsun.', 'gelirim inşallah.', 'iyi akşamlar.'
   ],
+  // vatandaş, büyükelçinin (adı "muhabbet": dışişlerinde çalışan, gözlüklü kadın büyükelçi) yanından geçerken
+  selamElci: [
+    'büyükelçi hanım, hoş geldiniz!', 'aa büyükelçi hanım! kasabamızı şereflendirdiniz.', 'büyükelçim, hangi ülkeye gidiyosunuz?',
+    'büyükelçi hanım, bizim oğlana da vize lazım...', 'hoş geldiniz efendim, bi çay?', 'büyükelçim, dışişlerinde işler yoğun mu?',
+    'büyükelçi hanım, bize de bi selam getirin oralardan.', 'maşallah, gözlükler de pek yakışmış.', 'büyükelçim, kaymakam bey sizi bekliyodu.',
+    'büyükelçi hanım, ingilizce bi şey söyleyin hele.', 'büyükelçim, sizi televizyonda gördüm galiba!', 'büyükelçi hanım, zeytinyağı götürün giderken.',
+    'efendim, pasaport işlerine de bakıyo musunuz?', 'büyükelçi hanım, allah yolunuzu açık etsin.', 'büyükelçim, şino da diplomat mı?'
+  ],
+  elciCevap: [
+    'teşekkür ederim.', 'çok naziksiniz.', 'tabii, memnuniyetle.', "ankara'ya ileteceğim.", 'bir çayınızı içerim.', 'hello! nasılsınız?',
+    'vize işleri konsolosluktan, ama not aldım.', 'kasabanız çok güzel.', 'iyi akşamlar.', 'sağ olun, eksik olmayın.'
+  ],
   oyuncuCevap: ['merhaba!', 'selam!', 'iyiyim sağ ol.', 'teşekkürler!', 'iyi akşamlar!', 'aleyküm selam.'],
   // vatandaşların kendi aralarındaki sohbetler (iki kişi, sırayla)
   sohbetler: [
