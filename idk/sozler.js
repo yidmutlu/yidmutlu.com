@@ -57,12 +57,12 @@ window.SOZLER = {
     "yiğit'imi gördünüz mü? yemeğe gelmedi.", "şino'ya mama aldım, yiğit unutur.", "üşüme evladım, hırkanı al.", "dolma yaptım, akşama gel.", "pazardan domates aldım, pek güzel.", "çayı demledim, buyur otur.", "yiğit'im çok çalışıyo, bi dinlensin.", "evladım, kendine iyi bak.", "komşu kızı da pek akıllı, söyleyeyim.", "telefonu açmıyo bu çocuk!", "yiğit'in fotoğrafını gösteriyim mi?", "aç mısın? börek var.", "şino yine kucağıma yattı."
   ],
   demirDeniz: [
-    "beşiktaş'ım sen çok yaşa!", "kartal gol gol gol!", "golf'ü yeni yıkadık, dokunma ha.", "maça geliyon mu {ad}?", "bu sene şampiyon biziz.", "kaymakam bizim kanka, haberin olsun.", "golf'e bin, bi tur at, anahtar üstünde.", "atkıyı arabaya bağladık, uğur getiriyo.", "çarşı geliyo, çarşı!", "yiğit nerde ya, maç başlıyo."
-,
-    "bi soğuk ayran daha aç!", "şerefe!", "deniz manzarasına karşı muhabbet başka.", "emre yine yeni piercing taktırmış.", "golf'ü buraya park ettik, manzara güzel."
+    "oha {ad} gelmiş lan!", "kanka naber, nerdesin amk?", "bi soğuk aç bana da.", "beşiktaş'ım sen çok yaşa!", "kartal gol gol gol!", "harbiden bu sene alırız şampiyonluğu.", "hakem yine bizi soydu amk.", "golf'e dokunan ölür, söylüyom.", "abi denize girek mi, yoksa salak mıyız?", "şu an kimse beni rahatsız etmesin, manzara.", "bu ne sıcak lan, eridim.", "yemin ederim bi daha o kahveye gitmem.", "{ad}, maça geliyon mu yoksa yine mi bahane?", "abi dün gece ne içtik, hiçbi şey hatırlamıyom.", "sınav ne zaman lan, haberim yok.", "kaymakam olmuş bizim yiğit, şaka gibi amk.", "yiğit'e söyleyin makam aracını bi kere de bize versin.", "telefonum yüzde üç, şarjı olan var mı?", "çarşı her yerde!", "kanka gerçekten sıkıldım, bi şeyler yapalım.", "aga bu ayran harbi efsane.", "akşam mangal var, et kimde?", "abi şu martı bana bakıyo, valla bakıyo.", "siktir et ya, boşver.", "oğlum maaş yatmadı yine, ben bittim.", "ciğer yiyesim var, diyarbakır özlettirdi.", "bi tavla atalım mı?", "bu playlist'i kim açtı lan, kapat.", "ben yatıyom kumlara, kimse kaldırmasın.",
+    "emre şu sarı kırmızı atkıyı çıkar, sahil bizim.", "emre yine cimbom diye bağırıyo, sustur şunu.", "aga galatasaraylıyla aynı arabaya biniyoz, ayıp bize.", "emre, bu sene de ağlıycan, haberin olsun."
   ],
   ddSohbet: [
-    ["maç kaçta?","dokuzda.","yiğit'i de alalım.","kaymakam şimdi o, gelir mi?","gelir gelir."], ["golf'ün lastiği indi mi?","yok yok, bi şey olmaz.","geçen sefer de öyle dedin."], ["kartal gol gol gol!","beşiktaş!","bu sene bizim sene.","her sene öyle diyoz."], ["diyarbakır'a ne zaman dönüyoz?","bayramda.","ciğer yiyelim önce."], ["atkıyı kim bağladı?","ben.","ters bağlamışsın.","öyle daha uğurlu."]
+    ["bu sene şampiyon beşiktaş.","rüyanda görürsün, cimbom alır.","emre sus, sen azınlıktasın.","azınlık ama şampiyon azınlık amk."], ["emre atkını golf'e bağlama!","bağlıcam, sarı kırmızı yakışır.","siyah beyaz araba bu lan!","beyaz zaten, yarısı benim."], ["derbiye kim gidiyo?","ben giderim ama karşı tribünde.","emre bizimle oturursan dayak yersin.","sizi mi dövcem tek başıma, gelin."],
+    ["maç kaçta lan?","dokuzda.","yiğit'i de alalım.","kaymakam şimdi o, gelir mi amk?","gelir gelir, makamla gelir."], ["golf'ün lastiği indi mi?","yok be bi şey olmaz.","geçen sefer de öyle dedin, yolda kaldık.","o başkaydı aga."], ["kartal gol gol gol!","beşiktaş!","bu sene bizim sene.","her sene aynı lafı diyoz amk.","olsun, inanıcaz."], ["emre yine meryem han diyo.","oğlum her gün aynı yer mi?","çayı güzel ama.","tamam tamam gidek."], ["dün gece ne oldu lan?","sorma ya, rezil olduk.","video var mı?","var, sildireceğim.","silme amk, efsane."], ["şu kız sana mı baktı?","bana bakmadı oğlum, martıya baktı.","martı daha yakışıklı zaten.","siktir git."], ["kanka sınav ne zaman?","yarın.","ne?! hassiktir.","şaka şaka, haftaya.","kalbime indirdin lan."], ["denize kim giriyo?","su buz gibi aga.","korkak.","sen gir o zaman.","tamam kimse girmiyo."], ["akşam ne yapıyoz?","mangal.","et kimde?","bende değil.","hep aynı amk, yine tavuk kanadı."], ["kaymakam olunca beni unutursa?","unutmaz, unutursa golf'le kapısına dayanırız.","polis de var ama yanında.","polise de ayran ısmarlarız."], ["benim maaş yatmadı.","benimki de.","kim ısmarlıyo bu akşam?","yiğit ısmarlasın, kaymakam o.","harbi."], ["bu müziği kim açtı?","ben, ne var?","kapat amk, cenaze gibi.","zevksizsin."], ["ciğer yiyesim var.","burda nerden bulcan ciğer?","diyarbakır'a gidek o zaman.","bayramı bekle aga."]
   ],
   eylem: [
     "kira çok, maaş yok!", "zeytin bizim, toprak bizim!", "kıyılar halkındır!", "susmayacağız!", "emekli aç, emekli yorgun!", "doktor istiyoruz!", "sokak hayvanlarına dokunma!", "gençler işsiz, gelecek nerede?", "su hakkımızı istiyoruz!", "çiftçi zararda, sesimizi duyun!", "öğretmen istiyoruz!", "deprem konutu nerede?", "hakkımızı istiyoruz!"
@@ -83,13 +83,16 @@ window.SOZLER = {
     "delal hoca, ingilizce dersine geç kalma!", "hocam, nöbet sende bugün.", "delal hoca, çocuklar seni çok seviyo.", "hocam, çay demlendi, öğretmenler odasına gel.", "delal hoca, ingilizce şarkıyı çocuklara öğret."
   ],
   emre: [
-    "meryem hana gidek mi?", "abi meryem hana gidek mi ya?", "hadi meryem hana gidelim, çay içeriz.", "meryem han kapanmadan gidek.", "kimse meryem hana gelmiyo mu?", "ben gidiyom meryem hana, gelen var mı?", "napıyonuz lan, sıkıldım.", "bu akşam ne yapıyoz?", "golf'le bi tur atalım mı?", "kaymakam bey de gelsin meryem hana.", "yeni piercing yaptırdım, nasıl?", "hava güzel ha bugün.", "demir, deniz, hadi kalkın artık."
+    "meryem hana gidek mi?", "abi meryem hana gidek mi ya?", "hadi meryem hana gidelim, çay içeriz.", "meryem han kapanmadan gidek.", "kimse meryem hana gelmiyo mu?", "ben gidiyom meryem hana, gelen var mı?", "napıyonuz lan, sıkıldım.", "bu akşam ne yapıyoz?", "golf'le bi tur atalım mı?", "kaymakam bey de gelsin meryem hana.", "yeni piercing yaptırdım, nasıl?", "hava güzel ha bugün.", "demir, deniz, hadi kalkın artık.",
+    "abi beni bekleyin, sigara alıp geliyom.", "kanka bu piercing iltihap kaptı galiba, bak bi.", "meryem hana gidek dedim, kimse dinlemiyo amk.", "oha şu golf'e bak, pırıl pırıl.", "ben bu akşam erken yatıcam yemin ederim. (yatmayacak)", "beşiktaş maçını meryem handa izleyek.", "kanka şu kıyafetim nasıl, sokak stili?", "abi bi dakika susun, şarkı çalıyo.",
+    "cimbom! cimbom! cimbom!", "avrupa fatihi kim lan? galatasaray!", "siz beşiktaşlılar bize bakıp öğrenin amk.", "atkımı kimse ellemesin, uğurlu bu.", "rams park'a gidek bi maça, görün atmosferi.", "sarı kırmızı en güzel renk, tartışmam.", "kanka şampiyonluk sayısını say bakalım, bizimkine yetişin önce.", "ultraslan geliyo!"
   ],
   ddSor: [
     "maç kaçta?", "golf'ü bi verin, bi tur atayım.", "bu sene şampiyon kim?", "ne yapıyonuz burda?", "denize girdiniz mi?", "akşama ne yapıyoz?", "kartal nasıl gidiyo?", "atkıyı nerden aldınız?"
   ],
   ddCevap: [
-    "dokuzda, kahvede izliyoz.", "al anahtarı, çizdirme ama.", "beşiktaş tabii, soru mu bu.", "takılıyoz işte, gel sen de.", "su buz gibi, girmedik.", "sahilde mangal yakalım.", "gol gol gol!", "çarşı'dan aldık, uğurlu.", "{ad}, sen de gel maça."
+    "dokuzda, kahvede izliyoz.", "al anahtarı, çizdirme ama.", "beşiktaş tabii, soru mu bu.", "takılıyoz işte, gel sen de.", "su buz gibi, girmedik.", "sahilde mangal yakalım.", "gol gol gol!", "çarşı'dan aldık, uğurlu.", "{ad}, sen de gel maça.",
+    "siktir git kanka, golf bize lazım.", "al anahtarı ama bi çizik görürsem ölürsün.", "kahvede izliyoz, gel.", "oha sen de mi buradaydın?", "hadi otur bi şeyler iç.", "kaymakam bey bizi unutmasın."
   ],
   demirDeniz2: [
     
@@ -104,13 +107,16 @@ window.SOZLER = {
     "hello teacher!", "ay em fayn tenk yu!", "hocam ödevi unuttum...", "red! blue! green!", "elma! apple!", "yes teacher!", "hocam teneffüs ne zaman?", "şino kedi, cat!"
   ],
   arkadasBirbirine: [
-    "{o}! kartal gol gol gol!", "{o}, golf'ün anahtarı sende mi?", "{o} maç kaçta lan?", "beşiktaş'ım sen çok yaşa, değil mi {o}?", "{o}, sahile gidiyoz, gel!", "{o}, bi ayran ısmarla da görelim.", "{o}, atkını unutma bu akşam.", "{o}, yiğit kaymakam olmuş, duydun mu?"
+    "{o}! kartal gol gol gol!", "{o}, golf'ün anahtarı sende mi?", "{o} maç kaçta lan?", "beşiktaş'ım sen çok yaşa, değil mi {o}?", "{o}, sahile gidiyoz, gel!", "{o}, bi ayran ısmarla da görelim.", "{o}, atkını unutma bu akşam.", "{o}, yiğit kaymakam olmuş, duydun mu?",
+    "{o} lan nerdesin amk, saatlerdir bekliyoz!", "{o}, golf'ü çizdirirsen ölürsün.", "{o}! meryem hana gidek mi?", "{o} kanka bi ayran aç bana.", "{o}, dün gece neydi o hal?"
   ],
   arkadasCevap: [
-    "çarşı geliyo!", "kartal!", "anahtar bende kanka.", "dokuzda başlıyo!", "geliyom geliyom.", "bu sene bizim sene!", "beşiktaş!"
+    "çarşı geliyo!", "kartal!", "anahtar bende kanka.", "dokuzda başlıyo!", "geliyom geliyom.", "bu sene bizim sene!", "beşiktaş!",
+    "geldim geldim, bağırma amk.", "yolda kaldım lan.", "çizdirmedim, yemin ederim.", "meryem han kapalı aga.", "ayran bitti, kola var.", "sus, hatırlatma."
   ],
   ekipKarsilar: [
-    "{ad} geldi! yer açın!", "ooo {ad}! ayran soğuk, al bi tane.", "{ad}, maç başlamadan geldin, aferin.", "kanka nerdesin, golf'ü yıkadık.", "{ad}! kartal gol gol gol!"
+    "{ad} geldi! yer açın!", "ooo {ad}! ayran soğuk, al bi tane.", "{ad}, maç başlamadan geldin, aferin.", "kanka nerdesin, golf'ü yıkadık.", "{ad}! kartal gol gol gol!",
+    "oha {ad} gelmiş! yer açın amk.", "{ad} lan nerdesin, bitti mangal.", "{ad}, otur bi soğuk iç.", "kanka {ad} geldi, şimdi muhabbet başlar."
   ],
   selamArkadas: [
     "beşiktaşlı mısın {evlat}? maşallah.", "atkın nerde, maç var bu akşam!", "golf'ünüz pek temiz, kim yıkadı?", "sizin ekip yine sahilde mi takılıyo?", "çarşı geliyo diye bağırmayın gece.", "kaymakam bey'in arkadaşları siz misiniz?", "beyaz golf sizin mi? park yasak oraya ha!"
