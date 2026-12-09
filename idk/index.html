@@ -199,6 +199,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 const touch = matchMedia('(pointer: coarse)').matches;
 if (touch) document.documentElement.classList.add('touch');
 const phone = Math.min(innerWidth, innerHeight) < 640;
+const UA = navigator.userAgent || '', ANDROID = /Android/i.test(UA), XIAOMI = /Xiaomi|Redmi|POCO|MI d|M2d{3}/i.test(UA);   // android'de daha hafif profil
+const LITE = ANDROID && (phone || XIAOMI || (navigator.hardwareConcurrency || 8) <= 8);
 document.getElementById('hint').textContent = touch ? 'dokun: yürü · sürükle: çevir · iki parmak: yakınlaş' : 'tıkla: yürü · sürükle: çevir · q/e: çevir · tekerlek: yakınlaş · f: etkileşim · enter: sohbet';
 let PX = phone ? 2.2 : 2.7;
 
@@ -792,7 +794,7 @@ const palms = [], pines = [], olives = [], cyps = [], rounds = [];
 for (let x = X0 + 3; x < X1; x += 15 + rnd() * 9) if (rnd() < .85) rounds.push([x, 22.6, 1 + rnd() * .3, 0]);   // iki yolun arasındaki refüjde çınarlar
 for (let x = X0 + 6; x < X1; x += 9 + rnd() * 9) { const z = 38 + rnd() * 6; if (z < zc(x) - 10 && !overlaps(x, z, 1, 1, 0, .5)) (rnd() < .5 ? olives : rounds).push([x, z, .8 + rnd() * .3, 0]); }
 for (const [x, z] of [[-18, -1], [18, -1], [-18, 10], [18, 10]]) rounds.push([x, z, 1.05, 0]);
-for (let i = 0; i < (phone ? 650 : 1500); i++) { const x = -225 + rnd() * 450, z = -280 + rnd() * 180; if (z < -102 && free(x, z)) pines.push([x, z, .85 + rnd() * .6]); }
+for (let i = 0; i < (LITE ? 420 : phone ? 650 : 1500); i++) { const x = -225 + rnd() * 450, z = -280 + rnd() * 180; if (z < -102 && free(x, z)) pines.push([x, z, .85 + rnd() * .6]); }
 for (let x = -200; x < 200; x += 5.2) for (let z = -100; z < -80; z += 5) if (rnd() < .5 && free(x, z, 2.4)) olives.push([x + (rnd() - .5) * 1.4, z + (rnd() - .5) * 1.2, .8 + rnd() * .35]);
 for (let i = 0; i < 160; i++) { const x = -195 + rnd() * 390, z = -8 - rnd() * 92; if (free(x, z, 4.5)) (rnd() < .45 ? olives : rnd() < .7 ? rounds : cyps).push([x, z, .7 + rnd() * .45]); }
 for (const [dx, dz] of [[-9, -8], [9, -8], [-9, 9], [9, 9]]) cyps.push([-72 + dx, -36 + dz, 1.05]);
@@ -1006,7 +1008,7 @@ bird.scale.setScalar(1.5);
 const birdS = { a: 0, dir: 1 };
 
 // ---------- kamera ----------
-const cam = new THREE.PerspectiveCamera(26, 1, .6, 720);
+const cam = new THREE.PerspectiveCamera(26, 1, .6, LITE ? 420 : 720);
 const D0 = phone ? 95 : 85;
 const view = { yaw: -.4, yawT: -.4, pitch: .88, dist: D0, distT: D0, pan: new THREE.Vector3(), focus: new THREE.Vector3(-4, 0, 11) };
 function turn(d) { view.yawT += d * Math.PI / 2; }
@@ -1084,7 +1086,9 @@ let FPS = 60;
 function applyGfx(v) { localStorage.setItem('kt-gfx2', v); const q = v === 'auto' ? GFX.auto : v;
   PX = q === 'low' ? (phone ? 3.4 : 3.8) : q === 'mid' ? (phone ? 2.7 : 3) : (phone ? 2.1 : 2.4); sun.castShadow = q !== 'low';
   FPS = phone && q !== 'high' ? 30 : 60;
-  const sm = phone ? (q === 'high' ? 1024 : 512) : 2048; if (sun.shadow.mapSize.x !== sm) { sun.shadow.mapSize.set(sm, sm); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
+  if (LITE && v === 'auto') { PX = phone ? 2.4 : 2.7; FPS = 40; }   // android otomatik: neredeyse yüksek görüntü, 40 kare, küçük gölge
+  const sm = LITE ? 512 : phone ? (q === 'high' ? 1024 : 512) : 2048;
+  Object.assign(sun.shadow.camera, LITE ? { left: -45, right: 45, top: 45, bottom: -45 } : { left: -70, right: 70, top: 70, bottom: -70 }); sun.shadow.camera.updateProjectionMatrix(); if (sun.shadow.mapSize.x !== sm) { sun.shadow.mapSize.set(sm, sm); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
   $('gfx').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); resize(); }
 $('gfx').onclick = (e) => { if (e.target.dataset.v) applyGfx(e.target.dataset.v); };
 $('perfOpts').onclick = (e) => { const v = e.target.dataset.v; if (!v) return; try { localStorage.setItem('kt-perf', '1'); } catch (er) {} if (v !== 'keep') applyGfx(v); $('perfPanel').hidden = true; };
@@ -1181,7 +1185,7 @@ const glowTex = canvasTex(64, 64, (g) => { const r = g.createRadialGradient(32, 
 const poolMat = new THREE.MeshBasicMaterial({ map: glowTex, color: '#ffae55', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
 const pools = new THREE.InstancedMesh(new THREE.PlaneGeometry(9, 9).rotateX(-Math.PI / 2), poolMat, LAMPS.length);
 LAMPS.forEach(([x, y, z], i) => pools.setMatrixAt(i, new THREE.Matrix4().makeTranslation(x, Math.max(0, H(x, z)) + .14, z))); scene.add(pools);
-const PL = []; for (let i = 0; i < (phone ? 4 : 8); i++) { const l = new THREE.PointLight('#ffb35c', 0, 20, 1.7); scene.add(l); PL.push(l); }
+const PL = []; for (let i = 0; i < (LITE ? 2 : phone ? 4 : 8); i++) { const l = new THREE.PointLight('#ffb35c', 0, 20, 1.7); scene.add(l); PL.push(l); }
 const beam = new THREE.Mesh(new THREE.ConeGeometry(5, 46, 16, 1, true).translate(0, -23, 0).rotateZ(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#fff2c0', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
 beam.position.set(196, H(196, zc(196) - 3) + 13.9, zc(196) - 3); scene.add(beam);
 function setNight(n) { DN.night = n; localStorage.setItem('kt-night', n ? '1' : '0'); $('dnIc').setAttribute('d', n ? 'M7 1h2v2H7zM7 13h2v2H7zM1 7h2v2H1zM13 7h2v2h-2zM3 3h2v2H3zM11 3h2v2h-2zM3 11h2v2H3zM11 11h2v2h-2zM5 5h6v6H5z' : 'M7 2h4v1H9v1H8v2H7v4h1v2h1v1h2v1H7v-1H5v-1H4v-2H3V6h1V4h1V3h2z'); }
@@ -1190,6 +1194,7 @@ const _c = new THREE.Color(), _v = new THREE.Vector3(), _v2 = new THREE.Vector3(
 function applyDN(dt, t) {
   DN.k += ((DN.night ? 1 : 0) - DN.k) * Math.min(1, dt * 3); const k = DN.k;
   scene.background.copy(DAY.bg).lerp(NIG.bg, k); scene.fog.color.copy(scene.background); scene.fog.near = DAY.near + (NIG.near - DAY.near) * k; scene.fog.far = DAY.far + (NIG.far - DAY.far) * k;
+  if (LITE) { scene.fog.near = Math.min(scene.fog.near, 170); scene.fog.far = Math.min(scene.fog.far, 405); }   // android: sis çizim sınırını gizler
   sun.color.copy(DAY.sun).lerp(NIG.sun, k); sun.intensity = DAY.si + (NIG.si - DAY.si) * k; sunDir.copy(DAY.dir).lerp(NIG.dir, k).normalize();
   hemi.color.copy(DAY.sky).lerp(NIG.sky, k); hemi.groundColor.copy(DAY.gr).lerp(NIG.gr, k); hemi.intensity = DAY.hi + (NIG.hi - DAY.hi) * k;
   winN.emissive.copy(_c.set('#000000').lerp(C('#ffc46a'), k)); lampMat.color.copy(_c.set('#e9e1c8').lerp(C('#fff2c4'), k));
@@ -1200,7 +1205,7 @@ function applyDN(dt, t) {
   if (!applyDN.t || t - applyDN.t > .4) { applyDN.t = t; const fx = view.focus.x, fz = view.focus.z;
     const near = LAMPS.map((p) => [p, (p[0] - fx) ** 2 + (p[2] - fz) ** 2]).sort((a, b) => a[1] - b[1]).slice(0, PL.length);
     PL.forEach((l, i) => { const p = near[i]; if (p) l.position.set(p[0][0], p[0][1], p[0][2]); }); }
-  PL.forEach((l) => { l.intensity = 60 * k; });
+  PL.forEach((l) => { l.intensity = 60 * k; l.visible = k > .03; });
 }
 
 // ---------- HAVA DURUMU (☁ düğmesi ya da B): güneşli, parçalı bulutlu, bulutlu, yağmurlu, fırtınalı, karlı, sisli, rüzgârlı, sonbahar (yapraklar), kış gecesi.
@@ -1216,7 +1221,7 @@ const WXS = {
 };
 const WX = { cur: localStorage.getItem('kt-wx') || 'gunesli', b: 1, flash: 0, nextFlash: 8 };
 if (!WXS[WX.cur]) WX.cur = 'gunesli';
-const PN = phone ? 520 : 1200, pPos = new Float32Array(PN * 6), pCol = new Float32Array(PN * 6);
+const PN = LITE ? 340 : phone ? 520 : 1200, pPos = new Float32Array(PN * 6), pCol = new Float32Array(PN * 6);
 const pGeo = new THREE.BufferGeometry(); pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3)); pGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
 const pLines = new THREE.LineSegments(pGeo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: .75 })); pLines.frustumCulled = false; scene.add(pLines);
 const pts = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(PN * 3), 3)).setAttribute('color', new THREE.BufferAttribute(new Float32Array(PN * 3), 3)),
@@ -1255,7 +1260,7 @@ function weatherTick(dt, t) { const w = WXS[WX.cur]; WX.b = Math.min(1, WX.b + d
 // ---------- SOHBET + ÇEVRİMİÇİ: gerçek oyuncular (supabase realtime). vatandaş sözleri ayrı: küçük krem balon, listeye girmez ----------
 const SB_URL = 'https://woimoagfimtsfguiqtyp.supabase.co', SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndvaW1vYWdmaW10c2ZndWlxdHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2Nzg4MjgsImV4cCI6MjExMjI1NDgyOH0.Nc0BhOh-bMpAJ0qLhe7Bbhcjrw43CfxqdTW5w9efUhM';
 const myId = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3);   // her açılışta yeni (aynı tarayıcıda iki sekme karışmasın)
-const VER = 18;   // yayınlarken artır, ver.js içindeki sayıyı da aynı yap → oyundaki herkes kendiliğinden yenilenir
+const VER = 19;   // yayınlarken artır, ver.js içindeki sayıyı da aynı yap → oyundaki herkes kendiliğinden yenilenir
 let verBusy = false;
 async function checkVer() { if (verBusy) return; verBusy = true;
   try { const r = await fetch('/idk/ver.js?n=' + Date.now(), { cache: 'no-store' }); const v = parseInt(await r.text(), 10);
@@ -1845,7 +1850,7 @@ function frame(now = 0) {
   gulls.forEach((g) => { const u = g.userData, a = t * u.sp + u.ph; g.position.set(u.cx + Math.cos(a) * u.r, u.h + Math.sin(t * .7 + u.ph) * 1.5, u.cz + Math.sin(a) * u.r); g.rotation.y = -a; const fl = Math.sin(t * 9 + u.ph) * .5; g.children[0].rotation.z = fl; g.children[1].rotation.z = -fl; });
   { const p = Math.floor(t * 10) % 8, rOn = p === 0 || p === 2, bOn = p === 4 || p === 6, k = DN.k;
     flashR.color.set(rOn ? '#ff3a3a' : '#4a1010'); flashB.color.set(bOn ? '#4a7aff' : '#101a4a');
-    sirenR.intensity = rOn ? 8 + 26 * k : 0; sirenB.intensity = bOn ? 8 + 26 * k : 0;
+    sirenR.intensity = rOn ? 8 + 26 * k : 0; sirenB.intensity = bOn ? 8 + 26 * k : 0; sirenR.visible = sirenB.visible = k > .25 && !LITE;   // çakar ışığı sadece gece (android'de yerdeki parıltı yeter)
     if (!sirenPool.material.map) { sirenPool.material.map = glowTex; sirenPool.material.needsUpdate = true; }
     sirenPool.material.color.set(rOn ? '#ff2a2a' : '#2a5cff'); sirenPool.material.opacity = (rOn || bOn) ? .25 + .5 * k : 0;
     const pp = police.position, [pfx, pfz] = fwd(police.rotation.y); sirenR.position.set(pp.x + pfz * .45, 2.6, pp.z - pfx * .45); sirenB.position.set(pp.x - pfz * .45, 2.6, pp.z + pfx * .45); sirenPool.position.set(pp.x, pp.y + .16, pp.z);
