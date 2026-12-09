@@ -13,7 +13,7 @@
      Kontrol: dokun/tıkla = yürü (+wasd), sürükle = bak, q/e (telefonda ↺ ↻) = dön, iki parmak/tekerlek = yakınlaş, boşluk/◎ = sana dön. -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tiny5&family=Pixelify+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<script src="sozler.js?v=14"></script>
+<script src="sozler.js?v=15"></script>
 <style>
   /* HUD: piksel kampüs tarzı (tiny5 piksel font, büyük harf, lacivert düğmeler + tuş ipucu, krem paneller). türkçe büyük harf için <html lang="tr"> */
   :root { --navy: #26306a; --navy2: #1b2350; --cream: #f6efdc; --ink: #1f1a28; --red: #c8443a; --green: #3f6e3c; --yel: #f6d35a; }
@@ -949,7 +949,7 @@ const player = { name: '', female: false, look: 0, acc: '', kaymakam: false };
 try { Object.assign(player, JSON.parse(localStorage.getItem('kt-player') || '{}')); } catch (e) {}
 const isKaymakam = (n) => n.trim().toLocaleLowerCase('tr') === 'yid';
 const isElci = (n) => n.trim().toLocaleLowerCase('tr') === 'muhabbet';
-const isFriend = (n) => { const k = n.trim().toLocaleLowerCase('tr'); return ['emre', 'deniz', 'demir'].includes(k) ? k : ''; };   // demir, deniz, emre: beşiktaşlı arkadaşlar
+const isFriend = (n) => { const k = n.trim().toLocaleLowerCase('tr'); return ['emre', 'deniz', 'demir', 'doruk'].includes(k) ? k : ''; };   // demir, deniz, emre: beşiktaşlı arkadaşlar
 const isDelal = (n) => n.trim().toLocaleLowerCase('tr') === 'delal';   // köyün ingilizce öğretmeni   // dışişleri bakanlığında çalışan, gözlüklü kadın büyükelçi
 const FUNNY = ['çulsuz', 'sahipsiz', 'aylak', 'boşta gezen', 'çaykolik', 'simitçi', 'kaçak çaycı', 'uykucu', 'meraklı', 'dedikoducu', 'işsiz güçsüz', 'pinti',
   'gezgin', 'kuru fasulye', 'avare', 'mahalle muhtarı', 'tembel kedi', 'boş beleş', 'sırt çantalı', 'yorgun argın', 'ağır abi', 'şipşak', 'gevezelik ustası', 'yan yatan',
@@ -958,17 +958,20 @@ const funnyName = (seed) => { if (seed == null) return pick(FUNNY); let h = 0; f
 // gerçek kişiler (kullanıcının yakınları): sadece benzetme, düşük çözünürlüklü figür
 function delalFig(parent) { return figure('#f0e6e2', '#2b2a3a', '#e6b99a', '#3a2620', true, { female: true, acc: 'glasses', frames: '#2b2321', halfup: true, bag: '#8a5a3a', necklace: '#d8b45a' }, parent); }
 function anneFig(parent) { return figure('#1d1a20', '#2a2830', '#e2b49a', '#9a6a4a', true, { female: true, bun: true, vest: '#2a2830', pattern: '#f2ece0' }, parent); }
-function denizFig(parent) { return figure('#1d1d22', '#2b2b33', '#d9a882', '#2b2018', true, { vest: '#f2f0ea', stripes: '#1d1d22' }, parent); }
+function denizFig(parent) { return bjkAtki(figure('#1d1d22', '#2b2b33', '#d9a882', '#2b2018', true, { vest: '#f2f0ea', stripes: '#1d1d22' }, parent)); }
 function gsAtki(f) { for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(.12, .16, .62), M(i % 2 ? '#a8102a' : '#f2b705')); m.position.set(-.3 + i * .12, 1.86, 0); f.add(m); }   // galatasaray atkısı (sarı-kırmızı)
   for (let i = 0; i < 5; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(.16, .14, .06), M(i % 2 ? '#a8102a' : '#f2b705')); m.position.set(.18, 1.7 - i * .14, .3); f.add(m); }
   const b = new THREE.Mesh(new THREE.BoxGeometry(.16, .16, .04), M('#a8102a')); b.position.set(-.2, 1.45, .3); f.add(b); const b2 = new THREE.Mesh(new THREE.BoxGeometry(.1, .1, .05), M('#f2b705')); b2.position.set(-.2, 1.45, .31); f.add(b2); return f; }
 function emreFig(parent) { return gsAtki(emreFig0(parent)); }
+function bjkAtki(f) { for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(.12, .16, .62), M(i % 2 ? '#f4f2ee' : '#141416')); m.position.set(-.3 + i * .12, 1.86, 0); f.add(m); }   // beşiktaş atkısı (siyah-beyaz)
+  for (let i = 0; i < 5; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(.16, .14, .06), M(i % 2 ? '#f4f2ee' : '#141416')); m.position.set(-.18, 1.7 - i * .14, .3); f.add(m); } return f; }
+function dorukFig(parent) { return gsAtki(figure('#3a4636', '#1d1d22', '#d8aa86', '#2b2018', true, { acc: 'beanie', stubble: '#5a4038' }, parent)); }   // doruk da galatasaraylı
 function emreFig0(parent) { const f = figure('#8a8e96', '#3e4234', '#dcae8a', '#1d1820', true, { earring: true, necklace: '#d8d4cc', vest: '#7a7e86' }, parent); for (const sd of [-1, 1]) { const sh = new THREE.Mesh(new THREE.BoxGeometry(.34, .14, .46), M('#f4f2ee')); sh.position.set(sd * .19, .05, .06); f.add(sh); } const add = (w, h, d, c, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(c)); m.position.set(x, y, z); f.add(m); }; add(.05, .08, .05, '#e8e4dc', -.31, 2.02, .05); add(.04, .04, .04, '#e8e4dc', .08, 2.0, .29); add(.04, .04, .04, '#e8e4dc', -.17, 2.24, .29); return f; }   // emre: piercingli (iki kulak, burun, kaş)
-function demirFig(parent) { return figure('#f4f2ee', '#1d1d22', '#d9a882', '#1d1820', true, { stripes: '#1d1d22', curly: true }, parent); }
+function demirFig(parent) { return bjkAtki(figure('#f4f2ee', '#1d1d22', '#d9a882', '#1d1820', true, { stripes: '#1d1d22', curly: true }, parent)); }
 function makePerson(p, parent) {
   const L = LOOKS[p.look] || LOOKS[0];
   if (p.delal) return delalFig(parent);
-  if (p.friend === 'emre') return emreFig(parent); if (p.friend === 'deniz') return denizFig(parent); if (p.friend === 'demir') return demirFig(parent);
+  if (p.friend === 'emre') return emreFig(parent); if (p.friend === 'deniz') return denizFig(parent); if (p.friend === 'demir') return demirFig(parent); if (p.friend === 'doruk') return dorukFig(parent);
   if (p.elci) return figure('#2e3558', '#7d7488', L.skin, '#6a4630', true, { female: true, acc: 'glasses', elci: true }, parent);
   return p.kaymakam ? figure('#26324f', '#26324f', L.skin, L.hair, true, { female: p.female, acc: p.acc, suit: true }, parent)
                     : figure(L.body, L.legs, L.skin, L.hair, true, { female: p.female, acc: p.acc }, parent);
@@ -1246,7 +1249,7 @@ function weatherTick(dt, t) { const w = WXS[WX.cur]; WX.b = Math.min(1, WX.b + d
 // ---------- SOHBET + ÇEVRİMİÇİ: gerçek oyuncular (supabase realtime). vatandaş sözleri ayrı: küçük krem balon, listeye girmez ----------
 const SB_URL = 'https://woimoagfimtsfguiqtyp.supabase.co', SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndvaW1vYWdmaW10c2ZndWlxdHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2Nzg4MjgsImV4cCI6MjExMjI1NDgyOH0.Nc0BhOh-bMpAJ0qLhe7Bbhcjrw43CfxqdTW5w9efUhM';
 const myId = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3);   // her açılışta yeni (aynı tarayıcıda iki sekme karışmasın)
-const VER = 14;   // yayınlarken artır, ver.js içindeki sayıyı da aynı yap → oyundaki herkes kendiliğinden yenilenir
+const VER = 15;   // yayınlarken artır, ver.js içindeki sayıyı da aynı yap → oyundaki herkes kendiliğinden yenilenir
 let verBusy = false;
 async function checkVer() { if (verBusy) return; verBusy = true;
   try { const r = await fetch('/idk/ver.js?n=' + Date.now(), { cache: 'no-store' }); const v = parseInt(await r.text(), 10);
@@ -1278,7 +1281,7 @@ function teleportTo(o) { if (!started) return; if (CAR.v) exitCar(); if (CAR.rid
   logLine('', o.p.name + ' yanına ışınlandın.', true); lastPos.t = -1e9; }
 $('who').onclick = () => { onlineUI(); $('whoPanel').hidden = !$('whoPanel').hidden; }; $('wclose').onclick = () => { $('whoPanel').hidden = true; };
 function addOther(id, p) { p = Object.assign({}, p); p.name = String(p.name || '').trim().slice(0, 14); if (!p.name || /^misafir$/i.test(p.name)) p.name = funnyName(id);
-  const fig = makePerson({ look: +p.look || 0, female: !!p.female, acc: p.acc || '', kaymakam: !!p.kaymakam, elci: !!p.elci, delal: !!p.delal, friend: ['emre', 'deniz', 'demir'].includes(p.friend) ? p.friend : '' }); fig.scale.setScalar(1.45);
+  const fig = makePerson({ look: +p.look || 0, female: !!p.female, acc: p.acc || '', kaymakam: !!p.kaymakam, elci: !!p.elci, delal: !!p.delal, friend: ['emre', 'deniz', 'demir', 'doruk'].includes(p.friend) ? p.friend : '' }); fig.scale.setScalar(1.45);
   fig.position.set(4 + Math.random() * 4, 0, 4); const tg = document.createElement('div'); tg.className = 'nametag other'; tg.textContent = p.name; document.body.append(tg);
   others.set(id, { id, fig, tg, p, tx: fig.position.x, tz: fig.position.z, ry: 0, mv: false, ph: 0 }); logLine('', p.name + ' kasabaya geldi', true); onlineUI(); }
 function removeOther(id) { const o = others.get(id); if (!o) return; scene.remove(o.fig); o.tg.remove(); others.delete(id); logLine('', o.p.name + ' ayrıldı', true); onlineUI(); }
@@ -1396,7 +1399,7 @@ function actTick(dt) {
     if (!a && Math.hypot(ICE.position.x - x, ICE.position.z + 1.6 - z) < 3.6) a = { l: 'dondurma', fn: iceCream };
     if (!a) for (const k of KIOSKS) if (Math.hypot(k.position.x - x, k.position.z + 2.4 - z) < 3.6 || Math.hypot(k.position.x - x, k.position.z - 2.4 - z) < 3) { a = { l: 'çay iste', fn: () => kiosk(k) }; break; }
     if (!a) for (const b of BENCHES) if (Math.hypot(b[0] - x, b[1] - z) < 1.9) { a = { l: 'otur', fn: () => sitOn(b) }; break; }
-    if (!a && Math.hypot(x - HANG.x, z - HANG.z) < 4.5) a = { l: 'muhabbete katıl', fn: () => { sayMe(pick(['naber gençler!', 'bi ayran da bana!', 'maç kaçta?', 'şerefe!', 'beşiktaş nasıl gidiyo?'])); setTimeout(() => say(pick([DEMIR, DENIZ, EMRE]).fig, fill(pick(S.demirDeniz)), 3.4, 3200, 'npc'), 900); } };
+    if (!a && Math.hypot(x - HANG.x, z - HANG.z) < 4.5) a = { l: 'muhabbete katıl', fn: () => { sayMe(pick(['naber gençler!', 'bi ayran da bana!', 'maç kaçta?', 'şerefe!', 'beşiktaş nasıl gidiyo?'])); setTimeout(() => say(pick(Object.values(EKIP).filter((q) => q.fig.visible)).fig, fill(pick(S.demirDeniz)), 3.4, 3200, 'npc'), 900); } };
     if (!a && DELAL.fig.visible && Math.hypot(x - DELAL.fig.position.x, z - DELAL.fig.position.z) < 3.2) a = { l: 'ders al', fn: () => { const w = pick(S.ingKelime); say(DELAL.fig, 'kelimemiz: ' + w, 3.4, 3800, 'npc'); setTimeout(() => sayMe(pick([w.split(' = ')[0] + '... tamam!', 'thank you hocam!', 'yazdım defterime.'])), 1300); } };
     if (!a && player.delal && Math.hypot(x - SCH.cx, z - SCH.cz) < 22) a = { l: 'ders ver', fn: () => { sayMe(pick(S.delalDersVer)); setTimeout(() => say(pick(SKIDS), pick(S.cocukIng), 2.6, 2600), 1000); } };
     if (!a && !onPier(x, z) && z > zc(x) - 9 && z < zc(x) - 3.5) a = { l: 'kumdan kale', fn: sandCastle };
@@ -1613,17 +1616,20 @@ const HANG = { x: 4, z: 39.6 };
 const DEMIR = npc(demirFig(), 'demir', [[HANG.x - 2, HANG.z - .4]], 0, () => S.demirDeniz, { face: [HANG.x, HANG.z], drink: 1 });
 const DENIZ = npc(denizFig(), 'deniz', [[HANG.x + 2.1, HANG.z - .5]], 0, () => S.demirDeniz, { face: [HANG.x, HANG.z], drink: 2 });
 const EMRE = npc(emreFig(), 'emre', [[HANG.x + .1, HANG.z + 2.1]], 0, () => S.emre, { face: [HANG.x, HANG.z], drink: 3 });
-for (const n of [DEMIR, DENIZ, EMRE]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, .24, 8), M(['#c8443a', '#3a9a8a', '#f4f2ee'][n.drink - 1])); c.position.set(0, -.92, .12); n.fig.userData.aR.add(c); }
+const DORUK = npc(dorukFig(), 'doruk', [[HANG.x - .3, HANG.z - 2.5]], 0, () => S.doruk, { face: [HANG.x, HANG.z], drink: 4 });
+const EKIP = { demir: DEMIR, deniz: DENIZ, emre: EMRE, doruk: DORUK };
+for (const n of [DEMIR, DENIZ, EMRE, DORUK]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, .24, 8), M(['#c8443a', '#3a9a8a', '#f4f2ee', '#e8c25a'][n.drink - 1])); c.position.set(0, -.92, .12); n.fig.userData.aR.add(c); }
 const DD = { t: 8, conv: null, i: 0 };
 function npcTick(dt, t) {
   const hideDelal = player.delal || [...others.values()].some((o) => o.p.delal); DELAL.fig.visible = !hideDelal;
-  for (const [n, k] of [[DEMIR, 'demir'], [DENIZ, 'deniz'], [EMRE, 'emre']]) n.fig.visible = !(player.friend === k || [...others.values()].some((o) => o.p.friend === k));
+  for (const [k, n] of Object.entries(EKIP)) n.fig.visible = !(player.friend === k || [...others.values()].some((o) => o.p.friend === k));
   // arkadaş rolündeysen: ekip seni karşılar; başka arkadaş oyuncuya yaklaşınca beşiktaş/golf lafları
   if (player.friend && started) { if (!npcTick.f) npcTick.f = { t: 4 }; npcTick.f.t -= dt;
     if (npcTick.f.t <= 0) { npcTick.f.t = 9 + Math.random() * 7;
       const pal = [...others.values()].find((o) => o.p.friend && o.fig.visible && Math.hypot(o.fig.position.x - me.position.x, o.fig.position.z - me.position.z) < 7);
-      if (pal) { sayMe(fill(pick(S.arkadasBirbirine)).replace('{o}', pal.p.name)); setTimeout(() => say(pal.fig, pick(S.arkadasCevap), 3.9, 3000, 'me'), 1300); }
-      else if (Math.hypot(me.position.x - HANG.x, me.position.z - HANG.z) < 8) { const n = [DEMIR, DENIZ, EMRE].filter((q) => q.fig.visible); if (n.length) say(pick(n).fig, fill(pick(S.ekipKarsilar)), 3.4, 3600, 'npc'); } } }
+      const rival = pal && ((player.friend === 'emre' && pal.p.friend === 'doruk') || (player.friend === 'doruk' && pal.p.friend === 'emre'));
+      if (pal) { sayMe(fill(pick(rival ? S.emreDorukLaf : S.arkadasBirbirine)).replace('{o}', pal.p.name)); setTimeout(() => say(pal.fig, pick(S.arkadasCevap), 3.9, 3000, 'me'), 1300); }
+      else if (Math.hypot(me.position.x - HANG.x, me.position.z - HANG.z) < 8) { const n = Object.values(EKIP).filter((q) => q.fig.visible); if (n.length) say(pick(n).fig, fill(pick(S.ekipKarsilar)), 3.4, 3600, 'npc'); } } }
   for (const n of NPCS) { const f = n.fig;
     if (n.path.length > 1 && n.pause <= 0) { const P = n.path; let tot = 0; const seg = []; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); seg.push([a, b, l]); tot += l; }
       n.s = (n.s + n.sp * dt) % tot; let s2 = n.s; for (const [a, b, l] of seg) { if (s2 <= l) { const k = s2 / l, x = a[0] + (b[0] - a[0]) * k, z = a[1] + (b[1] - a[1]) * k; f.position.set(x, groundAt(x, z), z); f.rotation.y = Math.atan2(b[0] - a[0], b[1] - a[1]); break; } s2 -= l; }
@@ -1635,8 +1641,9 @@ function npcTick(dt, t) {
     const sp = f.visible && d < 26 && !bubs.some((b) => b.obj === f) ? toScreen(f, 3.5) : null; if (sp) { n.tg.style.display = ''; n.tg.style.transform = `translate(${sp[0]}px, ${sp[1]}px) translate(-50%, -100%)`; } else n.tg.style.display = 'none'; }
   // demir ile deniz kendi aralarında (beşiktaş, golf, maç)
   DD.t -= dt; if (DD.t <= 0 && Math.hypot(HANG.x - me.position.x, HANG.z - me.position.z) < 11) {
-    if (!DD.conv || DD.i >= DD.conv.length) { DD.conv = pick(S.ddSohbet || [['kartal gol gol gol!', 'beşiktaş!']]); DD.i = 0; }
-    say([DEMIR, DENIZ, EMRE][DD.i % 3].fig, DD.conv[DD.i], 3.4, 3600, 'npc'); DD.i++; DD.t = DD.i >= DD.conv.length ? 14 + Math.random() * 10 : 3.8; }
+    if (!DD.conv || DD.i >= DD.conv.length) { DD.conv = pick(Math.random() < .45 && S.ekipSohbet ? S.ekipSohbet : S.ddSohbet || [['kartal gol gol gol!', 'beşiktaş!']]); DD.i = 0; }
+    { const line = DD.conv[DD.i], m = /^(demir|deniz|emre|doruk): (.*)$/.exec(line), who = m ? EKIP[m[1]] : [DEMIR, DENIZ, EMRE][DD.i % 3];
+      if (who.fig.visible) say(who.fig, m ? m[2] : line, 3.4, 3600, 'npc'); } DD.i++; DD.t = DD.i >= DD.conv.length ? 14 + Math.random() * 10 : 3.8; }
 }
 // başkalarının etkileşimleri: kendi balonlarım (cevaplarım, çay, dondurma, taş...) ve bana selam veren vatandaşın sözü diğer oyunculara da gider
 function sayMe(text, cls = 'me') { say(me, text, 3.9, 3200, cls); if (chan && Date.now() - (sayMe.t || 0) > 500) { sayMe.t = Date.now(); chan.send({ type: 'broadcast', event: 'say', payload: { id: myId, text } }); } }
