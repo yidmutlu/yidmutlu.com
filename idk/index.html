@@ -13,7 +13,7 @@
      Kontrol: dokun/tıkla = yürü (+wasd), sürükle = bak, q/e (telefonda ↺ ↻) = dön, iki parmak/tekerlek = yakınlaş, boşluk/◎ = sana dön. -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tiny5&family=Pixelify+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<script src="sozler.js?v=10"></script>
+<script src="sozler.js?v=11"></script>
 <style>
   /* HUD: piksel kampüs tarzı (tiny5 piksel font, büyük harf, lacivert düğmeler + tuş ipucu, krem paneller). türkçe büyük harf için <html lang="tr"> */
   :root { --navy: #26306a; --navy2: #1b2350; --cream: #f6efdc; --ink: #1f1a28; --red: #c8443a; --green: #3f6e3c; --yel: #f6d35a; }
@@ -922,6 +922,7 @@ const player = { name: '', female: false, look: 0, acc: '', kaymakam: false };
 try { Object.assign(player, JSON.parse(localStorage.getItem('kt-player') || '{}')); } catch (e) {}
 const isKaymakam = (n) => n.trim().toLocaleLowerCase('tr') === 'yid';
 const isElci = (n) => n.trim().toLocaleLowerCase('tr') === 'muhabbet';
+const isFriend = (n) => { const k = n.trim().toLocaleLowerCase('tr'); return ['emre', 'deniz', 'demir'].includes(k) ? k : ''; };   // demir, deniz, emre: beşiktaşlı arkadaşlar
 const isDelal = (n) => n.trim().toLocaleLowerCase('tr') === 'delal';   // köyün ingilizce öğretmeni   // dışişleri bakanlığında çalışan, gözlüklü kadın büyükelçi
 const FUNNY = ['çulsuz', 'sahipsiz', 'aylak', 'boşta gezen', 'çaykolik', 'simitçi', 'kaçak çaycı', 'uykucu', 'meraklı', 'dedikoducu', 'işsiz güçsüz', 'pinti',
   'gezgin', 'kuru fasulye', 'avare', 'mahalle muhtarı', 'tembel kedi', 'boş beleş', 'sırt çantalı', 'yorgun argın', 'ağır abi', 'şipşak', 'gevezelik ustası', 'yan yatan',
@@ -936,6 +937,7 @@ function demirFig(parent) { return figure('#f4f2ee', '#1d1d22', '#d9a882', '#1d1
 function makePerson(p, parent) {
   const L = LOOKS[p.look] || LOOKS[0];
   if (p.delal) return delalFig(parent);
+  if (p.friend === 'emre') return emreFig(parent); if (p.friend === 'deniz') return denizFig(parent); if (p.friend === 'demir') return demirFig(parent);
   if (p.elci) return figure('#2e3558', '#7d7488', L.skin, '#6a4630', true, { female: true, acc: 'glasses', elci: true }, parent);
   return p.kaymakam ? figure('#26324f', '#26324f', L.skin, L.hair, true, { female: p.female, acc: p.acc, suit: true }, parent)
                     : figure(L.body, L.legs, L.skin, L.hair, true, { female: p.female, acc: p.acc }, parent);
@@ -1009,13 +1011,13 @@ prevS.add(new THREE.HemisphereLight('#fff6e8', '#8a7a9a', 2.2)); const pl2 = new
 const prevC = new THREE.PerspectiveCamera(30, 208 / 300, .1, 50); prevC.position.set(0, 1.75, 5.2); prevC.lookAt(0, 1.4, 0);
 let prevFig = null;
 function refreshMaker() {
-  player.kaymakam = isKaymakam($('nm').value); player.elci = isElci($('nm').value); player.delal = isDelal($('nm').value); if (player.elci || player.delal) player.female = true; player.name = $('nm').value.trim();
+  player.kaymakam = isKaymakam($('nm').value); player.elci = isElci($('nm').value); player.delal = isDelal($('nm').value); player.friend = isFriend($('nm').value); if (player.friend) player.female = false; if (player.elci || player.delal) player.female = true; player.name = $('nm').value.trim();
   if (prevFig) prevS.remove(prevFig); prevFig = makePerson(player, prevS);
   $('looks').querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === player.look));
   $('gender').querySelectorAll('button').forEach((b) => b.classList.toggle('on', (b.dataset.v === 'f') === player.female));
   $('acc').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === player.acc));
-  $('note').textContent = player.delal ? 'hoş geldin delal hoca. köyün ingilizce öğretmeni sensin; herkes bir şey soracak.' : player.elci ? 'hoş geldiniz büyükelçi hanım. dışişleri sizi kasabaya gönderdi.' : player.kaymakam ? 'hoş geldiniz kaymakam bey. kasaba sizi bekliyordu.' : 'kasabayı dolaş, vatandaşlar selam verecek. şino ve küçük kuş seninle geliyor.';
-  if (ready) $('go').textContent = player.delal ? 'öğretmen olarak gir' : player.elci ? 'büyükelçi olarak gir' : player.kaymakam ? 'kaymakam olarak gir' : 'kasabaya gir';
+  $('note').textContent = player.friend ? 'hoş geldin ' + player.friend + '! golf sahilde, kaymakamlığın karşısında; ekip seni bekliyor.' : player.delal ? 'hoş geldin delal hoca. köyün ingilizce öğretmeni sensin; herkes bir şey soracak.' : player.elci ? 'hoş geldiniz büyükelçi hanım. dışişleri sizi kasabaya gönderdi.' : player.kaymakam ? 'hoş geldiniz kaymakam bey. kasaba sizi bekliyordu.' : 'kasabayı dolaş, vatandaşlar selam verecek. şino ve küçük kuş seninle geliyor.';
+  if (ready) $('go').textContent = player.friend ? player.friend + ' olarak gir' : player.delal ? 'öğretmen olarak gir' : player.elci ? 'büyükelçi olarak gir' : player.kaymakam ? 'kaymakam olarak gir' : 'kasabaya gir';
 }
 LOOKS.forEach((L, i) => { const b = document.createElement('button'); b.style.background = `linear-gradient(${L.body} 0 60%, ${L.legs} 60%)`; b.setAttribute('aria-label', 'görünüm ' + (i + 1)); b.onclick = () => { player.look = i; refreshMaker(); }; $('looks').append(b); });
 $('gender').onclick = (e) => { const v = e.target.dataset.v; if (!v) return; player.female = v === 'f'; refreshMaker(); };
@@ -1213,7 +1215,7 @@ function weatherTick(dt, t) { const w = WXS[WX.cur]; WX.b = Math.min(1, WX.b + d
 // ---------- SOHBET + ÇEVRİMİÇİ: gerçek oyuncular (supabase realtime). vatandaş sözleri ayrı: küçük krem balon, listeye girmez ----------
 const SB_URL = 'https://woimoagfimtsfguiqtyp.supabase.co', SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndvaW1vYWdmaW10c2ZndWlxdHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2Nzg4MjgsImV4cCI6MjExMjI1NDgyOH0.Nc0BhOh-bMpAJ0qLhe7Bbhcjrw43CfxqdTW5w9efUhM';
 const myId = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3);   // her açılışta yeni (aynı tarayıcıda iki sekme karışmasın)
-const VER = 10;   // yayınlarken artır, ver.js içindeki sayıyı da aynı yap → oyundaki herkes kendiliğinden yenilenir
+const VER = 11;   // yayınlarken artır, ver.js içindeki sayıyı da aynı yap → oyundaki herkes kendiliğinden yenilenir
 let verBusy = false;
 async function checkVer() { if (verBusy) return; verBusy = true;
   try { const r = await fetch('/idk/ver.js?n=' + Date.now(), { cache: 'no-store' }); const v = parseInt(await r.text(), 10);
@@ -1235,7 +1237,7 @@ $('chatbox').onsubmit = (e) => { e.preventDefault(); const txt = clean($('chatIn
   if (Date.now() - lastSent < 2000) { logLine('', 'biraz yavaş, şino yetişemiyor.', true); return; } lastSent = Date.now();
   say(me, txt, 3.9, 6000, 'pl'); logLine(player.name, txt); if (chan) chan.send({ type: 'broadcast', event: 'chat', payload: { id: myId, name: player.name, text: txt } }); };
 function onlineUI() { const n = others.size + 1; $('online').textContent = 'çevrimiçi ' + n;
-  $('whoList').textContent = ''; const role = (p) => p.delal ? ' · öğretmen' : p.elci ? ' · büyükelçi' : p.kaymakam ? ' · kaymakam' : '';
+  $('whoList').textContent = ''; const role = (p) => p.friend ? ' · beşiktaşlı' : p.delal ? ' · öğretmen' : p.elci ? ' · büyükelçi' : p.kaymakam ? ' · kaymakam' : '';
   const add = (t, o) => { const li = document.createElement('li'); li.textContent = t; if (o) { const b = document.createElement('button'); b.className = 'tp'; b.textContent = 'yanına git'; b.onclick = () => teleportTo(o); li.append(b); } $('whoList').append(li); };
   add(player.name + role(player) + ' (sen)'); for (const o of others.values()) add(o.p.name + role(o.p), o); }
 function teleportTo(o) { if (!started) return; if (CAR.v) exitCar(); if (CAR.ride) unride(); if (ACT.sit) standUp();
@@ -1245,7 +1247,7 @@ function teleportTo(o) { if (!started) return; if (CAR.v) exitCar(); if (CAR.rid
   logLine('', o.p.name + ' yanına ışınlandın.', true); lastPos.t = -1e9; }
 $('who').onclick = () => { onlineUI(); $('whoPanel').hidden = !$('whoPanel').hidden; }; $('wclose').onclick = () => { $('whoPanel').hidden = true; };
 function addOther(id, p) { p = Object.assign({}, p); p.name = String(p.name || '').trim().slice(0, 14); if (!p.name || /^misafir$/i.test(p.name)) p.name = funnyName(id);
-  const fig = makePerson({ look: +p.look || 0, female: !!p.female, acc: p.acc || '', kaymakam: !!p.kaymakam, elci: !!p.elci, delal: !!p.delal }); fig.scale.setScalar(1.45);
+  const fig = makePerson({ look: +p.look || 0, female: !!p.female, acc: p.acc || '', kaymakam: !!p.kaymakam, elci: !!p.elci, delal: !!p.delal, friend: ['emre', 'deniz', 'demir'].includes(p.friend) ? p.friend : '' }); fig.scale.setScalar(1.45);
   fig.position.set(4 + Math.random() * 4, 0, 4); const tg = document.createElement('div'); tg.className = 'nametag other'; tg.textContent = p.name; document.body.append(tg);
   others.set(id, { id, fig, tg, p, tx: fig.position.x, tz: fig.position.z, ry: 0, mv: false, ph: 0 }); logLine('', p.name + ' kasabaya geldi', true); onlineUI(); }
 function removeOther(id) { const o = others.get(id); if (!o) return; scene.remove(o.fig); o.tg.remove(); others.delete(id); logLine('', o.p.name + ' ayrıldı', true); onlineUI(); }
@@ -1267,7 +1269,7 @@ async function mpStart() {
       .on('broadcast', { event: 'npc' }, ({ payload: q }) => { const o = others.get(q.id), txt = clean(q.text); if (!o || !txt) return; let best = null, bd = 14;
         for (const p of people) { const d = Math.hypot(p.position.x - o.fig.position.x, p.position.z - o.fig.position.z); if (d < bd) { bd = d; best = p; } } if (best) say(best, txt, 3.5, 4200); })
       .on('broadcast', { event: 'chat' }, ({ payload: q }) => { const txt = clean(q.text); if (!txt) return; const o = others.get(q.id); if (o) say(o.fig, txt, 3.9, 6000, 'pl'); logLine(o ? o.p.name : String(q.name || '?').slice(0, 14), txt); })
-      .subscribe(async (st) => { if (st === 'SUBSCRIBED') await chan.track({ v: VER, name: player.name, look: player.look, female: player.female, acc: player.acc, kaymakam: player.kaymakam, elci: !!player.elci, delal: !!player.delal }); });
+      .subscribe(async (st) => { if (st === 'SUBSCRIBED') await chan.track({ v: VER, name: player.name, look: player.look, female: player.female, acc: player.acc, kaymakam: player.kaymakam, elci: !!player.elci, delal: !!player.delal, friend: player.friend || '' }); });
   } catch (e) { console.warn('çevrimiçi bağlantı kurulamadı', e); }
 }
 function mpTick(dt, t, moving) {
@@ -1584,6 +1586,13 @@ for (const n of [DEMIR, DENIZ, EMRE]) { const c = new THREE.Mesh(new THREE.Cylin
 const DD = { t: 8, conv: null, i: 0 };
 function npcTick(dt, t) {
   const hideDelal = player.delal || [...others.values()].some((o) => o.p.delal); DELAL.fig.visible = !hideDelal;
+  for (const [n, k] of [[DEMIR, 'demir'], [DENIZ, 'deniz'], [EMRE, 'emre']]) n.fig.visible = !(player.friend === k || [...others.values()].some((o) => o.p.friend === k));
+  // arkadaş rolündeysen: ekip seni karşılar; başka arkadaş oyuncuya yaklaşınca beşiktaş/golf lafları
+  if (player.friend && started) { if (!npcTick.f) npcTick.f = { t: 4 }; npcTick.f.t -= dt;
+    if (npcTick.f.t <= 0) { npcTick.f.t = 9 + Math.random() * 7;
+      const pal = [...others.values()].find((o) => o.p.friend && o.fig.visible && Math.hypot(o.fig.position.x - me.position.x, o.fig.position.z - me.position.z) < 7);
+      if (pal) { sayMe(fill(pick(S.arkadasBirbirine)).replace('{o}', pal.p.name)); setTimeout(() => say(pal.fig, pick(S.arkadasCevap), 3.9, 3000, 'me'), 1300); }
+      else if (Math.hypot(me.position.x - HANG.x, me.position.z - HANG.z) < 8) { const n = [DEMIR, DENIZ, EMRE].filter((q) => q.fig.visible); if (n.length) say(pick(n).fig, fill(pick(S.ekipKarsilar)), 3.4, 3600, 'npc'); } } }
   for (const n of NPCS) { const f = n.fig;
     if (n.path.length > 1 && n.pause <= 0) { const P = n.path; let tot = 0; const seg = []; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); seg.push([a, b, l]); tot += l; }
       n.s = (n.s + n.sp * dt) % tot; let s2 = n.s; for (const [a, b, l] of seg) { if (s2 <= l) { const k = s2 / l, x = a[0] + (b[0] - a[0]) * k, z = a[1] + (b[1] - a[1]) * k; f.position.set(x, groundAt(x, z), z); f.rotation.y = Math.atan2(b[0] - a[0], b[1] - a[1]); break; } s2 -= l; }
@@ -1844,7 +1853,7 @@ function frame(now = 0) {
       if (d < 7 && t - f.userData.greet > 40) {
         f.userData.greet = t; G.cd = 2.2;
         const near = Math.hypot(f.position.x - sino.position.x, f.position.z - sino.position.z) < 6;
-        const said = fill(pick(f.userData.prot ? (player.kaymakam ? S.eylemKaymakam : S.eylem) : f.userData.seller ? S.pazarci : f.userData.teacher ? (player.delal ? S.ogretmenDelal : S.ogretmen) : near && Math.random() < .3 ? S.sinoyaLaf : player.delal ? S.selamDelal : player.elci ? S.selamElci : player.kaymakam ? S.selamKaymakam : S.selamHerkes)); say(f, said, 3.5, 4200); npcSaid(said);
+        const said = fill(pick(player.friend && !f.userData.prot && !f.userData.seller && Math.random() < .6 ? S.selamArkadas : f.userData.prot ? (player.kaymakam ? S.eylemKaymakam : S.eylem) : f.userData.seller ? S.pazarci : f.userData.teacher ? (player.delal ? S.ogretmenDelal : S.ogretmen) : near && Math.random() < .3 ? S.sinoyaLaf : player.delal ? S.selamDelal : player.elci ? S.selamElci : player.kaymakam ? S.selamKaymakam : S.selamHerkes)); say(f, said, 3.5, 4200); npcSaid(said);
         if (Math.random() < .55) setTimeout(() => sayMe(fill(pick(player.delal ? S.delalCevap : player.elci ? S.elciCevap : player.kaymakam ? S.kaymakamCevap : S.oyuncuCevap))), 1700);
         break;
       }
