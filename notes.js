@@ -109,15 +109,20 @@
   // Sabit notlar: ziyaretçi notu DEĞİL, açıkça yiğit'ten ve şino'dan (sahte ziyaretçi notu uydurulmaz).
   // Gerçek notların arkasında durur, sayfalar boş kalmasın diye. Discord sürümünde isim yerine "the one who collected these".
   var KFG = location.pathname.indexOf('/keep-fucking-going/') === 0;
-  var PINNED = [
-    { body: "if you're reading this at 2am: close the tab, drink some water, try again tomorrow. that's what i do.", from: KFG ? 'the one who collected these' : 'yiğit' },
-    { body: 'i sleep sixteen hours a day and still get things done. you will be fine.', from: 'şino' },
-    { body: "still trying. that's the whole plan.", from: KFG ? 'the one who collected these' : 'yiğit' }
-  ];
-  // şino'nun 'sixteen hours' notu HER ZAMAN görünür (kullanıcı isteği): alttaki 4'lü alanda hep 4. sırada,
-  // galeride hep 2. mektup. Diğer yerler en yeni notlarla yenilenir.
-  var SINO = PINNED[1], REST = PINNED.filter(function (p) { return p !== SINO; });
-  function ordered(k) { var o = notes.concat(REST); return o.slice(0, k).concat([SINO], o.slice(k)); }
+  // yiğit'in notları (kullanıcı 2026-12-09, "2am" ve "still trying" notlarının yerine): her alanda TEK yiğit notu,
+  // ikisi aynı anda görünmez. galeride (kaydırırken) YIGIT_G, alttaki not bölümünde (keep going en altı + failures) YIGIT_B.
+  var FROM_Y = KFG ? 'the one who collected these' : 'yiğit';
+  var SINO = { body: 'i sleep sixteen hours a day and still get things done. you will be fine.', from: 'şino' };
+  var YIGIT_G = { body: 'everyone you admire has a failures page. mine is just public.', from: FROM_Y };
+  var YIGIT_B = { body: "most of what's on this site was collected on bad days.", from: FROM_Y };
+  // sabit notlar hep aynı sırada durur, gerçek notlar etraflarında en yeniden eskiye akar.
+  // alttaki bölüm: 4. şino, 5. yiğit (ilk açılışta 5 not görünür). galeri: 2. mektup şino, 4. mektup yiğit.
+  function ordered(fixed) {
+    var o = notes.slice();
+    fixed.forEach(function (p) { o.splice(Math.min(p[0], o.length), 0, p[1]); });
+    return o;
+  }
+  var BOTTOM = [[3, SINO], [4, YIGIT_B]], GALLERY = [[1, SINO], [3, YIGIT_G]];
   var notes = [];
   var listeners = [];
   function added(n) { listeners.forEach(function (f) { f(n); }); }
@@ -125,18 +130,18 @@
   // ---------- 1) alttaki bölüm ----------
   if (box) (function () {
     var list = box.querySelector('.sn-list'), more = box.querySelector('.sn-more'), count = box.querySelector('.sn-count'),
-        head = box.querySelector('.sn-head'), shown = 4;
+        head = box.querySelector('.sn-head'), shown = 5;
     function card(n) { var c = el('div', 'sn-card' + (n.fresh ? ' fresh' : '')); c.appendChild(el('p', null, low(n.body))); c.appendChild(byLine(n)); return c; }
     function render() {
       list.textContent = '';
-      var all = ordered(3);
+      var all = ordered(BOTTOM);
       all.slice(0, shown).forEach(function (n) { list.appendChild(card(n)); });
       head.hidden = false;
       count.textContent = notes.length ? (notes.length >= 50 ? '' : '· ' + notes.length) : '';
       more.hidden = shown >= all.length;
     }
     more.addEventListener('click', function () { shown += 10; render(); });
-    listeners.push(function () { shown = Math.max(shown, 4); render(); });
+    listeners.push(function () { shown = Math.max(shown, 5); render(); });
     box._render = render;
     wire(box.querySelector('form'), box.querySelector('.sn-msg'));
   })();
@@ -210,7 +215,7 @@
     .then(function (d) {
       notes = Array.isArray(d) ? d : [];
       if (box && box._render) box._render();
-      if (gallery) ordered(1).slice(0, NOTE_AT.length).forEach(function (n, i) {
+      if (gallery) ordered(GALLERY).slice(0, NOTE_AT.length).forEach(function (n, i) {
         if (NOTE_AT[i] <= gallery.count) gallery.insertAfter(NOTE_AT[i], letter(n), estRatio(n.body));
       });
     })
