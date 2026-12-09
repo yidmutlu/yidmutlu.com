@@ -34,11 +34,13 @@
   /* geniş ekranda ipucu ekranın kenarlarında */
   @media (min-width: 641px) {
     #hint { position: fixed; bottom: 28px; padding: 0 40px; font-size: 13px; }
-    html:not(.kc-on) #hint { visibility: hidden; }
-    .screen .new { color: #f4efe6; }
   }
+  html:not(.kc-on) #hint { visibility: hidden; }   /* ipucu sadece oyun sırasında (başlangıç ekranında sound düğmesine biniyordu) */
   .screen .new { margin-top: 8px; font-size: 13px; color: #f4efe6; letter-spacing: .02em; }
-  @media (max-width: 640px) { body { padding: 22px 16px 0; } }
+  @media (max-width: 640px) {
+    body { padding: calc(10px + env(safe-area-inset-top)) 16px 0; }
+    html.has-tabbar .topnav { display: none; }   /* telefonda üst menü yok, alttaki sekme çubuğu var (oyun alanı sıkışmasın) */
+  }
   .topnav { flex: none; }
   #wrap { position: relative; flex: 1; min-height: 0; margin: 0 auto; width: 100%; max-width: 460px;
     touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
@@ -121,11 +123,13 @@
   var best = +localStorage.getItem('kc-best') || 0;
 
   function size() {
-    var r = wrap.getBoundingClientRect(); D = Math.min(devicePixelRatio || 1, 2);
+    var r = wrap.getBoundingClientRect(); D = Math.min(devicePixelRatio || 1, 3);
+    if (!r.width || !r.height) return;
     W = r.width; H = r.height; cv.width = W * D; cv.height = H * D; x.setTransform(D, 0, 0, D, 0, 0);
     STEP_X = Math.min(60, W / 7);
   }
   addEventListener('resize', size); size();
+  if (window.ResizeObserver) new ResizeObserver(size).observe(wrap);
 
   // basamaklar: her biri bir öncekinin solunda ya da sağında; ekran kenarına gelince yön döner
   function more(n) {
@@ -338,12 +342,14 @@
       var reached = i <= top;
       x.fillStyle = reached ? '#e5e7eb' : '#4b4f56';
       x.globalAlpha = i === idx + 1 ? 1 : (reached ? .55 : .9);
-      x.fillRect(p2.x - STEP_X * .42, y + 13, STEP_X * .84, 3);
+      x.globalAlpha *= Math.max(0, Math.min(1, (y - 62) / 50));   // üstteki sayaçların arkasında silikleşir
+      var lw = STEP_X * .84, lx = p2.x - lw / 2, ly = y + 15;   // yuvarlak uçlu basamak
+      x.beginPath(); if (x.roundRect) x.roundRect(lx, ly, lw, 4, 2); else x.rect(lx, ly, lw, 4); x.fill();
       if (i > 0 && i % 25 === 0) { x.globalAlpha = .5; x.fillStyle = '#9ca3af'; x.font = '11px Helvetica, Arial'; x.textAlign = 'center'; x.fillText(i, p2.x, y + 32); }
     }
     x.globalAlpha = 1;
     // şino
-    var S = 34;
+    var S = 38;
     x.save(); x.translate(sx, sy + cam); x.rotate(rot);
     if (stun > 0 && Math.floor(stun * 20) % 2) x.globalAlpha = .5;
     if (cat.complete) x.drawImage(cat, -S / 2, -S / 2 - 4, S, S);
