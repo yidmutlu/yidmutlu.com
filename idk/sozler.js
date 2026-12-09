@@ -14,6 +14,8 @@ window.SOZLER = {
     'kaymakamım, kapımız her zaman açık.', 'kaymakam bey, sabahtan beri sizi bekliyom.', 'kaymakamım, zeytinliğe bi bakın, yangın olmasın.',
     'kaymakam bey, sağlık ocağına doktor gelcek mi?', 'kaymakamım, kahveye buyurun, okey dördüncüsü lazım.',
     'kaymakam bey, yeni otobüs durağı güzel olmuş.', 'kaymakamım, bayramda bize gelin ha.'
+,
+    "kaymakam bey, köprünün korkuluğu kırık, çocuklar düşcek.", "kaymakamım, muhtarla aramız bozuk, bi arabulun.", "kaymakam bey, imece yapcaz, siz de gelin.", "kaymakamım, kanalizasyon taşıyo yine.", "kaymakam bey, okul servisi geç kalıyo.", "kaymakamım, köpekler gece havlıyo, uyuyamıyoz.", "kaymakam bey, tapuda işimiz takıldı.", "kaymakamım, oğlan askerden döndü, bi iş lazım.", "kaymakam bey, hasat zamanı işçi bulamıyoz.", "kaymakamım, zeytinin kilosu düştü, perişanız.", "kaymakam bey, dolmuş durağına bi sundurma.", "kaymakamım, camiye halı lazım.", "kaymakam bey, sağlık ocağında sıra çok.", "kaymakamım, yol asfaltı ne zaman?", "kaymakam bey, internet çekmiyo köyde.", "kaymakamım, bayramda kurban kesim yeri lazım.", "kaymakam bey, kahvede okey turnuvası var, şeref verin.", "kaymakamım, gelinimiz doğum yaptı, ismini siz koyun.", "kaymakam bey, komşu tarlamın sınırını kaydırmış.", "kaymakamım, yaşlılara evde bakım lazım.", "kaymakam bey, sahile çöp kutusu koyun.", "kaymakamım, gençler kahvede boş oturuyo, bi kurs açın.", "kaymakam bey, makam aracı pek yakışıklı.", "kaymakamım, polis bey hep arkanızda, maşallah.", "kaymakam bey, şino'ya da kadro verin.", "kaymakamım, düğün salonu kirası çok pahalı.", "kaymakam bey, sokak lambası tamir oldu, sağ olun.", "kaymakamım, mahallede yangın musluğu yok.", "kaymakam bey, koyunlar yola çıkıyo, dikkat edin.", "kaymakamım, pazar yerinde tezgah kavgası var."
   ],
   // vatandaş, diğer oyuncuların yanından geçerken
   selamHerkes: [
@@ -27,6 +29,8 @@ window.SOZLER = {
     'aleyküm selam.', 'sağ olun.', 'hallederiz, merak etmeyin.', 'akşama uğrarım.', 'not aldım.', 'çayını içerim tabii.',
     'eksik olmayın.', 'yarın ilk iş bakıyoruz.', 'muhtara da söylerim.', 'allah razı olsun.', 'tebrikler, maşallah!',
     'hayırlı olsun.', 'gelirim inşallah.', 'iyi akşamlar.'
+,
+    "hemen ilgileniyoruz.", "fen işlerine söyledim.", "bu hafta ekip gönderiyorum.", "dilekçeyi kaymakamlığa bırakın.", "imeceye gelirim tabii.", "muhtarla oturup konuşuruz.", "zabıta bakacak.", "okey dördüncüsü olurum ama yenilirim.", "çocuklar için spor sahası yolda.", "bütçeye koyduk.", "hayırlı olsun, maşallah.", "kapım herkese açık.", "şino kadroya alındı, merak etmeyin.", "gençlere kurs açıyoruz."
   ],
   // vatandaş, büyükelçinin (adı "muhabbet": dışişlerinde çalışan, gözlüklü kadın büyükelçi) yanından geçerken
   // vatandaş, büyükelçinin (adı "muhabbet") yanından geçerken: selam + anadolu insanının büyükelçiden isteyebileceği her şey (vize, gurbetçi, ihracat…)
@@ -35,6 +39,42 @@ window.SOZLER = {
   ],
   elciCevap: [
     "teşekkür ederim.", "çok naziksiniz.", "not aldım, ilgileneceğim.", "ankara'ya ileteceğim.", "konsolosluğa yazı yazarız.", "randevu sistemine bakalım.", "evrakları eksiksiz hazırlayın.", "vize benim elimde değil ama yardımcı olurum.", "dilekçenizi alayım.", "hello! nasılsınız?", "ihracat için ticaret ataşesiyle görüşelim.", "kasabanız çok güzel.", "bir çayınızı içerim.", "sağ olun, eksik olmayın.", "pasaport için nüfus müdürlüğü, ama yönlendiririm.", "gurbetçilerimiz başımızın tacı."
+  ],
+  selamDelal: [
+    "delal hoca, oğlana ingilizce ders verir misin?", "hocam, \"nasılsın\" ingilizce nasıl denir?", "delal hoca, torun ingilizceden zayıf getirdi!", "hocam, yabancı turist yol sordu, gel bi çevir.", "delal hoca, bizim kız erasmus'a gidecek, mektup yazar mısın?", "hocam, şu ilacın prospektüsü ingilizce, bi okusana.", "delal hoca, yarın veli toplantısı var mı?", "hocam, \"hoş geldiniz\" tabelası yazdıralım, yardım et.", "delal hoca, akşam kursu açsana, biz de öğrenelim.", "hocam, oğlanın ödevini yapamadık, sen bi bak.", "delal hoca, telefonum ingilizceye döndü, düzelt hele.", "hocam, \"thank you\" mu \"tenk yu\" mu?", "delal hoca, köy okuluna kitap lazım.", "hocam, dizi izliyom, altyazı hızlı geçiyo.", "delal hoca, pansiyona yabancı gelecek, ne diycez?", "hocam, kızım öğretmen olmak istiyo, sen örnek oldun.", "delal hoca, yds'ye nasıl çalışılır?", "hocam, gözlükler pek yakışmış.", "delal hoca, çay koydum, bi uğra.", "hocam, bizim oğlan sınıfta yaramazlık yapıyo mu?", "delal hoca, \"good morning\" de bakalım, öğrenelim.", "hocam, almanca da biliyon mu?", "delal hoca, bize de ingilizce isim koy.", "hocam, şino ingilizce anlıyo mu?"
+  ],
+  delalCevap: [
+    "tabii, akşam uğrayın.", "\"how are you\" denir.", "ödevini birlikte yaparız.", "kursu cumartesi açıyoruz!", "very good!", "thank you, çok naziksiniz.", "okula kitap kampanyası başlatalım.", "telefonu verin, düzelteyim.", "önce kelime, sonra dizi.", "çocuk çok zeki, merak etmeyin.", "\"welcome\" yazalım.", "yarın veli toplantısı var, bekliyorum."
+  ],
+  delalNpc: [
+    "good morning! günaydın!", "ödevini yaptın mı {ad}?", "how are you? iyi misin?", "yarın quiz var, haberin olsun.", "kelimeleri her gün tekrar et.", "\"cat\" kedi demek. şino bir cat.", "deniz ne güzel bugün, beautiful.", "çocuklar bugün harikaydı.", "see you later!", "kitap okumayı ihmal etme."
+  ],
+  anne: [
+    "yiğit'imi gördünüz mü? yemeğe gelmedi.", "şino'ya mama aldım, yiğit unutur.", "üşüme evladım, hırkanı al.", "dolma yaptım, akşama gel.", "pazardan domates aldım, pek güzel.", "çayı demledim, buyur otur.", "yiğit'im çok çalışıyo, bi dinlensin.", "evladım, kendine iyi bak.", "komşu kızı da pek akıllı, söyleyeyim.", "telefonu açmıyo bu çocuk!", "yiğit'in fotoğrafını gösteriyim mi?", "aç mısın? börek var.", "şino yine kucağıma yattı."
+  ],
+  demirDeniz: [
+    "beşiktaş'ım sen çok yaşa!", "kartal gol gol gol!", "golf'ü yeni yıkadık, dokunma ha.", "maça geliyon mu {ad}?", "bu sene şampiyon biziz.", "kaymakam bizim kanka, haberin olsun.", "golf'e bin, bi tur at, anahtar üstünde.", "atkıyı arabaya bağladık, uğur getiriyo.", "çarşı geliyo, çarşı!", "yiğit nerde ya, maç başlıyo."
+  ],
+  ddSohbet: [
+    ["maç kaçta?","dokuzda.","yiğit'i de alalım.","kaymakam şimdi o, gelir mi?","gelir gelir."], ["golf'ün lastiği indi mi?","yok yok, bi şey olmaz.","geçen sefer de öyle dedin."], ["kartal gol gol gol!","beşiktaş!","bu sene bizim sene.","her sene öyle diyoz."], ["diyarbakır'a ne zaman dönüyoz?","bayramda.","ciğer yiyelim önce."], ["atkıyı kim bağladı?","ben.","ters bağlamışsın.","öyle daha uğurlu."]
+  ],
+  eylem: [
+    "kira çok, maaş yok!", "zeytin bizim, toprak bizim!", "kıyılar halkındır!", "susmayacağız!", "emekli aç, emekli yorgun!", "doktor istiyoruz!", "sokak hayvanlarına dokunma!", "gençler işsiz, gelecek nerede?", "su hakkımızı istiyoruz!", "çiftçi zararda, sesimizi duyun!", "öğretmen istiyoruz!", "deprem konutu nerede?", "hakkımızı istiyoruz!"
+  ],
+  eylemKaymakam: [
+    "kaymakam bey! sesimizi duyun!", "kaymakamım, valiye iletin!", "kaymakam bey, kira yüzünden evsiz kalcaz!", "kaymakamım, zeytinliği kurtarın!", "kaymakam bey, gelin bi dinleyin bizi!", "kaymakamım, emekliyi unutmayın!"
+  ],
+  pazarci: [
+    "domates domates, taze domates!", "gel gel, kırk liraya iki kilo!", "bal gibi karpuz, kesmece!", "ucuz ucuz, sabah fiyatına!", "abla bak, kiraz şeker gibi!", "tatmadan almayın!", "son kasa, son fiyat!", "zeytin var zeytin, kendi bahçemizden!", "beyaz peynir, ezine peyniri!", "limon limon, suyu bol!"
+  ],
+  pazarCevap: [
+    "buyur abla, {u} şeker gibi.", "sana özel indirim yaptım.", "tart bakalım, bir kilo {u}.", "yanına da bi tane hediye koydum.", "afiyet olsun, yine bekleriz.", "paran olmasa da al, sonra verirsin.", "{u} bugün çok taze geldi."
+  ],
+  ogretmen: [
+    "teneffüs bitiyo çocuklar!", "hoş geldiniz, okulumuza buyurun.", "çocuklar bugün çok yaramaz.", "veli toplantısı cuma günü.", "kantine dikkat, şekerli şeyler çok.", "okula kütüphane lazım."
+  ],
+  ogretmenDelal: [
+    "delal hoca, ingilizce dersine geç kalma!", "hocam, nöbet sende bugün.", "delal hoca, çocuklar seni çok seviyo.", "hocam, çay demlendi, öğretmenler odasına gel.", "delal hoca, ingilizce şarkıyı çocuklara öğret."
   ],
   oyuncuCevap: ['merhaba!', 'selam!', 'iyiyim sağ ol.', 'teşekkürler!', 'iyi akşamlar!', 'aleyküm selam.'],
   // vatandaşların kendi aralarındaki sohbetler (iki kişi, sırayla)

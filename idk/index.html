@@ -13,7 +13,7 @@
      Kontrol: dokun/tıkla = yürü (+wasd), sürükle = bak, q/e (telefonda ↺ ↻) = dön, iki parmak/tekerlek = yakınlaş, boşluk/◎ = sana dön. -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tiny5&family=Pixelify+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<script src="sozler.js?v=6"></script>
+<script src="sozler.js?v=7"></script>
 <style>
   /* HUD: piksel kampüs tarzı (tiny5 piksel font, büyük harf, lacivert düğmeler + tuş ipucu, krem paneller). türkçe büyük harf için <html lang="tr"> */
   :root { --navy: #26306a; --navy2: #1b2350; --cream: #f6efdc; --ink: #1f1a28; --red: #c8443a; --green: #3f6e3c; --yel: #f6d35a; }
@@ -68,6 +68,8 @@
   .nametag.mu { background: rgba(90,61,138,.9); }
   .bub.pl::after { background: #fff; border: 2px solid var(--ink); border-top: 0; border-left: 0; bottom: -6px; width: 4px; height: 4px; }
   .bub.me { background: #fff6d0; }
+  .bub.npc { background: #fbeee8; border-color: #7a3a4a; } .bub.npc::after { background: #fbeee8; border-color: #7a3a4a; }
+  .nametag.npc { background: rgba(122,58,74,.88); }
   .nametag { position: fixed; left: 0; top: 0; z-index: 1; pointer-events: none; transform: translate(-50%, -100%); font-size: 15px; line-height: 1; text-transform: uppercase;
     color: #fff; background: rgba(28,22,38,.82); padding: 3px 5px 2px; white-space: nowrap; }
   .nametag.other { background: rgba(38,48,106,.86); }
@@ -115,6 +117,13 @@
   .go:disabled { background: #8a7f86; cursor: wait; }
   .nmrow { display: flex; gap: 6px; } .nmrow input { flex: 1; min-width: 0; } .nmrow button { flex: none; font: 15px Tiny5, monospace; text-transform: uppercase; padding: 0 9px; border: 2px solid var(--ink); background: var(--yel); color: var(--ink); cursor: pointer; }
   .card input.err { border-color: var(--red); background: #ffe3de; animation: shake .3s; } @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+  /* koşma düğmesi (telefon), hız göstergesi, performans uyarısı, yol çizgisi */
+  .runb { position: fixed; left: 112px; bottom: calc(26px + env(safe-area-inset-bottom)); z-index: 2; width: 52px; height: 52px; border-radius: 50%; display: none;
+    border: 2px solid var(--ink); background: rgba(246,239,220,.85); color: var(--ink); font: 13px Tiny5, monospace; text-transform: uppercase; touch-action: manipulation; }
+  .touch .runb { display: block; } .runb.on { background: var(--yel); box-shadow: 0 0 0 3px rgba(246,211,90,.45); }
+  .speedo { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 3; pointer-events: none; text-align: center;
+    font: 30px/1 Tiny5, monospace; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.45); } .speedo small { display: block; font-size: 11px; letter-spacing: .08em; opacity: .8; }
+  .speedo[hidden] { display: none; } .touch .speedo { bottom: auto; top: calc(92px + env(safe-area-inset-top)); }
   .note { margin: 8px 0 0; font: 12px/1.35 "Courier New", monospace; color: #5b5063; }
 </style>
 <script type="importmap">{ "imports": {
@@ -123,7 +132,7 @@
 </head>
 <body>
 <div class="hud tl">
-  <div class="row1"><a class="pbtn white" href="/">‹ çık</a><span class="pbtn red">beta</span></div>
+  <div class="row1"><a class="pbtn white" href="/">‹ çık</a><span class="pbtn red">beta</span><button class="pbtn white" id="home" type="button" aria-label="başladığın yere dön">⌂ meydan</button></div>
   <div class="chip" id="place">kaymakamlık meydanı</div>
   <div class="chip green" id="online">çevrimiçi 1</div>
 </div>
@@ -131,19 +140,20 @@
   <button class="ib" id="who" aria-label="çevrimiçi oyuncular"><svg viewBox="0 0 16 16"><path d="M4 2h3v3H4zM3 6h5v5H3zM10 3h3v3h-3zM9 7h5v5H9zM2 12h7v2H2zM9 12h6v2H9z"/></svg><kbd>tab</kbd></button>
   <button class="ib" id="snd" aria-label="ses"><svg viewBox="0 0 16 16"><path id="sndIc" d="M2 6h3l4-3v10L5 10H2zM11 5h1v6h-1zM13 3h1v10h-1z"/></svg><kbd>m</kbd></button>
   <button class="ib" id="dn" aria-label="gece / gündüz"><svg viewBox="0 0 16 16"><path id="dnIc" d="M7 2h4v1H9v1H8v2H7v4h1v2h1v1h2v1H7v-1H5v-1H4v-2H3V6h1V4h1V3h2z"/></svg><kbd>n</kbd></button>
+  <button class="ib" id="wx" aria-label="hava durumu"><svg viewBox="0 0 16 16"><path d="M5 5h4v1h2v1h2v1h1v3h-1v1H2v-1H1V8h1V7h1V6h2z"/></svg><kbd>b</kbd></button>
   <button class="ib" id="gear" aria-label="ayarlar"><svg viewBox="0 0 16 16"><path d="M7 1h2v2h2V2h2v2h-1v2h2v2h-2v2h1v2h-2v-1H9v2H7v-2H5v1H3v-2h1V8H2V6h2V4H3V2h2v1h2zM6 6v4h4V6z"/></svg></button>
 </div>
 <div class="hud br">
   <button class="ib" id="rl" aria-label="sola dön"><svg viewBox="0 0 16 16"><path d="M7 1h1v2h4v1h1v1h1v7h-1v1h-1v1H5v-2h6V6H8v2H7V7H6V6H5V5h1V4h1V3h0z"/></svg><kbd>q</kbd></button>
   <button class="ib" id="rr" aria-label="sağa dön"><kbd>e</kbd><svg viewBox="0 0 16 16"><path d="M9 1h-1v2H4v1H3v1H2v7h1v1h1v1h7v-2H5V6h3v2h1V7h1V6h1V5h-1V4H9V3z"/></svg></button>
-  <button class="ib" id="actBtn" hidden aria-label="etkileşim">sev<kbd>f</kbd></button><button class="ib red" id="carBtn" hidden aria-label="arabaya bin">bin<kbd>f</kbd></button><button class="ib" id="horn" hidden aria-label="korna">korna<kbd>h</kbd></button>
+  <button class="ib" id="callCar" hidden aria-label="makam aracını çağır">aracı çağır</button><button class="ib" id="actBtn" hidden aria-label="etkileşim">sev<kbd>f</kbd></button><button class="ib red" id="carBtn" hidden aria-label="arabaya bin">bin<kbd>f</kbd></button><button class="ib" id="horn" hidden aria-label="korna">korna<kbd>h</kbd></button>
   <button class="ib red" id="chatBtn" aria-label="sohbet"><svg viewBox="0 0 16 16"><path d="M2 2h12v9H8l-3 3v-3H2zM4 5h8v1H4zM4 7h6v1H4z"/></svg><kbd>ent</kbd></button>
 </div>
 <div class="hud col"><button class="ib light" id="zin" aria-label="yakınlaş">+</button><button class="ib light" id="zout" aria-label="uzaklaş">−</button><button class="ib" id="me" aria-label="sana dön">◎</button></div>
 <div class="hint" id="hint"></div>
 <div class="log" id="log"></div>
 <form class="chatbox" id="chatbox" hidden><input id="chatIn" maxlength="80" placeholder="bir şey yaz…" autocomplete="off" enterkeyhint="send"><button>gönder</button></form>
-<div class="joy" id="joy"><i></i></div>
+<div class="joy" id="joy"><i></i></div><button class="runb" id="runBtn" type="button" aria-label="koş">koş</button><div class="speedo" id="speedo" hidden>0<small>km/s</small></div>
 <div class="tip" id="tip"></div>
 <div id="bubs"></div>
 
@@ -155,6 +165,8 @@
   <b>ara sesler</b><div class="opts" id="amb"><button data-v=".5">az</button><button data-v="1">normal</button><button data-v="1.8">çok</button></div>
   <button class="close" id="pclose">kapat</button>
 </div>
+<div class="panel" id="perfPanel" hidden><b>cihazın biraz zorlanıyor</b><p id="perfTxt">oyun şu an yüksek grafikte. istersen daha hafif bir ayarda çalıştırabilirim; telefon daha az ısınır, oyun daha akıcı olur.</p><div class="opts" id="perfOpts"><button data-v="mid">orta</button><button data-v="low">düşük</button><button data-v="keep">böyle kalsın</button></div></div>
+<div class="panel" id="wxPanel" hidden><b>hava durumu</b><div class="opts" id="wxOpts"></div><p>hepsi hafif; telefonu yormaz. kış gecesi: karlı, puslu, turkuaz bir gece.</p><button class="close" id="wxClose">kapat</button></div>
 <div class="panel" id="whoPanel" hidden><b>çevrimiçi</b><ul id="whoList"></ul><button class="close" id="wclose">kapat</button></div>
 
 <div class="maker" id="maker">
@@ -289,6 +301,24 @@ for (let x = X0 + 4; x < X1; x += 9 + rnd() * 6) if (rnd() < .7) { box(1.8, .45,
 for (let x = X0 + 10; x < X1; x += 22) lamp(x, 22.4);
 for (let x = X0 + 21; x < X1; x += 22) if (Math.abs(x) > 24) lamp(x, 11.8);
 out(X0, X1, 11, 45.5);
+const RING = (() => { const P = [], R = 10, E = 209, S = 18, N = -106, add = (x, z) => P.push([x, z]);
+  const line = (x0, z0, x1, z1) => { const n = Math.max(1, Math.round(Math.hypot(x1 - x0, z1 - z0) / 4)); for (let i = 0; i < n; i++) add(x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n); };
+  const arc = (cx, cz, a0) => { for (let i = 0; i < 6; i++) { const a = a0 - i / 6 * Math.PI / 2; add(cx + R * Math.cos(a), cz + R * Math.sin(a)); } };
+  line(-E + R, S, E - R, S); arc(E - R, S - R, Math.PI / 2); line(E, S - R, E, N + R); arc(E - R, N + R, 0); line(E - R, N, -E + R, N); arc(-E + R, N + R, -Math.PI / 2); line(-E, N + R, -E, S - R); arc(-E + R, S - R, -Math.PI);
+  const C = [0]; for (let i = 1; i <= P.length; i++) C.push(C[i - 1] + Math.hypot(P[i % P.length][0] - P[i - 1][0], P[i % P.length][1] - P[i - 1][1]));
+  return { P, C, L: C[P.length] }; })();
+function ringAt(s, hint = 0) { const { P, C, L } = RING; s = ((s % L) + L) % L; let i = Math.min(hint, P.length - 1); if (C[i] > s) i = 0; while (C[i + 1] <= s) i++;
+  const a = P[i], b = P[(i + 1) % P.length], k = (s - C[i]) / (C[i + 1] - C[i]), dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz);
+  return [a[0] + dx * k, a[1] + dz * k, dx / l, dz / l, i]; }
+for (const [a, b, c, d] of [[203, 216, -112, 24], [-216, -203, -112, 24], [-216, 216, -112, -100]]) out(a, b, c, d);
+out(14, 42, -38, -21); out(-68, -24, -28, 12); out(56, 86, -42, -14); out(70, 106, 28, 41);                                                              // kaymakamlığın arkası: makam otoparkı
+{ const P = RING.P, pos = [], idx = []; let n = 0;                                    // yol şeridi (araziyi izler), sahil kısmı zaten var
+  for (let i = 0; i < P.length; i++) { const [x, z] = P[i], [x2, z2] = P[(i + 1) % P.length]; if (z > 10 && z2 > 10 && Math.abs(x) < 196 && Math.abs(x2) < 196) continue;
+    const dx = x2 - x, dz = z2 - z, l = Math.hypot(dx, dz), nx = -dz / l * 3.9, nz = dx / l * 3.9;
+    for (const [px, pz] of [[x + nx, z + nz], [x - nx, z - nz], [x2 + nx, z2 + nz], [x2 - nx, z2 - nz]]) pos.push(px, Math.max(0, H(px, pz)) + .09, pz);
+    idx.push(n, n + 2, n + 1, n + 1, n + 2, n + 3); n += 4; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); put(g, '#5f5963', 0, 0, 0); }
+box(10, .05, 7.4, '#5f5963', 208, 0, 18); box(10, .05, 7.4, '#5f5963', -208, 0, 18);
 for (const x of [-120, -40, 60, 120]) { const g = grp(x, 33, 0, 0); box(4.2, 3, 3.2, '#f2ead9', 0, 0, 0, g); box(4.8, .3, 4.4, pick(['#c8443a', '#3f73ad', '#3f7a5a']), 0, 3, .4, g);
   put(new THREE.BoxGeometry(3, 1, .1), GLOW('#ffe6a8'), 0, 1.8, 1.62, g); for (const dx of [-3.4, 3.4]) { cyl(.5, .5, .06, 8, '#f1ebe0', dx, .75, 1.8, g); cyl(.05, .05, .75, 5, '#3a3346', dx, 0, 1.8, g); }
   solid(x, 33, 4.6, 3.6); name('büfe', 'simit, çay, dondurma', x, 33, 5, 4, 4); }
@@ -354,51 +384,110 @@ for (const x of [11]) { cyl(3, 3, .45, 14, '#c9b58f', x, 0, 4.5); for (let i = 0
 for (const [x, z] of [[-17, 9], [17, 9], [-17, 0], [17, 0]]) { box(.6, .5, 1.8, '#7a5a3e', x, 0, z); box(.6, .1, 1.8, '#7a5a3e', x, .9, z - .1); }
 solid(0, 3.4, 2.2, 2.2); solid(0, 9, 2.2, 2.2);
 name('kaymakamlık meydanı', 'bayrak, büst, çiçeklikler', 0, 4.5, 40, 12, 3);
+// ---------- VALİLİK (şatafatlı hükümet binası; önündeki meydanda eylem yapılır) ----------
+{ const VX = -46, VZ = -19, V = grp(VX, VZ, 0, 0), cream = '#efe6d2', trim = '#d8c9a8', white = '#f7f0e2';
+  box(40, .08, 22, '#dcd0b4', VX, 0, 0); for (let i = -3; i <= 3; i++) box(.3, .09, 22, '#cdbb95', VX + i * 5.6, 0, 0);
+  box(34, 1.2, 15, '#bfb29a', 0, 0, 0, V); box(33, 9, 14, cream, 0, 1.2, 0, V); box(33.4, .4, 14.4, '#e6dcc4', 0, 5.6, 0, V); box(34, .7, 15, trim, 0, 10.2, 0, V);
+  hip(35, 16, 3, '#7d8b94', 0, 10.9, 0, V);
+  for (const fy of [2.2, 6.4]) for (let x = -15; x <= 15; x += 2.5) { if (Math.abs(x) < 6.5) continue;
+    put(new THREE.BoxGeometry(1.2, 2.5, .15), (Math.abs(x) * 3 + fy) % 5 < 1.5 ? winL : M(winD), x, fy + 1.25, 7.05, V); box(1.5, .2, .3, white, x, fy - .05, 7.1, V);
+    const ar = put(new THREE.CylinderGeometry(.62, .62, .16, 10, 1, false, 0, Math.PI), white, x, fy + 2.55, 7.1, V); ar.rotation.x = Math.PI / 2; ar.rotation.z = Math.PI / 2; }
+  box(13, 11.5, 4, '#f4ecd9', 0, 1.2, 8.5, V); box(13.6, .6, 4.6, trim, 0, 12.7, 8.5, V);
+  const tri = new THREE.Shape(); tri.moveTo(-6.8, 0); tri.lineTo(6.8, 0); tri.lineTo(0, 3.2); tri.closePath();
+  const pg = new THREE.ExtrudeGeometry(tri, { depth: 4.6, bevelEnabled: false }); pg.translate(0, 0, -2.3); put(pg, '#f4ecd9', 0, 13.3, 8.5, V);
+  box(2.4, 1.6, .2, '#c9a24a', 0, 14, 10.85, V);                                                                   // altın arma
+  cyl(3.3, 3.3, 2.4, 18, cream, 0, 13.6, 1, V); put(new THREE.SphereGeometry(3.3, 18, 9, 0, 6.29, 0, Math.PI / 2), '#6f9a8a', 0, 16, 1, V);
+  cyl(.1, .14, 2.2, 6, '#c9a24a', 0, 19.2, 1, V); put(new THREE.SphereGeometry(.3, 8, 6), '#c9a24a', 0, 21.5, 1, V);
+  for (let i = 0; i < 8; i++) { const x = -10.5 + i * 3; cyl(.5, .58, 9.2, 12, white, x, 1.2, 12.4, V); box(1.3, .4, 1.3, white, x, 10.2, 12.4, V); box(1.3, .3, 1.3, white, x, 1.2, 12.4, V); }
+  box(24, .9, 3.6, '#e6dcc4', 0, 10.4, 12.4, V); box(24.4, .3, 3.9, trim, 0, 11.3, 12.4, V);
+  for (let i = 0; i < 7; i++) box(26 - i * .3, .2, 1, '#e3d8c2', 0, 1.0 - i * .17, 14.6 + i * .55, V);
+  box(4, 4.6, .2, '#5b3a2a', 0, 1.2, 10.55, V);
+  const t = canvasTex(512, 80, (g, w, h) => { g.fillStyle = '#1e2c52'; g.fillRect(0, 0, w, h); g.strokeStyle = '#d8b45a'; g.lineWidth = 5; g.strokeRect(5, 5, w - 10, h - 10);
+    g.fillStyle = '#e9c86a'; g.font = 'bold 46px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('VALİLİK', w / 2, h / 2 + 2); });
+  const sg = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.4), new THREE.MeshBasicMaterial({ map: t })); sg.position.set(VX, 10.85, VZ + 14.25); scene.add(sg);
+  for (const sx of [-15, 15]) { cyl(.12, .16, 12, 8, '#e9e5dc', VX + sx, 0, 3); const fl = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 2.4), new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, map: flag.material.map })); fl.position.set(VX + sx + 1.8, 10.6, 3); scene.add(fl); }
+  cyl(3.2, 3.4, .7, 16, '#cdbb95', VX, 0, 2); put(new THREE.CylinderGeometry(2.8, 2.8, .1, 16), GLOW('#8fc3d8'), VX, .62, 2); cyl(.5, .7, 1.6, 8, '#e3d8c2', VX, .6, 2); cyl(.12, .12, 1.2, 6, '#e3d8c2', VX, 2.2, 2);
+  for (const [dx, dz] of [[-17, -6], [17, -6], [-17, 8], [17, 8]]) { cyl(1.4, 1.4, .5, 10, '#c9b58f', VX + dx, 0, dz); cyl(1.1, 1.1, .5, 10, '#5d7f45', VX + dx, .3, dz); for (let k = 0; k < 6; k++) { const a = k * 1.05; box(.4, .4, .4, k % 2 ? '#d23a3a' : '#f2ece0', VX + dx + Math.cos(a) * .8, .7, dz + Math.sin(a) * .8); } }
+  solid(VX, VZ, 34, 15); solid(VX, VZ + 8.5, 13.6, 4.6); solid(VX, 2, 6.8, 6.8); for (const sx of [-15, 15]) solid(VX + sx, 3, .5, .5);
+  name('valilik', 'şatafatlı hükümet binası · önünde eylem var', VX, VZ + 4, 36, 24, 22); }
+
+// ---------- PAZAR (kordonun yanındaki parkta, salı pazarı): tezgâhlar, pazarcılar, alışveriş yapan vatandaşlar ----------
+const STALLS = [], URUN = { domates: '#d23a2a', biber: '#3f8a3a', patlıcan: '#4a2a5a', portakal: '#e8862a', limon: '#e8d23a', karpuz: '#2f6a2a', peynir: '#f2ece0', zeytin: '#3a3a2a',
+  elma: '#c8302a', kiraz: '#8a1a2a', salatalık: '#4a7a2a', soğan: '#c8a06a', patates: '#b8945a', incir: '#6a3a5a', üzüm: '#7a8a3a' };
+{ const names = Object.keys(URUN); box(34, .07, 11, '#cfc4a8', 88, 0, 34.5);
+  for (const [row, z, ry] of [[0, 31.4, 0], [1, 37.6, Math.PI]]) for (let i = 0; i < 6; i++) { const x = 74 + i * 5.4, g = grp(x, z, ry, 0), c1 = pick(['#c8443a', '#3f73ad', '#3f7a5a', '#d89a3a', '#7a4a6a']), c2 = '#f2ece0';
+    for (const [a, b] of [[-2, -1.2], [2, -1.2], [-2, 1.2], [2, 1.2]]) box(.1, 2.7, .1, '#8e8a86', a, 0, b, g);
+    for (let k = 0; k < 5; k++) box(.9, .1, 2.7, k % 2 ? c2 : c1, -1.8 + k * .9, 2.7, 0, g);
+    box(4, .85, 1.3, '#9a7a56', 0, 0, .55, g); box(4.1, .08, 1.4, '#b8956a', 0, .85, .55, g);
+    const us = []; for (let k = 0; k < 4; k++) { const u = pick(names); us.push(u); const big = u === 'karpuz';
+      for (let m = 0; m < (big ? 2 : 5); m++) put(big ? new THREE.SphereGeometry(.3, 7, 5) : new THREE.BoxGeometry(.18, .16, .18), URUN[u], -1.5 + k * 1 + (m % 3) * .22 - .2, .98 + (m > 2 ? .14 : 0) + (big ? .16 : 0), .3 + (m % 2) * .3, g); }
+    for (let k = 0; k < 3; k++) box(.7, .4, .5, '#b8956a', -1.3 + k * 1.3, 0, -.6, g);
+    solid(x, z + (ry ? -.55 : .55), 4.2, 1.6); STALLS.push({ x, z, ry, front: [x, z + (ry ? -2.4 : 2.4)], urun: us, seller: null }); }
+  name('pazar', 'salı pazarı · tezgâhlara yaklaş, alışveriş yap', 88, 34.5, 34, 11, 4); }
+
+// ---------- OKUL (cumhuriyet ilkokulu): bahçe, bayrak, atatürk büstü, pota, kale; teneffüste çocuklar, kapıda öğretmenler ----------
+const SCH = { x: 71, z: -28, x0: 59.5, x1: 82.5, z0: -31, z1: -17 };
+{ const X = SCH.x, Y = H(X, -37);
+  box(25, .6, 16, '#d9cdb0', X, -.45, -24); for (const [a, b, w, d] of [[X, -16.2, 25, .3], [X - 12.4, -24, .3, 16], [X + 12.4, -27.5, .3, 9]]) { box(w, .9, d, '#e9e1d3', a, 0, b); solid(a, b, w, d + .2); }
+  const B = grp(X, -36.5, 0, Y - .3); box(22, 9, 7.4, '#f0c98a', 0, -2, 0, B); for (const y of [.6, 3.6]) box(22.2, .3, 7.6, '#f4efe6', 0, y + 2.4, 0, B);
+  for (const fy of [.9, 4]) for (let x = -9.5; x <= 9.5; x += 2.4) { if (fy < 2 && Math.abs(x) < 1.5) continue; put(new THREE.BoxGeometry(1.5, 1.7, .12), M(winD), x, fy + .9, 3.74, B); box(1.7, .12, .2, '#f4efe6', x, fy - .05, 3.78, B); }
+  box(2.4, 2.8, .2, '#7a4a32', 0, 0, 3.75, B); box(4, .25, 1.8, '#f4efe6', 0, 2.9, 4.4, B); hip(23, 8.4, 2.4, '#b9573f', 0, 7, 0, B);
+  const t = canvasTex(512, 64, (g, w, h) => { g.fillStyle = '#f4efe6'; g.fillRect(0, 0, w, h); g.fillStyle = '#1e2c52'; g.font = 'bold 34px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('CUMHURİYET İLKOKULU', w / 2, h / 2 + 2); });
+  const sg = new THREE.Mesh(new THREE.PlaneGeometry(8, 1), new THREE.MeshBasicMaterial({ map: t })); sg.position.set(X, Y + 3.4, -36.5 + 3.86); scene.add(sg);
+  cyl(.1, .14, 9, 8, '#e9e5dc', X - 9, 0, -19); const fl = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.6), new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, map: flag.material.map })); fl.position.set(X - 7.8, 8.1, -19); scene.add(fl);
+  box(1.4, 1.8, 1.4, '#ece5d6', X + 8, 0, -30.5); box(1, .7, .6, '#4a4239', X + 8, 1.8, -30.5); box(.5, .62, .55, '#4a4239', X + 8, 2.5, -30.5); solid(X + 8, -30.5, 1.6, 1.6);
+  cyl(.08, .08, 3.2, 6, '#555', X + 9, 0, -22); box(.1, 1, 1.4, '#f4efe6', X + 9, 3, -22); put(new THREE.TorusGeometry(.35, .04, 4, 12).rotateX(Math.PI / 2), '#e8642a', X + 8.6, 3.05, -22); solid(X + 9, -22, .4, .4);
+  for (const gx of [X - 11, X - 1]) { box(.1, 1.4, .1, '#f4efe6', gx, 0, -25.5); box(.1, 1.4, .1, '#f4efe6', gx, 0, -22.5); box(.1, .1, 3.1, '#f4efe6', gx, 1.4, -24); }
+  for (let i = 0; i < 6; i++) box(.4, .08, 1.2, '#f4efe6', X - 6 + i * .1, .05, -24 + (i % 2) * 2 - 1);
+  solid(X, -36.5, 22.4, 7.8); name('okul', 'cumhuriyet ilkokulu · teneffüs', X, -27, 26, 22, 10); }
+
 
 // ---------- denize bakan sıra: ALÇAK kasaba binaları (2-3 kat, altı dükkân), sık ve çeşitli; yüksek apartman YOK ----------
-const APW = ['#f4efe6', '#efe4d0', '#f0d9c4', '#f3e9da', '#ead9bf', '#f2e2c6', '#e9d6c6', '#f4efe6'];
-const AWN = ['#c8443a', '#3f7a5a', '#3f73ad', '#d89a3a', '#7a4a6a', '#2f5a4a', '#c8443a'];
+const APW = ['#efe8dc', '#e9e1d3', '#e6dccb', '#f1ebe0', '#ddd0b8', '#e8dfcf', '#d9ccb4'];          // kireç badana, toprak tonları
+const STONE = ['#b9ad98', '#a89c88', '#c4b8a2', '#b4a690'], WOOD = ['#5a3e2a', '#6b4a32', '#4e3626', '#7a5a3e'], AWN = ['#8a3a32', '#4a5a3a', '#c9b48a', '#6a4a3a', '#7a3a3a'];
 function townhouse(x, z, w, d, fl) {
-  const g = grp(x, z, 0, 0), wall = pick(APW), sh = pick(['#3f73ad', '#4f88bb', '#5b7f5a', '#7a5a3e', '#3f73ad']), aw = pick(AWN);
-  const kind = rnd();                                                                          // dükkân / kafe / ev
-  box(w, 3.4, d, kind < .75 ? '#ebe2d0' : wall, 0, 0, 0, g);
-  if (kind < .75) {                                                                            // zemin kat: dükkân camı + tente
-    box(w - 1, 2.3, .14, '#3c4766', 0, .35, d / 2 + .02, g);
-    for (let i = 0; i < Math.floor((w - .6) / 1.1); i++) { const a = box(1.1, .1, 1.7, i % 2 ? aw : '#f2ece0', -w / 2 + .85 + i * 1.1, 2.95, d / 2 + .75, g); a.rotation.x = .32; }
-    if (rnd() < .5) for (let i = 0; i < 2; i++) { const tx = -w / 4 + i * w / 2; cyl(.45, .45, .06, 8, '#f1ebe0', tx, .75, d / 2 + 2.4, g); cyl(.05, .05, .75, 5, '#3a3346', tx, 0, d / 2 + 2.4, g);
-      for (const dx of [-.8, .8]) cyl(.22, .22, .45, 6, pick(['#3f73ad', '#c8443a', '#e8c25a']), tx + dx, 0, d / 2 + 2.4, g); }       // kaldırımda kafe masası
-  } else { box(1, 2.2, .1, sh, 0, .2, d / 2 + .05, g); for (const s of [-1, 1]) put(new THREE.BoxGeometry(.9, 1.2, .1), M(winD), s * w / 4, 1.8, d / 2 + .04, g); }
-  box(w + .2, .25, d + .2, '#e3d6bc', 0, 3.4, 0, g);
-  box(w, (fl - 1) * 3.1, d, wall, 0, 3.6, 0, g);
-  const top = 3.6 + (fl - 1) * 3.1, n = Math.max(2, Math.floor(w / 2.5));
-  for (let f = 1; f < fl; f++) { const y = 3.6 + (f - 1) * 3.1;
-    for (let i = 0; i < n; i++) { const wx = -w / 2 + (i + .5) * w / n;
-      put(new THREE.BoxGeometry(.85, 1.5, .1), winPick(.2), wx, y + 1.55, d / 2 + .04, g);
-      box(.3, 1.55, .1, sh, wx - .6, y + .8, d / 2 + .06, g); box(.3, 1.55, .1, sh, wx + .6, y + .8, d / 2 + .06, g); }
-    if (rnd() < .6) { const bw = w * (.35 + rnd() * .4); box(bw, .16, 1.1, '#ebe3d4', (rnd() - .5) * (w - bw), y, d / 2 + .55, g); }   // küçük balkon
-    for (const s of [-1, 1]) put(new THREE.BoxGeometry(.1, 1.2, .9), M(winD), s * (w / 2 + .03), y + 1.6, 0, g);
-    if (rnd() < .25) box(.7, .45, .3, '#f2efea', w / 2 - .7, y + 2.2, d / 2 + .2, g);              // klima
-  }
-  if (rnd() < .4) for (let i = 0; i < 6; i++) put(new THREE.IcosahedronGeometry(.45 + rnd() * .35, 0), pick(['#c23f86', '#d0559a', '#b83578']), -w / 2 + .3 + rnd() * 1.3, 2 + rnd() * (top - 2), d / 2 + .3, g);
-  if (rnd() < .72) { box(w + .3, .25, d + .3, '#e6dcc8', 0, top, 0, g); hip(w + 1, d + 1, 2, pick(['#b9573f', '#ad4f3a', '#c0654a', '#a8503c']), 0, top + .2, 0, g); }
-  else { box(w + .2, .5, d + .2, '#ebe3d4', 0, top, 0, g); const sx = (rnd() - .5) * (w - 3); const pn = box(1.8, .08, 1.3, '#2e3d5c', sx, top + 1, -d / 4, g); pn.rotation.x = -.6;
-    const tk = put(new THREE.CylinderGeometry(.38, .38, 1.9, 8), '#f2efea', sx, top + 1.7, -d / 4 - .7, g); tk.rotation.z = Math.PI / 2; }
-  solid(x, z, w + .4, d + .6);
+  const g = grp(x, z, 0, 0), wall = pick(APW), wood = pick(WOOD), stoneBase = rnd() < .55, kind = rnd();
+  box(w, 3.4, d, stoneBase ? pick(STONE) : wall, 0, 0, 0, g);
+  if (stoneBase) for (let y = .7; y < 3.3; y += .7) box(w + .04, .06, d + .04, '#8e8270', 0, y, 0, g);
+  if (kind < .6) { box(w - 1.2, 2.2, .14, '#33302e', 0, .4, d / 2 + .02, g); box(w - 1, .14, .18, wood, 0, 2.6, d / 2 + .05, g); for (const sd of [-1, 1]) box(.14, 2.3, .18, wood, sd * (w / 2 - .6), .35, d / 2 + .05, g);
+    if (rnd() < .7) { const aw = box(w - .8, .08, 1.6, pick(AWN), 0, 3.0, d / 2 + .75, g); aw.rotation.x = .3; }
+    if (rnd() < .4) for (let i = 0; i < 2; i++) { const tx = -w / 4 + i * w / 2; cyl(.42, .42, .06, 8, '#6b4a32', tx, .72, d / 2 + 2.3, g); cyl(.05, .05, .72, 5, '#3a3346', tx, 0, d / 2 + 2.3, g);
+      for (const dx of [-.75, .75]) box(.32, .42, .32, '#7a5a3e', tx + dx, 0, d / 2 + 2.3, g); } }
+  else { box(1, 2.2, .12, wood, 0, .2, d / 2 + .05, g); for (const sd of [-1, 1]) { put(new THREE.BoxGeometry(.8, 1.1, .1), M(winD), sd * w / 4, 1.8, d / 2 + .04, g); box(.28, 1.15, .1, wood, sd * w / 4 - .55, 1.25, d / 2 + .07, g); box(.28, 1.15, .1, wood, sd * w / 4 + .55, 1.25, d / 2 + .07, g); } }
+  box(w + .25, .22, d + .25, wood, 0, 3.35, 0, g); box(w, (fl - 1) * 3.0, d, wall, 0, 3.55, 0, g);
+  const top = 3.55 + (fl - 1) * 3.0, n = Math.max(2, Math.floor(w / 2.4)); let cumba = 0;
+  for (let f = 1; f < fl; f++) { const y = 3.55 + (f - 1) * 3.0;
+    if (f === 1 && rnd() < .55) { cumba = .9; const cw = Math.min(w - 1.5, 3 + rnd() * 2), cx = (rnd() - .5) * (w - cw - 1);
+      box(cw, 2.5, .9, wall, cx, y + .25, d / 2 + .45, g); box(cw + .15, .15, 1.05, wood, cx, y + .12, d / 2 + .5, g); box(cw + .15, .15, 1.05, wood, cx, y + 2.72, d / 2 + .5, g);
+      for (let i = 0; i < 3; i++) put(new THREE.BoxGeometry(cw / 3 - .3, 1.3, .1), winPick(.25), cx - cw / 3 + i * cw / 3, y + 1.45, d / 2 + .92, g);
+      for (const sd of [-1, 1]) box(.12, 2.5, .12, wood, cx + sd * cw / 2, y + .25, d / 2 + .91, g); }
+    else for (let i = 0; i < n; i++) { const wx = -w / 2 + (i + .5) * w / n; put(new THREE.BoxGeometry(.8, 1.4, .1), winPick(.2), wx, y + 1.5, d / 2 + .04, g);
+      box(.3, 1.45, .1, wood, wx - .56, y + .8, d / 2 + .07, g); box(.3, 1.45, .1, wood, wx + .56, y + .8, d / 2 + .07, g); box(.95, .08, .16, wood, wx, y + .74, d / 2 + .08, g); }
+    for (const sd of [-1, 1]) box(.16, 3.0, .16, wood, sd * (w / 2 - .02), y, d / 2 + .03, g);
+    box(w + .1, .14, .16, wood, 0, y + 2.86, d / 2 + .04, g);
+    if (!cumba && rnd() < .35) { const bw = w * (.4 + rnd() * .3); box(bw, .12, 1, wood, 0, y + .05, d / 2 + .5, g); for (let i = 0; i <= 6; i++) box(.06, .7, .06, wood, -bw / 2 + i * bw / 6, y + .1, d / 2 + .98, g); box(bw, .07, .07, wood, 0, y + .8, d / 2 + .98, g); }
+    if (rnd() < .25) { box(2.6, .02, .02, '#cfcfcf', 0, y + 2.4, d / 2 + .7, g); for (let i = 0; i < 4; i++) box(.35, .5, .04, pick(['#c8443a', '#f2ece0', '#3f73ad', '#e8c25a']), -1 + i * .6, y + 1.9, d / 2 + .7, g); } }
+  box(w + .3, .2, d + .3, wood, 0, top, 0, g); hip(w + 1.4, d + 1.4, 1.6 + rnd() * .9, pick(['#b9573f', '#ad4f3a', '#a8503c', '#9a4a36', '#b66a4a']), 0, top + .2, 0, g);
+  if (rnd() < .7) { const cx = (rnd() - .5) * (w - 2); box(.55, 1.7, .55, pick(STONE), cx, top + .6, -d / 5, g); box(.72, .12, .72, '#8e8270', cx, top + 2.3, -d / 5, g); }
+  if (rnd() < .35) { const dish = put(new THREE.CylinderGeometry(.42, .18, .1, 10), '#e8e6e0', w / 2 - .8, top + 1.3, d / 4, g); dish.rotation.z = 1.1; }
+  if (rnd() < .25) for (let i = 0; i < 6; i++) put(new THREE.IcosahedronGeometry(.4 + rnd() * .3, 0), pick(['#c23f86', '#6d8a43', '#5d7f45']), -w / 2 + .3 + rnd() * 1.3, 1.5 + rnd() * (top - 2), d / 2 + .3, g);
+  solid(x, z, w + .4, d + .6 + cumba);
 }
 // ön sıra sık ve dar parseller (7-11 m), arada ara sokaklar; arkasında ikinci sıra evler
 for (const side of [-1, 1]) { let x = 25;
   while (x < 196) { const w = 7 + rnd() * 4.5, fl = rnd() < .55 ? 2 : 3; if (x + w > 198) break;
     if (Math.abs(side * (x + w / 2) - PIER_X) < 13) { x += w + 4; continue; }
     if ([46, 86, 126, 168].some((s) => Math.abs(x + w / 2 - s) < 4.5)) { x += 5; continue; }          // eski mahalleye çıkan sokak ağzı
+    if (side < 0 && x < 68 && x + w > 22) { x = 68; continue; }                                       // valilik meydanı
     townhouse(side * (x + w / 2), 4 + (rnd() - .5) * .8, w, 8 + rnd() * 2.5, fl); x += w + (rnd() < .25 ? 2.5 : .6); } }
 
 // ---------- organik eski mahalle ----------
-const WALL = ['#f4efe6', '#f4efe6', '#f2ead9', '#efe3c9', '#f3e6d2', '#e8d2ad', '#f4efe6', '#ecdcc2', '#e6d6c8'];
-const SHUT = ['#3f73ad', '#3f73ad', '#4f88bb', '#5b7f5a', '#7a5a3e', '#3f73ad'];
+const WALL = ['#efe8dc', '#e6dccb', '#ddd0b8', '#e9e1d3', '#c9b9a0', '#d9ccb4', '#efe8dc', '#cdbfa6', '#e2d6c2'];
+const SHUT = ['#5a3e2a', '#6b4a32', '#4e3626', '#7a5a3e', '#3f5a6a', '#5b6f4a'];
 function house(x, z, ry, w, d) {
   const y0 = H(x, z), g = grp(x, z, ry, y0 - .2), fl = rnd() < .3 ? 1 : rnd() < .75 ? 2 : 3, h = fl * 3.1, wall = pick(WALL), sh = pick(SHUT);
-  box(w, h + 2, d, wall, 0, -2, 0, g); box(w + .1, .5, d + .1, '#cdb994', 0, 0, 0, g);
-  if (rnd() < .58) { box(w + .3, .25, d + .3, '#e6dcc8', 0, h, 0, g); hip(w + 1, d + 1, 1.9, pick(['#b9573f', '#ad4f3a', '#c0654a', '#a8503c']), 0, h + .2, 0, g); }
+  box(w, h + 2, d, wall, 0, -2, 0, g); box(w + .1, .5, d + .1, '#a89c88', 0, 0, 0, g); for (let f = 1; f < fl; f++) box(w + .14, .16, d + .14, '#5a3e2a', 0, f * 3.1 - .1, 0, g);
+  if (rnd() < .86) { box(w + .3, .2, d + .3, '#5a3e2a', 0, h, 0, g); const cx = (rnd() - .5) * (w - 1.6); box(.5, 1.5, .5, '#b9ad98', cx, h + .5, -d / 5, g); hip(w + 1.2, d + 1.2, 1.9, pick(['#b9573f', '#ad4f3a', '#c0654a', '#a8503c']), 0, h + .2, 0, g); }
   else { box(w + .2, .5, d + .2, '#ebe3d4', 0, h, 0, g);
     if (rnd() < .7) { const sx = (rnd() - .5) * (w - 2.6); const pn = box(1.8, .08, 1.3, '#2e3d5c', sx, h + 1, -d / 4, g); pn.rotation.x = -.6;
       const tk = put(new THREE.CylinderGeometry(.38, .38, 1.9, 8), '#f2efea', sx, h + 1.7, -d / 4 - .7, g); tk.rotation.z = Math.PI / 2; }
@@ -421,7 +510,7 @@ out(118, 198, -82, -26);                                                        
 const streets = [];
 for (const sx of [-168, -128, -92, -52, 46, 86, 126, 168]) {
   const pts = []; let x = sx; const ph = rnd() * 6;
-  for (let z = -6; z > -102; z -= 3) { pts.push([x, z]); x += Math.sin(z / 14 + ph) * 1.4 + (rnd() - .5) * .6; }
+  for (let z = sx === -52 ? -30 : sx === 86 ? -6 : -6; z > -102; z -= 3) { pts.push([x, z]); x += Math.sin(z / 14 + ph) * 1.4 + (rnd() - .5) * .6; }
   streets.push(pts);
 }
 { const pts = []; for (let x = -185; x < 185; x += 3) pts.push([x, -62 + Math.sin(x / 26) * 7 + Math.sin(x / 9) * 1.5]); streets.push(pts); }
@@ -461,6 +550,7 @@ for (const pts of streets) for (let i = 0; i < pts.length - 1; i++) {
 for (const side of [-1, 1]) { let x = 26;
   while (x < 194) { const w = 6.5 + rnd() * 4, fl = rnd() < .6 ? 2 : 3; if (x + w > 196) break;
     if ([46, 86, 126, 168].some((s) => Math.abs(x + w / 2 - s) < 5)) { x += 5; continue; }
+    if (side < 0 && x < 68 && x + w > 22) { x = 68; continue; }
     if (!inOut(side * (x + w / 2), -8, w / 2) && !overlaps(side * (x + w / 2), -8, w, 7, 0, .3)) townhouse(side * (x + w / 2), -8 + (rnd() - .5) * 1.2, w, 7 + rnd() * 2, fl); x += w + 1 + rnd() * 2.5; } }
 for (const pts of streets) {
   for (let i = 2; i < pts.length - 2; i += 2 + Math.floor(rnd() * 2)) {
@@ -512,8 +602,6 @@ const PAST = { x0: 126, x1: 168, z0: -50, z1: -30 };                            
   for (let i = 1; i < 13; i += 2.2) cyl(2.36, 2.36, .12, 12, '#b0b7bd', x, y + i, z); solid(x, z, 4.8, 4.8); name('silo', 'çiftlik', x, z, 5, 5, 16); }
 for (let i = 0; i < 9; i++) { const x = 150 + (i % 3) * 3.2 + rnd(), z = -70 + Math.floor(i / 3) * 3 + rnd(), b = put(new THREE.CylinderGeometry(1, 1, 1.6, 10), '#e2c26a', x, H(x, z) + .9, z); b.rotation.z = Math.PI / 2; b.rotation.y = rnd(); solid(x, z, 2, 2); }
 for (let r = 0; r < 9; r++) { const z = -80 + r * 2.6; for (let x = 120; x < 146; x += 5) box(5, .35, 1.6, r % 2 ? '#c9b25a' : '#7aa04a', x + 2.5, H(x + 2.5, z) - .12, z); }   // tarla şeritleri
-{ const T2 = grp(166, -74); box(2.6, 1.1, 1.5, '#c8443a', 0, .6, 0, T2); box(1.3, 1.3, 1.4, '#c8443a', -.5, 1.7, 0, T2); box(1.2, .1, 1.5, '#3c4766', -.5, 3, 0, T2);
-  for (const [a, b, r] of [[-1, .8, .9], [-1, -.8, .9], [1, .8, .55], [1, -.8, .55]]) { const w = put(new THREE.CylinderGeometry(r, r, .4, 10), '#2b2321', a, r, b, T2); w.rotation.x = Math.PI / 2; } solid(166, -74, 3, 2); }
 house(130, -70, .1, 7, 6);
 
 // ---------- liman, guletler, deniz feneri ----------
@@ -541,7 +629,7 @@ boat(PIER_X - 16, zp + 26, 1.3, '', true); boat(PIER_X + 22, zp + 30, -1.1, '', 
 // ---------- MAKAM ARACI: audi a6 45 tfsi (gümüş), plaka 06 YID 021. kaymakamlık girişinin solunda, makam park yerinde ----------
 const NIGHT_ON = [], NIGHT_TAIL = [];                                                  // gece yanacak farlar / stoplar
 const audi = new THREE.Group(); scene.add(audi);
-const cakR = new THREE.MeshBasicMaterial({ color: '#3a1010' }), cakB = new THREE.MeshBasicMaterial({ color: '#101a3a' }), cakTop = new THREE.MeshBasicMaterial({ color: '#1a2450' });
+const cakR = new THREE.MeshBasicMaterial({ color: '#3a1010' }), cakB = new THREE.MeshBasicMaterial({ color: '#101a3a' });
 { const A = audi, silver = '#c4c8cd', glass = '#273040', black = '#18191d', chrome = '#e9ebee';
   const add = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, typeof m === 'string' ? M(m) : m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; A.add(o); return o; };
   const ex = (pts, depth, col, z0 = 0) => { const sh = new THREE.Shape(); sh.moveTo(pts[0][0], pts[0][1]); pts.slice(1).forEach((p) => sh.lineTo(p[0], p[1])); sh.closePath();
@@ -582,8 +670,10 @@ const cakR = new THREE.MeshBasicMaterial({ color: '#3a1010' }), cakB = new THREE
     for (let k = 0; k < 5; k++) { const sp = add(new THREE.BoxGeometry(.06, .66, .03), '#7d838a', x, .54, s * 1.33); sp.rotation.z = k * Math.PI / 5; }
     const hub = add(new THREE.CylinderGeometry(.08, .08, .07, 8), '#3a3d44', x, .54, s * 1.34); hub.rotation.x = Math.PI / 2;
   }
-  for (const [z, m] of [[-.5, cakR], [.5, cakB]]) add(new THREE.BoxGeometry(.05, .1, .26), m, 3.38, .58, z);
-  add(new THREE.CylinderGeometry(.13, .16, .08, 8), black, -.35, 1.98, .5); add(new THREE.CylinderGeometry(.09, .13, .2, 8), cakTop, -.35, 2.06, .5);
+  for (const [z, m] of [[-.38, cakR], [.38, cakB]]) add(new THREE.BoxGeometry(.06, .14, .3), m, 3.38, .62, z);                 // ızgarada çakar
+  for (const [z, m] of [[-.88, cakB], [.88, cakR]]) add(new THREE.BoxGeometry(.06, .09, .34), m, -3.33, 1.06, z);                 // arka stop yerinde çakar
+  add(new THREE.BoxGeometry(.04, .62, .04), chrome, 2.75, 1.32, 1.08);                                                              // bayrak direği (sağ ön çamurluk)
+  { const fl = new THREE.Mesh(new THREE.PlaneGeometry(.5, .33), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, map: flag.material.map })); fl.position.set(2.5, 1.78, 1.08); A.add(fl); A.userData.flag = fl; }
   A.position.set(-7.6, 0, 5.6); A.rotation.y = -Math.PI / 2;
 }
 box(9.4, .1, 8, '#cfc3a4', -9.6, 0, 5.6); for (const x of [-14.3, -9.6, -4.9]) box(.12, .11, 8, '#f4efe6', x, 0, 5.6);
@@ -658,16 +748,16 @@ function forest(geo, list) {
 }
 const free = (x, z, r = 2) => z < zc(x) - 9 && !inOut(x, z, r * .6) && !overlaps(x, z, r, r, 0, 0);
 const palms = [], pines = [], olives = [], cyps = [], rounds = [];
-for (let x = X0 + 3; x < X1; x += 8 + rnd() * 7) if (rnd() < .85) palms.push([x, 22.9 + rnd() * .6, .85 + rnd() * .3, 0]);
-for (let x = X0 + 6; x < X1; x += 9 + rnd() * 9) { const z = 30 + rnd() * 9; if (z < zc(x) - 10 && !overlaps(x, z, 1, 1, 0, .5)) (rnd() < .5 ? palms : rounds).push([x, z, .8 + rnd() * .3, 0]); }
+for (let x = X0 + 3; x < X1; x += 15 + rnd() * 9) if (rnd() < .85) rounds.push([x, 23.6 + rnd() * .3, 1.1 + rnd() * .3, 0]);   // kordonda çınarlar
+for (let x = X0 + 6; x < X1; x += 9 + rnd() * 9) { const z = 30 + rnd() * 9; if (z < zc(x) - 10 && !overlaps(x, z, 1, 1, 0, .5)) (rnd() < .5 ? olives : rounds).push([x, z, .8 + rnd() * .3, 0]); }
 for (const [x, z] of [[-18, -1], [18, -1], [-18, 10], [18, 10]]) rounds.push([x, z, 1.05, 0]);
 for (let i = 0; i < (phone ? 900 : 1500); i++) { const x = -225 + rnd() * 450, z = -280 + rnd() * 180; if (z < -102 && free(x, z)) pines.push([x, z, .85 + rnd() * .6]); }
 for (let x = -200; x < 200; x += 5.2) for (let z = -100; z < -80; z += 5) if (rnd() < .5 && free(x, z, 2.4)) olives.push([x + (rnd() - .5) * 1.4, z + (rnd() - .5) * 1.2, .8 + rnd() * .35]);
-for (let i = 0; i < 260; i++) { const x = -195 + rnd() * 390, z = -8 - rnd() * 92; if (free(x, z, 2.2)) (rnd() < .45 ? olives : rnd() < .7 ? rounds : cyps).push([x, z, .7 + rnd() * .45]); }
+for (let i = 0; i < 160; i++) { const x = -195 + rnd() * 390, z = -8 - rnd() * 92; if (free(x, z, 4.5)) (rnd() < .45 ? olives : rnd() < .7 ? rounds : cyps).push([x, z, .7 + rnd() * .45]); }
 for (const [dx, dz] of [[-9, -8], [9, -8], [-9, 9], [9, 9]]) cyps.push([-72 + dx, -36 + dz, 1.05]);
 forest(TG.palm, palms); forest(TG.pine, pines); forest(TG.olive, olives); forest(TG.cypress, cyps); forest(TG.round, rounds);
-for (const [x, z] of palms) solid(x, z, .8, .8);
-for (const [x, z] of rounds) solid(x, z, .8, .8);
+for (const [x, z] of palms) solid(x, z, .55, .55);
+for (const [x, z] of rounds) solid(x, z, .6, .6);
 
 // ---------- canlılık ----------
 const foam = new THREE.Mesh(mergeGeometries((() => { const a = []; for (let x = -230; x < 230; x += 3) { const g = new THREE.BoxGeometry(3.1, .05, .55); g.translate(x, -.86, zc(x) + .8); a.push(g); } return a; })()), GLOW('#f4f0e6'));
@@ -684,43 +774,51 @@ function figure(body, legs, skin = '#d9a882', hair = '#2b2321', detail, x = {}, 
   if (x.female && !x.suit) add(.9, .5, .56, legs, 0, .72, 0);                                     // etek
   const aL = pivot(add(.22, .88, .24, body, -.54, .98, 0)), aR = pivot(add(.22, .88, .24, body, .54, .98, 0));
   add(.58, .58, .54, skin, 0, 1.92, 0);
-  if (x.acc === 'scarf') { add(.66, .7, .62, hair, 0, 1.86, -.04); add(.66, .2, .1, hair, 0, 2.3, .28); }   // başörtüsü
+  if (x.acc === 'scarf') { add(.66, .7, .6, hair, 0, 1.86, -.06); add(.66, .18, .08, hair, 0, 2.32, .27);                    // başörtüsü (yüz önde kalır, çakışma yok)
+    if (x.scarf2) { add(.67, .05, .61, x.scarf2, 0, 2.2, -.06); add(.3, .3, .04, x.scarf2, 0, 1.6, -.38); } }                   // yemeni deseni / bağ
   else {
-    add(.62, .2, .58, hair, 0, 2.38, -.02); add(.62, x.female ? .95 : .45, .16, hair, 0, x.female ? 1.5 : 1.98, -.26);
-    if (x.female) { add(.1, .7, .4, hair, -.32, 1.6, -.08); add(.1, .7, .4, hair, .32, 1.6, -.08); }
+    add(.64, .2, .56, hair, 0, 2.4, -.03); add(.6, x.female ? .95 : .45, .16, hair, 0, x.female ? 1.5 : 1.98, -.27);
+    if (x.female) { add(.1, .7, .4, hair, -.335, 1.6, -.08); add(.1, .7, .4, hair, .335, 1.6, -.08); }
+    if (x.fringe) add(.5, .12, .06, hair, 0, 2.36, .27);                                                                       // perçem
+    if (x.curly) for (const [a, b] of [[-.22, .1], [.2, -.05], [0, .18], [-.1, -.2], [.24, .15]]) add(.2, .14, .2, hair, a, 2.55, b);
+    if (x.bun) add(.3, .28, .26, hair, 0, 2.32, -.4);                                                                          // topuz
+    if (x.halfup) { add(.5, .14, .2, hair, 0, 2.3, -.36); add(.6, .9, .14, hair, 0, 1.25, -.3); }                                // yarım toplu uzun saç
   }
+  if (x.stubble) add(.5, .16, .04, x.stubble, 0, 1.92, .27);                                                                   // sakal gölgesi
+  if (x.beard) { add(.56, .26, .06, x.beard, 0, 1.9, .26); add(.07, .3, .5, x.beard, -.29, 1.92, 0); add(.07, .3, .5, x.beard, .29, 1.92, 0); }
+  if (x.mustache) add(.3, .07, .04, x.mustache, 0, 2.02, .28);
+  if (x.earring) add(.05, .08, .05, '#e8e4dc', .31, 1.98, .05);
+  if (x.necklace) add(.3, .03, .04, x.necklace, 0, 1.82, .27);
+  if (x.kasket) { add(.66, .18, .62, x.kasket, 0, 2.42, -.02); add(.6, .05, .3, x.kasket, 0, 2.44, .4); }                        // kasket
+  if (x.vest) { add(x.female ? .82 : .88, .82, .2, x.vest, 0, 1.08, .2); add(x.female ? .82 : .88, .82, .2, x.vest, 0, 1.08, -.2); }   // yelek / hırka
+  if (x.pattern) for (let i = 0; i < 6; i++) add(.1, .1, .03, x.pattern, -.3 + (i % 3) * .3, 1.2 + Math.floor(i / 3) * .4, .29);  // hırka deseni
+  if (x.stripes) for (const s of [-1, 1]) add(.06, .5, .26, x.stripes, s * .55, 1.38, 0);                                     // forma omuz şeritleri
+  if (x.bag) { add(.06, .9, .04, x.bag, .2, 1.1, .27); add(.3, .34, .14, x.bag, .46, .95, .1); }                              // omuz çantası
   if (detail) { add(.09, .09, .04, '#1d1820', -.13, 2.12, .28); add(.09, .09, .04, '#1d1820', .13, 2.12, .28); add(.3, .1, .4, '#1d1820', -.19, 0, .05); add(.3, .1, .4, '#1d1820', .19, 0, .05); }
   if (x.elci) { add(.62, .3, .3, hair, 0, 2.36, -.38); add(.56, .06, .05, '#f1ece2', 0, 1.82, .27); add(.3, .5, .05, '#f4f1ea', 0, 1.35, .26); add(.12, .12, .07, '#c8a03a', .24, 1.7, .27); add(.1, .07, .07, '#c8443a', -.24, 1.72, .27); }   // bluz, altın broş, bayrak rozeti
   if (x.suit) { add(.28, .66, .05, '#f4f1ea', 0, 1.3, .26); add(.1, .52, .06, '#9e2a2a', 0, 1.36, .29); add(.22, .14, .06, '#f4f1ea', 0, 1.82, .27); }
   if (x.acc === 'cap') { add(.66, .24, .62, '#c8443a', 0, 2.42, -.02); add(.6, .06, .34, '#c8443a', 0, 2.42, .42); }
   if (x.acc === 'beanie') add(.68, .34, .64, '#3f6a4a', 0, 2.36, -.02);
-  if (x.acc === 'glasses') { add(.62, .05, .04, '#1d1820', 0, 2.15, .29); add(.2, .14, .04, '#1d1820', -.14, 2.06, .29); add(.2, .14, .04, '#1d1820', .14, 2.06, .29); }
+  if (x.acc === 'glasses') { const fc = x.frames || '#1d1820'; add(.62, .04, .04, fc, 0, 2.16, .295); add(.22, .16, .03, fc, -.14, 2.05, .295); add(.22, .16, .03, fc, .14, 2.05, .295); if (x.frames) { add(.16, .1, .02, '#f1e8ee', -.14, 2.08, .31); add(.16, .1, .02, '#f1e8ee', .14, 2.08, .31); } }
   if (x.acc === 'phones') { add(.7, .1, .14, '#2b2a3a', 0, 2.5, 0); add(.12, .3, .26, '#e8c25a', -.34, 1.9, 0); add(.12, .3, .26, '#e8c25a', .34, 1.9, 0); }
   g.userData = { lL, lR, aL, aR }; parent.add(g); return g;
 }
 function swing(f, s) { const u = f.userData; u.lL.rotation.x = s; u.lR.rotation.x = -s; u.aL.rotation.x = -s * .8; u.aR.rotation.x = s * .8; }
-const cars = [];
-const CARC = ['#c8443a', '#f2eee6', '#3f73ad', '#e8c25a', '#e8c25a', '#4a4a52', '#9fb3bf', '#e8c25a', '#7a4a3a', '#f2eee6', '#3f7a5a', '#e8c25a'];
-for (let i = 0; i < 7; i++) {
-  const north = i % 2 === 0, lane = north ? 16.6 : 19.4, bus = false, dolmus = i === 3 || i === 6, col = bus || dolmus ? '#f2eee6' : CARC[i % CARC.length];
-  const g = new THREE.Group(), L = bus ? 8 : dolmus ? 5 : 3.8, add = (w, h, d, c, y) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(c)); m.position.set(0, y + h / 2, 0); m.castShadow = true; g.add(m); return m; };
-  add(L, .95, 1.9, col, .25); add(bus || dolmus ? L - .3 : L * .55, .8, 1.7, bus || dolmus ? col : '#3c4766', 1.2); if (bus || dolmus) add(L - .4, .5, 1.72, '#3c4766', 1.4);
-  if (col === '#e8c25a') add(.6, .25, .5, '#2b2321', 2.0);
-  if (bus) add(L - .2, .25, 1.92, '#3f73ad', .9);
-  if (i === 2) { g.clear(); const add2 = (w, h, d, c, y, x = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(c)); m.position.set(x, y + h / 2, 0); m.castShadow = true; g.add(m); };
-    add2(2.4, 1, 1.4, '#4f8a4a', .6); add2(1.2, 1.2, 1.3, '#4f8a4a', 1.6, -.4); add2(1.1, .1, 1.4, '#3c4766', 2.85, -.4); add2(.5, 1.5, 1.9, '#2b2321', .0, -.9); add2(.4, .9, 1.7, '#2b2321', 0, .9); }   // traktör
-  g.position.set(-200 + rnd() * 400, 0, lane); g.userData = { dir: north ? -1 : 1, v: i === 2 ? 4 : 8 + rnd() * 4 }; scene.add(g); cars.push(g);
-}
 // vatandaşlar: yürüyenler (park, meydan, bulvar kaldırımı) + yerinde duranlar (plaj) + karşılıklı sohbet eden ikililer
 function citizen() {
-  const female = rnd() < .5, old = rnd() < .3, scarf = female && rnd() < .45;
-  return figure(pick(['#c8443a', '#e8c25a', '#f2ece0', '#3f7a5a', '#7a5a8a', '#3f73ad', '#e8823a', '#f4efe6', '#8a6a4a']), pick(['#3a3346', '#5b4a3a', '#2f3b55', '#cdb994', '#3f73ad', '#6a4a6a']),
-    pick(['#d9a882', '#c89070', '#e5b996', '#b98060']), scarf ? pick(['#7a4a6a', '#3f73ad', '#c8a24a', '#5b7f5a', '#e9e1d2']) : old ? pick(['#c9c3ba', '#b0a090', '#e2ddd5']) : pick(['#2b2321', '#5b4030', '#2b2321', '#8a5a3a']),
-    false, { female, acc: scarf ? 'scarf' : (!female && old && rnd() < .5) ? 'cap' : '' });
+  const female = rnd() < .5, old = rnd() < .38, skin = pick(['#d9a882', '#c89070', '#e5b996', '#b98060', '#c98e66']);
+  if (female) { const scarf = rnd() < (old ? .9 : .55);
+    const body = pick(old ? ['#5a3a5a', '#3a3a4a', '#6a3a3a', '#4a5a6a', '#7a5a4a'] : ['#7a3a4a', '#3f5a7a', '#c8443a', '#5a6a3a', '#8a5a8a', '#e8d6b4', '#2f3b55']);
+    const legs = pick(['#7a2a4a', '#5a2a5a', '#3a3a6a', '#8a4a2a', '#6a6a7a', '#4a3a3a']);                               // şalvar / uzun etek
+    return figure(body, legs, skin, scarf ? pick(old ? ['#f2ece0', '#e9e1d2', '#3a3a4a', '#6a4a6a'] : ['#c8443a', '#7a4a6a', '#3f73ad', '#c8a24a', '#5b7f5a', '#e9e1d2', '#d87a3a']) : old ? '#c9c3ba' : pick(['#2b2321', '#5b4030', '#3a2a22']),
+      false, { female: true, acc: scarf ? 'scarf' : '', scarf2: scarf && rnd() < .6 ? pick(['#f2ece0', '#e8c25a', '#c8443a', '#3f7a5a']) : null,
+        vest: rnd() < .45 ? pick(['#3a3a4a', '#7a5a4a', '#4a5a6a', '#8a3a3a']) : null, pattern: rnd() < .35 ? pick(['#f2ece0', '#e8c25a', '#c8443a']) : null });
+  }
+  return figure(pick(old ? ['#e8e2d6', '#9aa0a8', '#6a7a8a', '#f2ece0'] : ['#3f73ad', '#f2ece0', '#3f7a5a', '#c8443a', '#e8823a', '#2b2b33', '#8a6a4a']), pick(['#3a3346', '#4a4a52', '#5b4a3a', '#2f3b55', '#6a6458']),
+    skin, old ? pick(['#c9c3ba', '#b0a090', '#e2ddd5']) : pick(['#2b2321', '#3a2a22', '#2b2321']), false,
+    { female: false, kasket: old && rnd() < .75 ? pick(['#5a4a3a', '#6a6a6a', '#4a4038']) : null, mustache: rnd() < (old ? .8 : .4) ? (old ? '#d8d2c8' : '#2b2321') : null,
+      vest: rnd() < (old ? .65 : .25) ? pick(['#3a3a4a', '#5a4a3a', '#2f3b55', '#6a5a4a']) : null, stubble: !old && rnd() < .4 ? '#6a5048' : null });
 }
-for (let i = 0; i < 12; i++) { const x = X0 + 10 + rnd() * (WID - 20); if (Math.abs(x) < 24) continue; const g = new THREE.Group(), c = pick(CARC);
-  for (const [w, h, d, cc, y] of [[3.8, .95, 1.8, c, .25], [2.1, .8, 1.6, '#3c4766', 1.2]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(cc)); m.position.y = y + h / 2; m.castShadow = true; g.add(m); }
-  g.position.set(x, 0, 15.1); scene.add(g); solid(x, 15.1, 4, 2); }
 const people = [];
 for (let i = 0; i < (phone ? 30 : 38); i++) {
   const f = citizen(), zone = i < 14 ? 'park' : i < 18 ? 'meydan' : i < 26 ? 'kaldirim' : 'beach', x0 = zone === 'meydan' ? -14 + rnd() * 28 : -180 + rnd() * 360;
@@ -737,6 +835,30 @@ for (const [x, z] of [[-8, 1], [9, 8], [-60, 25], [30, 25.5], [-140, 26], [92, 2
   a.position.set(x - .9, y, z); b.position.set(x + .9, y, z); a.rotation.y = Math.PI / 2; b.rotation.y = -Math.PI / 2; a.scale.setScalar(1.25); b.scale.setScalar(1.25);
   a.userData.greet = b.userData.greet = -99; people.push(a, b); pairs.push({ a, b, t: 2 + rnd() * 6, conv: null, i: 0 });
 }
+// eylemciler: valilik önünde pankartlarla (türkiye gündemi; partisiz, gündelik dertler)
+const PANK = ['KİRA DEĞİL SOYGUN!', 'ASGARİ ÜCRET İNSANCA YAŞAM', 'ZEYTİNLİĞİME DOKUNMA', 'SOKAK HAYVANLARI SAHİPSİZ DEĞİL', 'SU KESİNTİSİ YETER!', 'HASTANEYE DOKTOR',
+  'GENÇLERE İŞ', 'OKULUMUZA ÖĞRETMEN', 'EMEKLİ AÇ', 'ÇİFTÇİ ZARARDA', 'DEPREM KONUTLARI NEREDE?', 'KIYILAR HALKINDIR'];
+const PROT = [];
+PANK.forEach((txt, i) => { const f = citizen(), a = -1 + (i / (PANK.length - 1)) * 2, x = -46 + a * 9, z = 7 + Math.abs(a) * -2.4 + (i % 2) * 1.6;
+  f.position.set(x, 0, z); f.rotation.y = Math.PI + a * .4; f.scale.setScalar(1.25); f.userData.greet = -99; f.userData.prot = true;
+  const tex = canvasTex(256, 128, (g, w, h) => { g.fillStyle = '#f4efe6'; g.fillRect(0, 0, w, h); g.strokeStyle = '#2b2321'; g.lineWidth = 6; g.strokeRect(3, 3, w - 6, h - 6); g.fillStyle = i % 3 ? '#b02a2a' : '#1e2c52';
+    g.font = 'bold 30px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; const words = txt.split(' '), mid = Math.ceil(words.length / 2), l1 = words.slice(0, mid).join(' '), l2 = words.slice(mid).join(' ');
+    if (l2) { g.fillText(l1, w / 2, 44); g.fillText(l2, w / 2, 88); } else g.fillText(l1, w / 2, h / 2); });
+  const pole = new THREE.Mesh(new THREE.BoxGeometry(.07, 1.9, .07), M('#8b6b4b')); pole.position.set(.42, 2.1, -.25); f.add(pole);
+  const bd = new THREE.Mesh(new THREE.PlaneGeometry(1.5, .75), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide })); bd.position.set(.42, 3.2, -.27); bd.rotation.y = Math.PI; f.add(bd);
+  people.push(f); PROT.push(f); });
+for (const x of [-58, -34]) { const p = figure('#1e2c52', '#1e2c52', '#d9a882', '#2b2321', true, { kasket: '#1e2c52' }); p.position.set(x, 0, 9.5); p.rotation.y = Math.PI; p.scale.setScalar(1.25); p.userData.greet = -99; people.push(p); }
+// pazarcılar (tezgâhın arkasında) + alışveriş yapan vatandaşlar (koridorda gezer)
+STALLS.forEach((st) => { const f = citizen(), [lx, lz] = [0, -.9]; f.position.set(st.x, 0, st.z + (st.ry ? -lz : lz)); f.rotation.y = st.ry; f.scale.setScalar(1.25); f.userData.greet = -99; f.userData.seller = true; st.seller = f; people.push(f); });
+for (let i = 0; i < (phone ? 6 : 9); i++) { const f = citizen(), x0 = 87 + (rnd() - .5) * 8; f.position.set(x0, 0, 34.5 + (rnd() - .5) * 1.6); f.scale.setScalar(1.25);
+  const bag = new THREE.Mesh(new THREE.BoxGeometry(.3, .36, .2), M('#f4f2ee')); bag.position.set(0, -.95, .1); f.userData.aR.add(bag);
+  f.userData.walk = { x0, span: 8 + rnd() * 6, ph: rnd() * 6.28, sp: .06 + rnd() * .05 }; f.userData.greet = -99; people.push(f); }
+// okul: teneffüste koşan çocuklar, kapıda iki öğretmen
+const SKIDS = [];
+for (let i = 0; i < (phone ? 7 : 11); i++) { const k = citizen(); k.scale.setScalar(.82); const x = SCH.x0 + 1 + rnd() * (SCH.x1 - SCH.x0 - 2), z = SCH.z0 + 1 + rnd() * (SCH.z1 - SCH.z0 - 2); k.position.set(x, 0, z);
+  k.userData.s = { tx: x, tz: z, wait: rnd() * 2 }; SKIDS.push(k); }
+const TEACH = [figure('#5a6a7a', '#3a3a4a', '#d9a882', '#3a2a22', true, { acc: 'glasses', mustache: '#3a2a22' }), figure('#7a3a4a', '#3a3346', '#e5b996', '#5b4030', true, { female: true })];
+TEACH.forEach((f, i) => { f.position.set(SCH.x - 2 + i * 4, groundAt(SCH.x, -31.5), -31.2); f.scale.setScalar(1.25); f.userData.greet = -99; f.userData.teacher = true; people.push(f); });
 function groundAt(x, z) { return Math.max(H(x, z), 0); }
 // ---------- hayvanlar: inekler (merada otlar), tavuklar (çiftlik + kümesler), kasaba kedileri, köpekler ----------
 function critter(parts, scale) { const g = new THREE.Group(); const o = {};
@@ -786,15 +908,22 @@ const LOOKS = [
 const player = { name: '', female: false, look: 0, acc: '', kaymakam: false };
 try { Object.assign(player, JSON.parse(localStorage.getItem('kt-player') || '{}')); } catch (e) {}
 const isKaymakam = (n) => n.trim().toLocaleLowerCase('tr') === 'yid';
-const isElci = (n) => n.trim().toLocaleLowerCase('tr') === 'muhabbet';   // dışişleri bakanlığında çalışan, gözlüklü kadın büyükelçi
+const isElci = (n) => n.trim().toLocaleLowerCase('tr') === 'muhabbet';
+const isDelal = (n) => n.trim().toLocaleLowerCase('tr') === 'delal';   // köyün ingilizce öğretmeni   // dışişleri bakanlığında çalışan, gözlüklü kadın büyükelçi
 const FUNNY = ['çulsuz', 'sahipsiz', 'aylak', 'boşta gezen', 'çaykolik', 'simitçi', 'kaçak çaycı', 'uykucu', 'meraklı', 'dedikoducu', 'işsiz güçsüz', 'pinti',
   'gezgin', 'kuru fasulye', 'avare', 'mahalle muhtarı', 'tembel kedi', 'boş beleş', 'sırt çantalı', 'yorgun argın', 'ağır abi', 'şipşak', 'gevezelik ustası', 'yan yatan',
   'acemi balıkçı', 'pazarcı', 'kahveci', 'lodos', 'çekirdekçi', 'misket', 'leblebi', 'fındık', 'kayıp turist', 'hayırsız', 'kılıksız', 'dalgacı', 'kumda uyuyan', 'gözlüklü'];
 const funnyName = (seed) => { if (seed == null) return pick(FUNNY); let h = 0; for (const ch of String(seed)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return FUNNY[h % FUNNY.length]; };
+// gerçek kişiler (kullanıcının yakınları): sadece benzetme, düşük çözünürlüklü figür
+function delalFig(parent) { return figure('#1d1a20', '#36486e', '#e6b99a', '#3a2620', true, { female: true, acc: 'glasses', frames: '#b88a6a', halfup: true, bag: '#8a5a3a', necklace: '#d8b45a' }, parent); }
+function anneFig(parent) { return figure('#1d1a20', '#2a2830', '#e2b49a', '#9a6a4a', true, { female: true, bun: true, vest: '#2a2830', pattern: '#f2ece0' }, parent); }
+function denizFig(parent) { return figure('#1d1d22', '#1d1d22', '#d9a882', '#2b2018', true, { stubble: '#5a4038', vest: '#f2f0ea', stripes: '#1d1d22', fringe: true }, parent); }
+function demirFig(parent) { return figure('#f4f2ee', '#1d1d22', '#d9a882', '#1d1820', true, { curly: true, beard: '#2b2018', stripes: '#1d1d22' }, parent); }
 function makePerson(p, parent) {
   const L = LOOKS[p.look] || LOOKS[0];
+  if (p.delal) return delalFig(parent);
   if (p.elci) return figure('#2e3558', '#7d7488', L.skin, '#6a4630', true, { female: true, acc: 'glasses', elci: true }, parent);
-  return p.kaymakam ? figure('#26324f', '#26324f', L.skin, L.hair, true, { female: p.female, acc: p.acc, suit: true }, parent)
+  return p.kaymakam ? figure('#26324f', '#26324f', '#e2b48e', '#1d1820', true, { female: p.female, acc: p.acc, suit: true, fringe: true, stubble: '#7a5a50', earring: true, necklace: '#d8d4cc' }, parent)
                     : figure(L.body, L.legs, L.skin, L.hair, true, { female: p.female, acc: p.acc }, parent);
 }
 let me = makePerson(player); me.scale.setScalar(1.45); me.position.set(-4, 0, 11);
@@ -820,16 +949,19 @@ const wingL = new THREE.Group(), wingR = new THREE.Group();
   for (const [wg, s] of [[wingL, -1], [wingR, 1]]) { wg.position.set(s * .15, .28, 0); bird.add(wg); add(.36, .04, .3, '#ece8e0', s * .18, 0, 0, wg); }
 }
 bird.scale.setScalar(1.5);
-const birdS = { mode: 'perch', t: 14 + Math.random() * 10, a: 0, x: 0, y: 0, z: 0 };
+const birdS = { a: 0, dir: 1 };
 
 // ---------- kamera ----------
-const cam = new THREE.PerspectiveCamera(26, 1, 3, 720);
+const cam = new THREE.PerspectiveCamera(26, 1, .6, 720);
 const D0 = phone ? 95 : 85;
 const view = { yaw: -.4, yawT: -.4, pitch: .88, dist: D0, distT: D0, pan: new THREE.Vector3(), focus: new THREE.Vector3(-4, 0, 11) };
 function turn(d) { view.yawT += d * Math.PI / 2; }
 const $ = (id) => document.getElementById(id);
 $('rl').onclick = () => turn(-1); $('rr').onclick = () => turn(1); $('me').onclick = () => { view.distT = D0; view.pitch = .88; };
-$('zin').onclick = () => { view.distT = Math.max(35, view.distT * .8); }; $('zout').onclick = () => { view.distT = Math.min(300, view.distT * 1.25); };
+const RUN = { on: false, now: false };
+$('runBtn').onclick = () => { RUN.on = !RUN.on; $('runBtn').classList.toggle('on', RUN.on); };
+$('home').onclick = () => { if (!started) return; if (CAR.v) exitCar(); if (CAR.ride) unride(); if (ACT.sit) standUp(); me.position.set(-4, 0, 11); sino.position.set(-3, 0, 12); goal = null; lastPos.t = -1e9; view.yawT = view.yaw = -.4; logLine('', 'kaymakamlık meydanına döndün.', true); };
+$('zin').onclick = () => { view.distT = Math.max(10, view.distT * .8); }; $('zout').onclick = () => { view.distT = Math.min(300, view.distT * 1.25); };
 // joystick (telefon): sol altta, sürükledikçe kameraya göre yürür
 const joy = { x: 0, y: 0, id: null }, joyEl = $('joy'), knob = joyEl.firstElementChild;
 function joyMove(e) { const r = joyEl.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, R = r.width / 2 - 10;
@@ -857,19 +989,19 @@ function toScreen(obj, h) { pv.set(obj.position.x, obj.position.y + h, obj.posit
 
 // ---------- giriş: karakter oluşturma (önizleme ayrı küçük sahnede döner) ----------
 let started = false;
-const prevR = new THREE.WebGLRenderer({ canvas: $('prev'), antialias: false }); prevR.setPixelRatio(1);
+const prevR = new THREE.WebGLRenderer({ canvas: $('prev'), antialias: true }); prevR.setPixelRatio(1);
 const prevS = new THREE.Scene(); prevS.background = new THREE.Color('#e6dcc8');
 prevS.add(new THREE.HemisphereLight('#fff6e8', '#8a7a9a', 2.2)); const pl2 = new THREE.DirectionalLight('#ffd9a8', 2); pl2.position.set(2, 3, 4); prevS.add(pl2);
-const prevC = new THREE.PerspectiveCamera(30, 208 / 300, .1, 50); prevC.position.set(0, 1.6, 6.2); prevC.lookAt(0, 1.25, 0);
+const prevC = new THREE.PerspectiveCamera(30, 208 / 300, .1, 50); prevC.position.set(0, 1.75, 5.2); prevC.lookAt(0, 1.4, 0);
 let prevFig = null;
 function refreshMaker() {
-  player.kaymakam = isKaymakam($('nm').value); player.elci = isElci($('nm').value); if (player.elci) player.female = true; player.name = $('nm').value.trim();
+  player.kaymakam = isKaymakam($('nm').value); player.elci = isElci($('nm').value); player.delal = isDelal($('nm').value); if (player.elci || player.delal) player.female = true; player.name = $('nm').value.trim();
   if (prevFig) prevS.remove(prevFig); prevFig = makePerson(player, prevS);
   $('looks').querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === player.look));
   $('gender').querySelectorAll('button').forEach((b) => b.classList.toggle('on', (b.dataset.v === 'f') === player.female));
   $('acc').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === player.acc));
-  $('note').textContent = player.elci ? 'hoş geldiniz büyükelçi hanım. dışişleri sizi kasabaya gönderdi.' : player.kaymakam ? 'hoş geldiniz kaymakam bey. kasaba sizi bekliyordu.' : 'kasabayı dolaş, vatandaşlar selam verecek. şino ve küçük kuş seninle geliyor.';
-  if (ready) $('go').textContent = player.elci ? 'büyükelçi olarak gir' : player.kaymakam ? 'kaymakam olarak gir' : 'kasabaya gir';
+  $('note').textContent = player.delal ? 'hoş geldin delal hoca. köyün ingilizce öğretmeni sensin; herkes bir şey soracak.' : player.elci ? 'hoş geldiniz büyükelçi hanım. dışişleri sizi kasabaya gönderdi.' : player.kaymakam ? 'hoş geldiniz kaymakam bey. kasaba sizi bekliyordu.' : 'kasabayı dolaş, vatandaşlar selam verecek. şino ve küçük kuş seninle geliyor.';
+  if (ready) $('go').textContent = player.delal ? 'öğretmen olarak gir' : player.elci ? 'büyükelçi olarak gir' : player.kaymakam ? 'kaymakam olarak gir' : 'kasabaya gir';
 }
 LOOKS.forEach((L, i) => { const b = document.createElement('button'); b.style.background = `linear-gradient(${L.body} 0 60%, ${L.legs} 60%)`; b.setAttribute('aria-label', 'görünüm ' + (i + 1)); b.onclick = () => { player.look = i; refreshMaker(); }; $('looks').append(b); });
 $('gender').onclick = (e) => { const v = e.target.dataset.v; if (!v) return; player.female = v === 'f'; refreshMaker(); };
@@ -890,7 +1022,8 @@ $('go').onclick = () => {
 refreshMaker();
 
 // ---------- ayarlar: grafik (piksel boyu + gölge) ----------
-const GFX = { auto: phone ? ((navigator.hardwareConcurrency || 8) <= 4 ? 'low' : 'mid') : 'high' };
+const GFX = { auto: 'high' };
+const PERF = { n: 0, t0: 0, done: false };
 let FPS = 60;
 function applyGfx(v) { localStorage.setItem('kt-gfx2', v); const q = v === 'auto' ? GFX.auto : v;
   PX = q === 'low' ? (phone ? 3.4 : 3.8) : q === 'mid' ? (phone ? 2.7 : 3) : (phone ? 2.1 : 2.4); sun.castShadow = q !== 'low';
@@ -898,7 +1031,12 @@ function applyGfx(v) { localStorage.setItem('kt-gfx2', v); const q = v === 'auto
   const sm = phone ? (q === 'high' ? 1024 : 512) : 2048; if (sun.shadow.mapSize.x !== sm) { sun.shadow.mapSize.set(sm, sm); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
   $('gfx').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); resize(); }
 $('gfx').onclick = (e) => { if (e.target.dataset.v) applyGfx(e.target.dataset.v); };
-$('gear').onclick = () => { $('panel').hidden = !$('panel').hidden; }; $('pclose').onclick = () => { $('panel').hidden = true; };
+$('perfOpts').onclick = (e) => { const v = e.target.dataset.v; if (!v) return; try { localStorage.setItem('kt-perf', '1'); } catch (er) {} if (v !== 'keep') applyGfx(v); $('perfPanel').hidden = true; };
+function perfTick(t) { if (PERF.done || !started) return; if (!PERF.t0) { PERF.t0 = t + 3; return; } if (t < PERF.t0) return; PERF.n++;
+  if (t - PERF.t0 > 6) { PERF.done = true; const fps = PERF.n / (t - PERF.t0), g = localStorage.getItem('kt-gfx2') || 'auto';
+    if (fps < 24 && (g === 'auto' || g === 'high') && !localStorage.getItem('kt-perf')) { $('perfTxt').textContent = 'oyun yüksek grafikte saniyede ' + Math.round(fps) + ' kare gidiyor. istersen orta ya da düşük grafikte çalıştırabilirim; telefon daha az ısınır, oyun daha akıcı olur.'; $('perfPanel').hidden = false; } } }
+$('gear').onclick = () => { $('panel').hidden = !$('panel').hidden; };
+$('wx').onclick = () => { $('wxPanel').hidden = !$('wxPanel').hidden; }; $('wxClose').onclick = () => { $('wxPanel').hidden = true; }; $('pclose').onclick = () => { $('panel').hidden = true; };
 
 // ---------- SES: hepsi web audio ile üretilir (dosya yok). SÜREKLİ UĞULTU/HAVA SESİ YOK (kullanıcı istemedi).
 // adım sesi (zemine göre: taş, asfalt, toprak/çimen, kum-çakıl, iskele tahtası), kıyıda ara ara yumuşak dalga, gündüz martı, gece cırcır böceği ve baykuş,
@@ -950,6 +1088,7 @@ const sfx = {
   clink() { tone('sine', 0, .25, .05, (f, t) => f.setValueAtTime(2900, t)); tone('sine', 0, .2, .03, (f, t) => f.setValueAtTime(4100, t), null, .05); },
   purr() { for (let i = 0; i < 8; i++) burst(.07, .05, 'lowpass', 180, 1, i * .09, .02); },
   plop(v = 1) { tone('sine', 0, .12, .07 * v, (f, t) => { f.setValueAtTime(900, t); f.exponentialRampToValueAtTime(300, t + .1); }); burst(.08, .03 * v, 'bandpass', 2000, 1); },
+  bell() { for (let i = 0; i < 2; i++) { tone('sine', 0, .5, .05, (f, t) => f.setValueAtTime(2100, t), null, i * .16); tone('sine', 0, .4, .025, (f, t) => f.setValueAtTime(3150, t), null, i * .16); } },
   door() { burst(.06, .12, 'bandpass', 700, 1.2); tone('sine', 0, .08, .08, (f, t) => { f.setValueAtTime(160, t); f.exponentialRampToValueAtTime(90, t + .07); }, null, .02); },
   horn() { tone('square', 0, .38, .06, (f, t) => f.setValueAtTime(415, t), ['lowpass', 1800, 1]); tone('square', 0, .38, .05, (f, t) => f.setValueAtTime(523, t), ['lowpass', 1800, 1]); },
   owl(v = 1) { tone('sine', 0, .4, .05 * v, (f, t) => { f.setValueAtTime(390, t); f.linearRampToValueAtTime(350, t + .35); }); tone('sine', 0, .6, .05 * v, (f, t) => { f.setValueAtTime(380, t); f.linearRampToValueAtTime(330, t + .5); }, null, .55); }
@@ -989,8 +1128,6 @@ LAMPS.forEach(([x, y, z], i) => pools.setMatrixAt(i, new THREE.Matrix4().makeTra
 const PL = []; for (let i = 0; i < (phone ? 4 : 8); i++) { const l = new THREE.PointLight('#ffb35c', 0, 20, 1.7); scene.add(l); PL.push(l); }
 const beam = new THREE.Mesh(new THREE.ConeGeometry(5, 46, 16, 1, true).translate(0, -23, 0).rotateZ(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#fff2c0', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
 beam.position.set(196, H(196, zc(196) - 3) + 13.9, zc(196) - 3); scene.add(beam);
-cars.forEach((cr) => { const L = cr.children[0] ? cr.children[0].geometry.parameters.width : 4; const f = new THREE.Mesh(new THREE.BoxGeometry(.12, .25, 1.4), new THREE.MeshBasicMaterial({ color: '#fff6d8' })); f.position.set(L / 2 + .02, .75, 0);
-  const b = new THREE.Mesh(new THREE.BoxGeometry(.12, .2, 1.4), new THREE.MeshBasicMaterial({ color: '#ff3a2a' })); b.position.set(-L / 2 - .02, .8, 0); cr.add(f, b); cr.userData.lights = [f, b]; });
 function setNight(n) { DN.night = n; localStorage.setItem('kt-night', n ? '1' : '0'); $('dnIc').setAttribute('d', n ? 'M7 1h2v2H7zM7 13h2v2H7zM1 7h2v2H1zM13 7h2v2h-2zM3 3h2v2H3zM11 3h2v2h-2zM3 11h2v2H3zM11 11h2v2h-2zM5 5h6v6H5z' : 'M7 2h4v1H9v1H8v2H7v4h1v2h1v1h2v1H7v-1H5v-1H4v-2H3V6h1V4h1V3h2z'); }
 $('dn').onclick = () => setNight(!DN.night); setNight(DN.night);
 const _c = new THREE.Color(), _v = new THREE.Vector3(), _v2 = new THREE.Vector3();
@@ -1002,7 +1139,6 @@ function applyDN(dt, t) {
   winN.emissive.copy(_c.set('#000000').lerp(C('#ffc46a'), k)); lampMat.color.copy(_c.set('#e9e1c8').lerp(C('#fff2c4'), k));
   poolMat.opacity = .95 * k; beam.material.opacity = .16 * k; beam.rotation.y = t * .6; beam.visible = k > .02;
   NIGHT_ON.forEach((m) => m.color.copy(_c.set('#dfe6ee').lerp(C('#ffffff'), k))); NIGHT_TAIL.forEach((m) => m.color.copy(_c.set('#8a1f22').lerp(C('#ff3a3a'), k)));
-  cars.forEach((cr) => cr.userData.lights.forEach((l) => { l.visible = k > .5; }));
   glintMesh.material.color.copy(_c.set('#fff4d6').lerp(C('#bcd0ff'), k));
   // en yakın lambalara gerçek ışık
   if (!applyDN.t || t - applyDN.t > .4) { applyDN.t = t; const fx = view.focus.x, fz = view.focus.z;
@@ -1011,10 +1147,59 @@ function applyDN(dt, t) {
   PL.forEach((l) => { l.intensity = 60 * k; });
 }
 
+// ---------- HAVA DURUMU (☁ düğmesi ya da B): güneşli, parçalı bulutlu, bulutlu, yağmurlu, fırtınalı, karlı, sisli, rüzgârlı, sonbahar (yapraklar), kış gecesi.
+// hepsi hafif: tek bir parçacık kümesi (yağmur çizgisi / kar / yaprak), birkaç düz bulut, renk-sis ayarı. cihazı yormaz.
+const WXS = {
+  gunesli: { ad: 'güneşli' }, parcali: { ad: 'parçalı bulutlu', clouds: 8, sun: .85 }, bulutlu: { ad: 'bulutlu', clouds: 18, sun: .55, bg: '#b7bfc8', k: .55, fog: [190, 560] },
+  yagmurlu: { ad: 'yağmurlu', clouds: 22, sun: .38, bg: '#8f99a4', k: .7, fog: [110, 420], p: 'rain', n: 1, wind: 2 },
+  firtina: { ad: 'fırtınalı', clouds: 26, sun: .28, bg: '#5f6772', k: .85, fog: [70, 300], p: 'rain', n: 1.5, wind: 10, flash: true },
+  karli: { ad: 'karlı', clouds: 20, sun: .6, bg: '#c9d2da', k: .7, fog: [80, 360], p: 'snow', n: 1, wind: 1.5, snow: true },
+  sisli: { ad: 'sisli', sun: .6, bg: '#c8ccd0', k: .9, fog: [14, 120] }, ruzgarli: { ad: 'rüzgârlı', clouds: 10, sun: .95, p: 'leaf', n: .45, wind: 9 },
+  sonbahar: { ad: 'sonbahar', clouds: 8, sun: .9, bg: '#d9b98f', k: .3, p: 'leaf', n: 1, wind: 2.5, autumn: true },
+  kis: { ad: 'kış gecesi', sun: .2, bg: '#2f6a73', k: 1, fog: [24, 220], p: 'snow', n: 1.3, wind: 1, snow: true, teal: true }
+};
+const WX = { cur: localStorage.getItem('kt-wx') || 'gunesli', b: 1, flash: 0, nextFlash: 8 };
+if (!WXS[WX.cur]) WX.cur = 'gunesli';
+const PN = phone ? 520 : 1200, pPos = new Float32Array(PN * 6), pCol = new Float32Array(PN * 6);
+const pGeo = new THREE.BufferGeometry(); pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3)); pGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
+const pLines = new THREE.LineSegments(pGeo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: .75 })); pLines.frustumCulled = false; scene.add(pLines);
+const pts = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(PN * 3), 3)).setAttribute('color', new THREE.BufferAttribute(new Float32Array(PN * 3), 3)),
+  new THREE.PointsMaterial({ size: .32, vertexColors: true, sizeAttenuation: true })); pts.frustumCulled = false; scene.add(pts);
+const PV = []; for (let i = 0; i < PN; i++) PV.push({ x: (Math.random() - .5) * 90, y: Math.random() * 40, z: (Math.random() - .5) * 90, ph: Math.random() * 6.28 });
+const CLOUDS = []; for (let i = 0; i < 26; i++) { const c = new THREE.Group(); for (let k = 0; k < 3; k++) { const m = new THREE.Mesh(new THREE.BoxGeometry(14 + Math.random() * 14, 2.2, 8 + Math.random() * 8), M('#f2f4f6')); m.position.set(k * 7 - 7, Math.random() * 1.5, Math.random() * 4); c.add(m); }
+  c.position.set((Math.random() - .5) * 600, 70 + Math.random() * 25, -200 + Math.random() * 380); c.visible = false; scene.add(c); CLOUDS.push(c); }
+const grassMats = []; let groundMat0 = null;
+function setWeather(k) { WX.cur = k; WX.b = 0; try { localStorage.setItem('kt-wx', k); } catch (e) {} const w = WXS[k];
+  if (!grassMats.length) { for (const m of Object.values(mats)) { const c = m.color; if (c.g > c.r * 1.05 && c.g > c.b * 1.1) { m.userData.c0 = c.clone(); grassMats.push(m); } } if (GROUND && GROUND.material) { groundMat0 = GROUND.material.color.clone(); } }
+  grassMats.forEach((m) => m.color.copy(m.userData.c0).lerp(_c.set(w.snow ? '#eef2f4' : w.autumn ? '#c99a4a' : m.userData.c0.getStyle()), w.snow ? .85 : w.autumn ? .45 : 0));
+  if (groundMat0) GROUND.material.color.copy(groundMat0).lerp(_c.set('#eef2f4'), w.snow ? .7 : 0);
+  treeMat.color.set(w.snow ? '#dfe8ec' : w.autumn ? '#ffb070' : '#ffffff');
+  const isLine = w.p === 'rain'; pLines.visible = isLine; pts.visible = !!w.p && !isLine; pts.material.size = w.p === 'leaf' ? .42 : .3;
+  const col = pts.geometry.attributes.color.array; for (let i = 0; i < PN; i++) { const c = w.p === 'leaf' ? pick(['#d8782a', '#c84a2a', '#e8b23a', '#8a5a2a']) : '#ffffff'; _c.set(c); col.set([_c.r, _c.g, _c.b], i * 3); } pts.geometry.attributes.color.needsUpdate = true;
+  for (let i = 0; i < PN; i++) { pCol.set([.75, .82, .92, .55, .62, .72], i * 6); } pGeo.attributes.color.needsUpdate = true;
+  CLOUDS.forEach((c, i) => { c.visible = i < (w.clouds || 0); }); $('wxPanel').querySelectorAll('button[data-w]').forEach((b) => b.classList.toggle('on', b.dataset.w === k)); }
+function weatherTick(dt, t) { const w = WXS[WX.cur]; WX.b = Math.min(1, WX.b + dt * 1.5); const b = WX.b;
+  if (w.bg) { scene.background.lerp(_c.set(w.bg), (w.k || .5) * b); scene.fog.color.copy(scene.background); }
+  if (w.fog) { scene.fog.near = Math.min(scene.fog.near, w.fog[0]); scene.fog.far = Math.min(scene.fog.far, w.fog[1]); }
+  sun.intensity *= 1 + ((w.sun ?? 1) - 1) * b; if (w.teal) { hemi.color.lerp(_c.set('#7ab8c0'), .6); hemi.intensity *= .8; }
+  if (w.flash) { WX.nextFlash -= dt; if (WX.nextFlash <= 0) { WX.nextFlash = 6 + Math.random() * 10; WX.flash = .22; setTimeout(() => { burst(2.6, .08, 'lowpass', 140, .7, 0, .3); burst(1.4, .04, 'lowpass', 400, .6, .1, .1); }, 500 + Math.random() * 1200); }
+    if (WX.flash > 0) { WX.flash -= dt; hemi.intensity += 3; scene.background.lerp(_c.set('#e8eef8'), .5); } }
+  const f = view.focus, wind = w.wind || 0;
+  if (w.p) { const n = Math.floor(PN * Math.min(1, w.n || 1)), P = pts.geometry.attributes.position.array;
+    for (let i = 0; i < PN; i++) { const p = PV[i]; if (i >= n) { P[i * 3 + 1] = -999; pPos[i * 6 + 1] = pPos[i * 6 + 4] = -999; continue; }
+      if (w.p === 'rain') { p.y -= 34 * dt; p.x += wind * dt; } else if (w.p === 'snow') { p.y -= 2.6 * dt; p.x += (Math.sin(t + p.ph) * .8 + wind) * dt; p.z += Math.cos(t * .7 + p.ph) * .5 * dt; }
+      else { p.y -= 1.8 * dt; p.x += (Math.sin(t * 2 + p.ph) * 1.6 + wind) * dt; p.z += Math.cos(t * 1.3 + p.ph) * dt; }
+      if (p.y < 0 || p.x > 45 || p.x < -45) { p.y = 30 + Math.random() * 10; p.x = (Math.random() - .5) * 90; p.z = (Math.random() - .5) * 90; }
+      const x = f.x + p.x, y = f.y + p.y, z = f.z + p.z;
+      if (w.p === 'rain') { pPos.set([x, y, z, x + wind * .03, y + .9, z], i * 6); } else { P[i * 3] = x; P[i * 3 + 1] = y; P[i * 3 + 2] = z; } }
+    if (w.p === 'rain') pGeo.attributes.position.needsUpdate = true; else pts.geometry.attributes.position.needsUpdate = true; }
+  if (w.clouds) for (let i = 0; i < w.clouds; i++) { const c = CLOUDS[i]; c.position.x += (2 + wind) * dt; if (c.position.x > f.x + 320) c.position.x = f.x - 320; if (c.position.x < f.x - 330) c.position.x = f.x + 300; }
+}
+
 // ---------- SOHBET + ÇEVRİMİÇİ: gerçek oyuncular (supabase realtime). vatandaş sözleri ayrı: küçük krem balon, listeye girmez ----------
 const SB_URL = 'https://woimoagfimtsfguiqtyp.supabase.co', SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndvaW1vYWdmaW10c2ZndWlxdHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2Nzg4MjgsImV4cCI6MjExMjI1NDgyOH0.Nc0BhOh-bMpAJ0qLhe7Bbhcjrw43CfxqdTW5w9efUhM';
 const myId = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3);   // her açılışta yeni (aynı tarayıcıda iki sekme karışmasın)
-const VER = 6;   // yayınlarken artır, ver.js içindeki sayıyı da aynı yap → oyundaki herkes kendiliğinden yenilenir
+const VER = 7;   // yayınlarken artır, ver.js içindeki sayıyı da aynı yap → oyundaki herkes kendiliğinden yenilenir
 let verBusy = false;
 async function checkVer() { if (verBusy) return; verBusy = true;
   try { const r = await fetch('/idk/ver.js?n=' + Date.now(), { cache: 'no-store' }); const v = parseInt(await r.text(), 10);
@@ -1036,45 +1221,48 @@ $('chatbox').onsubmit = (e) => { e.preventDefault(); const txt = clean($('chatIn
   if (Date.now() - lastSent < 2000) { logLine('', 'biraz yavaş, şino yetişemiyor.', true); return; } lastSent = Date.now();
   say(me, txt, 3.9, 6000, 'pl'); logLine(player.name, txt); if (chan) chan.send({ type: 'broadcast', event: 'chat', payload: { id: myId, name: player.name, text: txt } }); };
 function onlineUI() { const n = others.size + 1; $('online').textContent = 'çevrimiçi ' + n;
-  $('whoList').textContent = ''; const role = (p) => p.elci ? ' · büyükelçi' : p.kaymakam ? ' · kaymakam' : '';
+  $('whoList').textContent = ''; const role = (p) => p.delal ? ' · öğretmen' : p.elci ? ' · büyükelçi' : p.kaymakam ? ' · kaymakam' : '';
   const add = (t, o) => { const li = document.createElement('li'); li.textContent = t; if (o) { const b = document.createElement('button'); b.className = 'tp'; b.textContent = 'yanına git'; b.onclick = () => teleportTo(o); li.append(b); } $('whoList').append(li); };
   add(player.name + role(player) + ' (sen)'); for (const o of others.values()) add(o.p.name + role(o.p), o); }
-function teleportTo(o) { if (!started) return; if (CAR.driving) exitCar(); if (ACT.sit) standUp();
-  const tx = o.fig.visible ? o.fig.position.x : audi.position.x, tz = o.fig.visible ? o.fig.position.z : audi.position.z;
+function teleportTo(o) { if (!started) return; if (CAR.v) exitCar(); if (CAR.ride) unride(); if (ACT.sit) standUp();
+  const vv = !o.fig.visible && (VEH.find((v) => v.driver === o.id) || VEH.find((v) => v.id === o.rd)), tp = vv ? vv.g.position : o.fig.position, tx = tp.x, tz = tp.z;
   let px = tx + 1.6, pz = tz + 1.6; for (let i = 0; i < 16; i++) { const a = i * .9, r = 1.8 + i * .25, x = tx + Math.cos(a) * r, z = tz + Math.sin(a) * r; if (!blocked(x, z)) { px = x; pz = z; break; } }
   me.position.set(px, groundY(px, pz), pz); sino.position.set(px + 1, groundY(px + 1, pz), pz); goal = null; $('whoPanel').hidden = true;
   logLine('', o.p.name + ' yanına ışınlandın.', true); lastPos.t = -1e9; }
 $('who').onclick = () => { onlineUI(); $('whoPanel').hidden = !$('whoPanel').hidden; }; $('wclose').onclick = () => { $('whoPanel').hidden = true; };
 function addOther(id, p) { p = Object.assign({}, p); p.name = String(p.name || '').trim().slice(0, 14); if (!p.name || /^misafir$/i.test(p.name)) p.name = funnyName(id);
-  const fig = makePerson({ look: +p.look || 0, female: !!p.female, acc: p.acc || '', kaymakam: !!p.kaymakam, elci: !!p.elci }); fig.scale.setScalar(1.45);
+  const fig = makePerson({ look: +p.look || 0, female: !!p.female, acc: p.acc || '', kaymakam: !!p.kaymakam, elci: !!p.elci, delal: !!p.delal }); fig.scale.setScalar(1.45);
   fig.position.set(4 + Math.random() * 4, 0, 4); const tg = document.createElement('div'); tg.className = 'nametag other'; tg.textContent = p.name; document.body.append(tg);
-  others.set(id, { fig, tg, p, tx: fig.position.x, tz: fig.position.z, ry: 0, mv: false, ph: 0 }); logLine('', p.name + ' kasabaya geldi', true); onlineUI(); }
+  others.set(id, { id, fig, tg, p, tx: fig.position.x, tz: fig.position.z, ry: 0, mv: false, ph: 0 }); logLine('', p.name + ' kasabaya geldi', true); onlineUI(); }
 function removeOther(id) { const o = others.get(id); if (!o) return; scene.remove(o.fig); o.tg.remove(); others.delete(id); logLine('', o.p.name + ' ayrıldı', true); onlineUI(); }
 async function mpStart() {
   try { const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm');
     const sb = createClient(SB_URL, SB_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
-    chan = sb.channel('sino-kasaba-v2', { config: { presence: { key: myId }, broadcast: { self: false } } });
+    chan = sb.channel(location.hostname === 'localhost' ? 'sino-kasaba-dev' : 'sino-kasaba-v2', { config: { presence: { key: myId }, broadcast: { self: false } } });
     chan.on('presence', { event: 'sync' }, () => { const st = chan.presenceState(), seen = new Set();
         for (const [id, metas] of Object.entries(st)) { if (id === myId || !metas[0]) continue; if (+metas[0].v > VER) checkVer(); seen.add(id); if (!others.has(id)) addOther(id, metas[0]); }
-        for (const id of [...others.keys()]) if (!seen.has(id)) { if (CAR.driver === id) CAR.driver = null; removeOther(id); } onlineUI();
-        if (CAR.mover === myId || (CAR.driving)) setTimeout(() => carSend(true), 300 + Math.random() * 700); })
-      .on('broadcast', { event: 'pos' }, ({ payload: q }) => { const o = others.get(q.id); if (!o) return; o.tx = q.x; o.tz = q.z; o.ry = q.ry; o.mv = q.mv; })
-      .on('broadcast', { event: 'car' }, ({ payload: q }) => {
-        if (q.d && q.d !== myId && CAR.driving) { if (q.d < myId) { exitCar(); logLine('', (q.n || 'biri') + ' makam aracına senden önce bindi.', true); } else return; }
-        CAR.driver = q.d; CAR.driverName = String(q.n || '').slice(0, 14); CAR.lastMsg = performance.now(); CAR.mover = q.from;
-        if (!CAR.driving) { CAR.target = [q.x, q.z, q.ry]; } })
+        for (const id of [...others.keys()]) if (!seen.has(id)) { for (const v of VEH) { if (v.driver === id) v.driver = null; if (v.pas === id) v.pas = null; } removeOther(id); } onlineUI();
+        for (const v of VEH) if (v.mover === myId) setTimeout(() => carSend(v, true), 300 + Math.random() * 900); })
+      .on('broadcast', { event: 'pos' }, ({ payload: q }) => { const o = others.get(q.id); if (!o) return; o.tx = q.x; o.tz = q.z; o.ry = q.ry; o.mv = q.mv; o.run = !!q.run;
+        for (const v of VEH) if (v.pas === q.id && v.id !== q.rd) v.pas = null; o.rd = q.rd || null; if (q.rd) { const v = VEH.find((w) => w.id === q.rd); if (v) v.pas = q.id; } })
+      .on('broadcast', { event: 'car' }, ({ payload: q }) => { const v = VEH.find((w) => w.id === q.vid); if (!v || !isFinite(q.x) || !isFinite(q.z)) return;
+        if (q.d && q.d !== myId && CAR.v === v && CAR.driving) { if (q.d < myId) { exitCar(); logLine('', (q.n || 'biri') + ' senden önce bindi: ' + v.m.name, true); } else return; }
+        v.driver = q.d; v.dname = String(q.n || '').slice(0, 14); v.lastMsg = performance.now(); v.mover = q.from; v.ai = null;
+        if (CAR.v !== v) v.target = [q.x, q.z, q.ry]; if (CAR.ride === v && !q.d) unride(); })
+      .on('broadcast', { event: 'say' }, ({ payload: q }) => { const o = others.get(q.id), txt = clean(q.text); if (o && txt && o.fig.visible) say(o.fig, txt, 3.9, 3200, 'me'); })
+      .on('broadcast', { event: 'npc' }, ({ payload: q }) => { const o = others.get(q.id), txt = clean(q.text); if (!o || !txt) return; let best = null, bd = 14;
+        for (const p of people) { const d = Math.hypot(p.position.x - o.fig.position.x, p.position.z - o.fig.position.z); if (d < bd) { bd = d; best = p; } } if (best) say(best, txt, 3.5, 4200); })
       .on('broadcast', { event: 'chat' }, ({ payload: q }) => { const txt = clean(q.text); if (!txt) return; const o = others.get(q.id); if (o) say(o.fig, txt, 3.9, 6000, 'pl'); logLine(o ? o.p.name : String(q.name || '?').slice(0, 14), txt); })
-      .subscribe(async (st) => { if (st === 'SUBSCRIBED') await chan.track({ v: VER, name: player.name, look: player.look, female: player.female, acc: player.acc, kaymakam: player.kaymakam, elci: !!player.elci }); });
+      .subscribe(async (st) => { if (st === 'SUBSCRIBED') await chan.track({ v: VER, name: player.name, look: player.look, female: player.female, acc: player.acc, kaymakam: player.kaymakam, elci: !!player.elci, delal: !!player.delal }); });
   } catch (e) { console.warn('çevrimiçi bağlantı kurulamadı', e); }
 }
 function mpTick(dt, t, moving) {
   if (chan && (Math.hypot(me.position.x - lastPos.x, me.position.z - lastPos.z) > .08 ? t - lastPos.t > .15 : t - lastPos.t > 2)) {
-    lastPos = { x: me.position.x, z: me.position.z, t }; chan.send({ type: 'broadcast', event: 'pos', payload: { id: myId, x: +me.position.x.toFixed(2), z: +me.position.z.toFixed(2), ry: +me.rotation.y.toFixed(2), mv: moving } }); }
-  if (!CAR.driving && CAR.target) { const [tx, tz, tr] = CAR.target, k2 = Math.min(1, dt * 8); audi.position.x += (tx - audi.position.x) * k2; audi.position.z += (tz - audi.position.z) * k2;
-    let d = tr - audi.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); audi.rotation.y += d * k2; audi.position.y = Math.max(0, H(audi.position.x, audi.position.z)) + (onPier(audi.position.x, audi.position.z) ? .4 : 0); }
-  for (const [oid, o] of others) o.fig.visible = !(CAR.driver === oid && performance.now() - CAR.lastMsg < 6000);
+    lastPos = { x: me.position.x, z: me.position.z, t }; chan.send({ type: 'broadcast', event: 'pos', payload: { id: myId, x: +me.position.x.toFixed(2), z: +me.position.z.toFixed(2), ry: +me.rotation.y.toFixed(2), mv: moving, run: !!RUN.now, rd: CAR.ride ? CAR.ride.id : null } }); }
+  const now = performance.now();
+  for (const [oid, o] of others) o.fig.visible = !o.rd && !VEH.some((v) => v.driver === oid && now - v.lastMsg < 6000 && v.m.prof !== 'bike');
   for (const o of others.values()) { const f = o.fig; f.position.x += (o.tx - f.position.x) * Math.min(1, dt * 8); f.position.z += (o.tz - f.position.z) * Math.min(1, dt * 8);
-    f.position.y = groundY(f.position.x, f.position.z); f.rotation.y = o.ry; if (o.mv) { o.ph += dt * 11; swing(f, Math.sin(o.ph) * .6); } else swing(f, 0);
+    f.position.y = groundY(f.position.x, f.position.z); f.rotation.y = o.ry; if (o.mv) { o.ph += dt * (o.run ? 16 : 11); swing(f, Math.sin(o.ph) * (o.run ? .95 : .6)); } else swing(f, 0);
     const sp = toScreen(f, 3.85); if (sp && !bubs.some((b) => b.obj === f)) { o.tg.style.display = ''; o.tg.style.transform = `translate(${sp[0]}px, ${sp[1]}px) translate(-50%, -100%)`; } else o.tg.style.display = 'none'; }
 }
 
@@ -1097,17 +1285,20 @@ solid(14, 25, 3, 1.8); name('dondurmacı', 'maraş usulü. kolay vermez.', 14, 2
 // elde tutulan şeyler
 function holdItem(kind) { if (ACT.hold) ACT.hold.parent && ACT.hold.parent.remove(ACT.hold); const g = new THREE.Group();
   if (kind === 'cay') { const gl = new THREE.Mesh(new THREE.CylinderGeometry(.11, .08, .26, 8), new THREE.MeshLambertMaterial({ color: '#b5341a', emissive: '#3a0c04' })); gl.position.y = .13; g.add(gl); const pl = new THREE.Mesh(new THREE.CylinderGeometry(.16, .16, .03, 10), M('#f4f0e8')); g.add(pl); }
+  else if (kind === 'poset') { const p = new THREE.Mesh(new THREE.BoxGeometry(.34, .42, .22), M('#f4f2ee')); p.position.y = -.1; g.add(p); const r = new THREE.Mesh(new THREE.BoxGeometry(.26, .26, .2), M('#d23a2a')); r.position.y = .1; g.add(r); }
   else if (kind === 'simit') { const t2 = new THREE.Mesh(new THREE.TorusGeometry(.2, .07, 6, 12), M('#b8743a')); t2.rotation.x = Math.PI / 2.3; t2.position.y = .1; g.add(t2); }
   else { const co = new THREE.Mesh(new THREE.ConeGeometry(.12, .34, 8), M('#d9a25a')); co.rotation.x = Math.PI; co.position.y = .05; g.add(co);
     for (const [y, c] of [[.27, '#f4f0e0'], [.43, '#e98aa0']]) { const b = new THREE.Mesh(new THREE.SphereGeometry(.13, 8, 6), M(c)); b.position.y = y; g.add(b); } }
   g.position.set(0, -.95, .12); me.userData.aR.add(g); ACT.hold = g; ACT.holdT = 30; }
 function iceCream() {
   ACT.iceN++; sfx.ding();
-  if (ACT.iceN === 1) { ACT.ice = 2 + Math.floor(Math.random() * 3); say(me, 'bir dondurma alabilir miyim?', 3.9, 2200, 'me'); setTimeout(() => say(ICE, 'tabii güzel kardeşim, buyur!', 4.6, 2400), 900); return; }
+  if (ACT.iceN === 1) { ACT.ice = 2 + Math.floor(Math.random() * 3); sayMe('bir dondurma alabilir miyim?'); setTimeout(() => say(ICE, 'tabii güzel kardeşim, buyur!', 4.6, 2400), 900); return; }
   if (ACT.iceN <= ACT.ice) { say(ICE, pick(['hop! kaçtı.', 'al bakalım... yok yok!', 'külah nerede? burada! yok, burada!', 'çabuk ol, eriyecek...', 'ben vermem, sen alırsın.', 'hadi hadi, bir daha dene!']), 4.6, 2400);
-    setTimeout(() => say(me, pick(['ya abi!', 'bir dakika...', 'yine mi?!', 'hile var.']), 3.9, 1800, 'me'), 1000); return; }
+    setTimeout(() => sayMe(pick(['ya abi!', 'bir dakika...', 'yine mi?!', 'hile var.'])), 1000); return; }
   say(ICE, 'tamam tamam, al bakalım. afiyet olsun!', 4.6, 2600); holdItem('ice'); ACT.iceN = 0; }
-function kiosk(k) { say(me, pick(['bir çay alabilir miyim?', 'abi bir çay.', 'bir simit bir çay lütfen.']), 3.9, 2000, 'me');
+function buy(st) { const u = pick(st.urun); sayMe(pick([`bir kilo ${u} verir misin?`, `${u} kaça abi?`, `şu ${u}dan yarım kilo.`, `abla, ${u} taze mi?`]));
+  setTimeout(() => { say(st.seller, pick(S.pazarCevap).replace('{u}', u), 3.4, 3000); holdItem('poset'); sfx.clink(); }, 1000); }
+function kiosk(k) { sayMe(pick(['bir çay alabilir miyim?', 'abi bir çay.', 'bir simit bir çay lütfen.']));
   const simit = Math.random() < .3;
   setTimeout(() => { say(k, simit ? pick(['simit sıcak, yeni geldi.', 'susamlısından olsun.']) : pick(['tavşan kanı mı, açık mı?', 'çay taze, yeni demledim.', 'şekerin yanında.', 'buyur, ince belli.']), 4.6, 2600); holdItem(simit ? 'simit' : 'cay'); sfx.clink(); }, 1100); }
 function pet(c) { const u = c.userData.s; if (u) { u.wait = Math.max(u.wait, 4); u.tx = c.position.x; u.tz = c.position.z; }
@@ -1118,7 +1309,7 @@ function pet(c) { const u = c.userData.s; if (u) { u.wait = Math.max(u.wait, 4);
   if (Math.random() < .3) setTimeout(() => { say(sino, pick(['...ya ben?', 'kıskandım.', 'hmph.']), 2.2, 2200, 'cat'); sfx.meow(.6); }, 1300); }
 function petSino() { say(sino, pick(['mrrr ♥', 'prr prr', 'miyav ♥', 'kafamı kaşı, evet orası.', 'mama da olur.']), 2.2, 2200, 'cat'); sfx.purr(); setTimeout(() => sfx.meow(.5), 500);
   sino.rotation.y = Math.atan2(me.position.x - sino.position.x, me.position.z - sino.position.z); }
-function sitOn(b) { ACT.sit = b; goal = null; me.position.set(b[0], 0, b[1]); me.rotation.y = 0; if (Math.random() < .5) say(me, pick(['oh be.', 'deniz ne güzel.', 'biraz soluklanayım.']), 3.9, 2000, 'me'); }
+function sitOn(b) { ACT.sit = b; goal = null; me.position.set(b[0], 0, b[1]); me.rotation.y = 0; if (Math.random() < .5) sayMe(pick(['oh be.', 'deniz ne güzel.', 'biraz soluklanayım.'])); }
 function standUp() { if (!ACT.sit) return; ACT.sit = null; me.position.z -= .9; const u = me.userData; u.lL.rotation.x = u.lR.rotation.x = 0; }
 // taş sektirme: kıyıda dur, düğmeye bas; taş denize doğru sekiyor
 const stone = new THREE.Mesh(new THREE.SphereGeometry(.16, 6, 4), M('#8a8580')); stone.scale.y = .45; stone.visible = false; scene.add(stone);
@@ -1133,18 +1324,20 @@ function stoneTick(dt) { const S2 = ACT.stone; if (!S2) return;
   if (S2.u >= 1) { S2.z += S2.hop; ripple(S2.x, S2.z); sfx.plop(S2.i > S2.n ? 1.4 : .9);
     if (S2.i >= S2.n) { stone.visible = false; ACT.stone = null; const n = S2.n;
       const rec = n > ACT.best; if (rec) { ACT.best = n; try { localStorage.setItem('kt-skip', n); } catch (e) {} }
-      say(me, n === 0 ? pick(['cup. battı.', 'taş değil kurşun bu.']) : n + ' kere sekti!' + (rec && n > 1 ? ' rekor!' : ''), 3.9, 2600, 'me');
+      sayMe(n === 0 ? pick(['cup. battı.', 'taş değil kurşun bu.']) : n + ' kere sekti!' + (rec && n > 1 ? ' rekor!' : ''));
       if (n >= 6 && Math.random() < .6) setTimeout(() => say(sino, 'vay be.', 2.2, 1800, 'cat'), 900); return; }
     S2.i++; S2.u = 0; S2.hop *= .74; } }
 function actTick(dt) {
   for (const R of RIP) if (R.t > 0) { R.t -= dt; const k = 1 - R.t / 1.4; R.r.scale.setScalar(1 + k * 3); R.r.material.opacity = .7 * (1 - k); if (R.t <= 0) R.r.visible = false; }
   stoneTick(dt);
-  if (ACT.hold) { ACT.holdT -= dt; if (ACT.holdT <= 0 || CAR.driving) { ACT.hold.parent && ACT.hold.parent.remove(ACT.hold); ACT.hold = null; } }
+  if (ACT.hold) { ACT.holdT -= dt; if (ACT.holdT <= 0 || CAR.v) { ACT.hold.parent && ACT.hold.parent.remove(ACT.hold); ACT.hold = null; } }
   // en yakın etkileşim
   let a = null;
-  if (started && !CAR.driving && !ACT.stone) { const x = me.position.x, z = me.position.z, d = (o) => Math.hypot(o.x - x, o.z - z);
+  if (started && !CAR.v && !CAR.ride && !ACT.stone) { const x = me.position.x, z = me.position.z, d = (o) => Math.hypot(o.x - x, o.z - z);
     if (ACT.sit) a = { l: 'kalk', fn: standUp };
     if (!a) for (const c of cats) if (d(c.position) < 2.8) { a = { l: 'sev', fn: () => pet(c) }; break; }
+    if (!a) for (const st of STALLS) if (Math.hypot(st.front[0] - x, st.front[1] - z) < 2.3) { a = { l: 'alışveriş', fn: () => buy(st) }; break; }
+    if (!a && Math.hypot(x + 46, z - 6) < 9) a = { l: 'slogan at', fn: () => { sayMe(pick(S.eylem)); setTimeout(() => say(pick(PROT), pick(S.eylem), 3.4, 3000), 900); } };
     if (!a && Math.hypot(ICE.position.x - x, ICE.position.z + 1.6 - z) < 3.6) a = { l: 'dondurma', fn: iceCream };
     if (!a) for (const k of KIOSKS) if (Math.hypot(k.position.x - x, k.position.z + 2.4 - z) < 3.6 || Math.hypot(k.position.x - x, k.position.z - 2.4 - z) < 3) { a = { l: 'çay iste', fn: () => kiosk(k) }; break; }
     if (!a) for (const b of BENCHES) if (Math.hypot(b[0] - x, b[1] - z) < 1.9) { a = { l: 'otur', fn: () => sitOn(b) }; break; }
@@ -1153,57 +1346,226 @@ function actTick(dt) {
 }
 $('actBtn').onclick = () => { if (ACT.cur) ACT.cur.fn(); };
 
-// ---------- MAKAM ARACINI SÜRMEK: yaklaş → BİN (telefonda düğme, bilgisayarda F). joystick / WASD ile sür, H korna. İN deyince arabadan inersin,
-// araba orada kalır; park yerine bırakırsan yerine tam oturur. çevrimiçi: herkes arabanın yerini görür, aynı anda tek sürücü.
-const CAR = { driving: false, speed: 0, driver: null, driverName: '', lastMsg: 0, mover: null, sendT: 0, spot: [-7.6, 5.6, -Math.PI / 2] };
-const fwd = (ry) => [Math.cos(ry), -Math.sin(ry)];
-function carFree() { return !CAR.driver || CAR.driver === myId || performance.now() - CAR.lastMsg > 6000; }
-function carCorners(x, z, ry) { const [fx, fz] = fwd(ry), rx = -fz, rz = fx, out = [];
-  for (const a of [-3.1, 0, 3.1]) for (const b of [-1.15, 1.15]) out.push([x + fx * a + rx * b, z + fz * a + rz * b]); return out; }
-function carSend(force) { if (!chan) return; const now = performance.now(); if (!force && now - CAR.sendT < 120) return; CAR.sendT = now;
-  chan.send({ type: 'broadcast', event: 'car', payload: { from: myId, d: CAR.driving ? myId : null, n: player.name, x: +audi.position.x.toFixed(2), z: +audi.position.z.toFixed(2), ry: +audi.rotation.y.toFixed(3) } }); }
-function enterCar() { if (!carFree()) { logLine('', (CAR.driverName || 'biri') + ' şu an makam aracını sürüyor.', true); return; }
-  CAR.driving = true; CAR.speed = 0; CAR.driver = myId; CAR.mover = myId; me.visible = false; sino.visible = false; goal = null; sfx.door && sfx.door();
-  logLine('', 'makam aracına bindin. ' + (touch ? 'joystick ile sür.' : 'w/s gaz-fren, a/d direksiyon, h korna, f in.'), true); carSend(true); carUI(); }
-function exitCar() { if (!CAR.driving) return; CAR.driving = false; CAR.speed = 0;
-  const [sx, sz, sry] = CAR.spot; if (Math.hypot(audi.position.x - sx, audi.position.z - sz) < 4.5) { audi.position.set(sx, 0, sz); audi.rotation.y = sry; logLine('', 'makam aracı park yerine bırakıldı.', true); }
-  const [fx, fz] = fwd(audi.rotation.y); let px = audi.position.x + fz * 2.4, pz = audi.position.z - fx * 2.4;
-  if (blocked(px, pz)) { px = audi.position.x - fz * 2.4; pz = audi.position.z + fx * 2.4; }
-  me.position.set(px, groundY(px, pz), pz); me.visible = true; sino.position.set(px + 1, 0, pz + 1); sino.visible = true; CAR.driver = null; sfx.door && sfx.door(); carSend(true); carUI(); }
-function carUI() { const near = !CAR.driving && Math.hypot(me.position.x - audi.position.x, me.position.z - audi.position.z) < 7.5;
-  const b = $('carBtn'); b.hidden = !(CAR.driving || (near && started)); b.firstChild.textContent = CAR.driving ? 'in' : carFree() ? 'bin' : 'dolu'; $('horn').hidden = !CAR.driving; }
-$('carBtn').onclick = () => (CAR.driving ? exitCar() : enterCar());
-$('horn').onclick = () => { sfx.horn && sfx.horn(); };
-function drive(dt, mx, mz) {
-  const thr = -mz, st = mx;
-  if (thr > .1) CAR.speed = Math.min(17, CAR.speed + 9 * thr * dt * (CAR.speed < 0 ? 2.2 : 1));
-  else if (thr < -.1) CAR.speed = CAR.speed > 0 ? Math.max(0, CAR.speed - 20 * dt) : Math.max(-5.5, CAR.speed - 6 * dt * -thr);
-  else CAR.speed *= Math.max(0, 1 - 1.6 * dt), Math.abs(CAR.speed) < .05 && (CAR.speed = 0);
-  const ry = audi.rotation.y - st * dt * 1.7 * Math.max(-1, Math.min(1, CAR.speed / 5));
-  const [fx, fz] = fwd(ry), nx = audi.position.x + fx * CAR.speed * dt, nz = audi.position.z + fz * CAR.speed * dt;
-  // önündeki yaya/hayvan/çocuk varsa durur (kimseye çarpmaz)
-  const ahead = [nx + fx * Math.sign(CAR.speed || 1) * 3.6, nz + fz * Math.sign(CAR.speed || 1) * 3.6];
-  const hitWalker = [...people, ...kids, ...cats].some((p) => Math.hypot(p.position.x - ahead[0], p.position.z - ahead[1]) < 2) || [...others.values()].some((o) => o.fig.visible && Math.hypot(o.fig.position.x - ahead[0], o.fig.position.z - ahead[1]) < 2);
-  const okAt = (x, z, r) => !carCorners(x, z, r).some(([a, b]) => blocked(a, b, true));
-  const cx = audi.position.x, cz = audi.position.z, cr = audi.rotation.y, stuck = !okAt(cx, cz, cr);
-  if (hitWalker) CAR.speed = 0;
-  else if (stuck || okAt(nx, nz, ry)) { audi.position.x = nx; audi.position.z = nz; audi.rotation.y = ry; }
-  else if (okAt(nx, cz, ry)) { audi.position.x = nx; audi.rotation.y = ry; CAR.speed *= .96; }
-  else if (okAt(cx, nz, ry)) { audi.position.z = nz; audi.rotation.y = ry; CAR.speed *= .96; }
-  else if (okAt(nx, nz, cr)) { audi.position.x = nx; audi.position.z = nz; CAR.speed *= .9; }
-  else {   // duvara dayandı: direksiyon kırılıysa biraz geri kayarak döner (kendiliğinden manevra), değilse hafifçe geri seker
-    const r2 = Math.abs(st) > .2 ? cr - Math.sign(st) * Math.sign(CAR.speed || 1) * dt * 1.4 : cr, [bx, bz] = fwd(cr), sg = Math.sign(CAR.speed || 1);
-    let done = false;
-    for (const back of [0, .15, .35, .6, .9]) { const x = cx - bx * back * sg, z = cz - bz * back * sg; if (okAt(x, z, r2)) { audi.position.x = x; audi.position.z = z; audi.rotation.y = r2; done = true; break; } }
-    CAR.speed = done && Math.abs(st) > .2 ? CAR.speed * .5 : -CAR.speed * .2; }
-  audi.position.y = Math.max(0, H(audi.position.x, audi.position.z)) + (onPier(audi.position.x, audi.position.z) ? .4 : 0);
-  me.position.set(audi.position.x, audi.position.y, audi.position.z); me.rotation.y = audi.rotation.y + Math.PI / 2; sino.position.copy(me.position);
-  carSend(false);
+// ---------- ARAÇLAR: hepsi binilebilir (yaklaş → bin; başkası sürüyorsa → yolcu bin). türkiye'de sık görülen markalar, tr plakalı.
+// trafik ÇEVRE YOLUNDA (sahil yolu + kasabanın etrafı) şeritlerinde döner; aynı şeritteki araçlar arayı korur, önüne biri çıkarsa yavaşlar.
+const VEH = [], carHL = new THREE.MeshBasicMaterial({ color: '#dfe6ee' }), carTL = new THREE.MeshBasicMaterial({ color: '#8a1f22' });
+NIGHT_ON.push(carHL); NIGHT_TAIL.push(carTL);
+const plateCache = {};
+function plateTex(t) { return plateCache[t] || (plateCache[t] = canvasTex(256, 56, (g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.fillStyle = '#123c9c'; g.fillRect(0, 0, 30, h);
+  g.fillStyle = '#fff'; g.font = 'bold 15px Arial'; g.textAlign = 'center'; g.fillText('TR', 15, 44); g.strokeStyle = '#111'; g.lineWidth = 3; g.strokeRect(1.5, 1.5, w - 3, h - 3);
+  g.fillStyle = '#111'; g.font = 'bold 38px Arial'; g.fillText(t, 145, 42); })); }
+const CITY = ['09', '48', '35', '06', '34', '20', '07', '45', '16', '21'], LET = 'ABCDEFGHJKLMNPRSTUVYZ';
+function randPlate() { const n = 1 + Math.floor(rnd() * 3), l = Array.from({ length: n }, () => LET[Math.floor(rnd() * LET.length)]).join('');
+  const d = n === 1 ? 1000 + Math.floor(rnd() * 8999) : n === 2 ? 100 + Math.floor(rnd() * 899) : 10 + Math.floor(rnd() * 89); return pick(CITY) + ' ' + l + ' ' + d; }
+const MODELS = {
+  egea: { name: 'fiat egea', L: 4.5, W: 1.8, prof: 'sedan', cols: ['#f2f2f0', '#9aa0a8', '#c8443a', '#2b2b33', '#e8e4dc'], max: 20, acc: 7.5 },
+  sahin: { name: 'tofaş şahin', L: 4.3, W: 1.66, prof: 'boxy', cols: ['#e8dcc0', '#f2eee6', '#3f5a8a', '#b8443a', '#6a7a5a'], max: 15, acc: 5 },
+  clio: { name: 'renault clio', L: 4.0, W: 1.75, prof: 'hatch', cols: ['#e8823a', '#f2f2f0', '#3f73ad', '#c8443a'], max: 19, acc: 8 },
+  passat: { name: 'volkswagen passat', L: 4.8, W: 1.85, prof: 'sedan', cols: ['#2b2b33', '#9aa0a8', '#f2f2f0'], max: 23, acc: 8.5 },
+  dolmus: { name: 'dolmuş', L: 5.2, W: 2, prof: 'van', cols: ['#f2eee6'], stripe: '#e8c25a', max: 16, acc: 5.5 },
+  lc: { name: 'toyota land cruiser', L: 4.9, W: 2, prof: 'suv', cols: ['#141418'], max: 22, acc: 8 },
+  vito: { name: 'mercedes vito', L: 5.1, W: 1.95, prof: 'van', cols: ['#141418'], max: 19, acc: 7 },
+  golf: { name: 'volkswagen golf', L: 4.3, W: 1.8, prof: 'hatch', cols: ['#f6f6f4'], max: 23, acc: 9 },
+  traktor: { name: 'traktör', L: 3.6, W: 1.9, prof: 'tractor', cols: ['#c8443a', '#3f73ad'], max: 8, acc: 3.2 },
+  bike: { name: 'bisiklet', L: 1.8, W: .7, prof: 'bike', cols: ['#3f7a5a', '#c8443a', '#3f73ad', '#e8c25a'], max: 9, acc: 5 },
+  makam: { name: 'makam aracı', L: 6.6, W: 2.5, max: 25, acc: 9.5 }, polis: { name: 'polis aracı', L: 6.0, W: 2.4, max: 24, acc: 9 }
+};
+function carModel(m, col, plate) {
+  const g = new THREE.Group(), L = m.L, W = m.W, h = L / 2;
+  const add = (geo, mat, x, y, z) => { const o = new THREE.Mesh(geo, typeof mat === 'string' ? M(mat) : mat); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; };
+  const ex = (pts, depth, mat) => { const sh = new THREE.Shape(); pts.forEach((p, i) => i ? sh.lineTo(p[0], p[1]) : sh.moveTo(p[0], p[1])); sh.closePath();
+    const geo = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: false }); geo.translate(0, 0, -depth / 2); return add(geo, mat, 0, 0, 0); };
+  const wheel = (x, z, r, w = .26) => { const t = add(new THREE.CylinderGeometry(r, r, w, 12), '#1b1b1e', x, r, z); t.rotation.x = Math.PI / 2;
+    const rim = add(new THREE.CylinderGeometry(r * .6, r * .6, w + .02, 10), '#b9bec4', x, r, z); rim.rotation.x = Math.PI / 2; };
+  if (m.prof === 'bike') {
+    for (const x of [-.62, .62]) { const t = add(new THREE.TorusGeometry(.36, .05, 5, 14), '#1b1b1e', x, .4, 0); add(new THREE.BoxGeometry(.06, .06, .06), '#999', x, .4, 0); }
+    const bar = (x1, y1, x2, y2) => { const l = Math.hypot(x2 - x1, y2 - y1), b = add(new THREE.BoxGeometry(l, .07, .07), col, (x1 + x2) / 2, (y1 + y2) / 2, 0); b.rotation.z = Math.atan2(y2 - y1, x2 - x1); };
+    bar(-.62, .4, 0, .45); bar(0, .45, .5, .95); bar(-.62, .4, -.15, .95); bar(-.15, .95, .5, .95); bar(0, .45, -.15, .95); bar(.62, .4, .5, .95);
+    add(new THREE.BoxGeometry(.3, .07, .2), '#2b2321', -.18, 1.02, 0); add(new THREE.BoxGeometry(.06, .25, .06), '#555', .5, 1.08, 0); add(new THREE.BoxGeometry(.06, .06, .6), '#2b2321', .5, 1.2, 0);
+    add(new THREE.BoxGeometry(.3, .2, .3), '#c9a26a', .72, .95, 0);                                    // sepet
+    return g;
+  }
+  if (m.prof === 'tractor') {
+    add(new THREE.BoxGeometry(2.2, .9, 1.1), col, .5, 1.0, 0); add(new THREE.BoxGeometry(1.1, 1.2, 1.4), col, -.6, 1.2, 0);
+    add(new THREE.BoxGeometry(.1, 1.3, 1.4), '#2b2321', -1.1, 2.4, 0); for (const s of [-.65, .65]) add(new THREE.BoxGeometry(.08, 1.3, .08), '#2b2321', -.15, 2.4, s);
+    add(new THREE.BoxGeometry(1.2, .08, 1.5), col, -.6, 3.05, 0); add(new THREE.CylinderGeometry(.06, .06, 1, 6), '#2b2321', 1.2, 1.9, .35);
+    for (const s of [-1, 1]) { const b = add(new THREE.CylinderGeometry(.78, .78, .42, 14), '#1b1b1e', -.8, .78, s * .95); b.rotation.x = Math.PI / 2;
+      const r = add(new THREE.CylinderGeometry(.45, .45, .44, 10), '#e8c25a', -.8, .78, s * .95); r.rotation.x = Math.PI / 2;
+      const f = add(new THREE.CylinderGeometry(.42, .42, .28, 12), '#1b1b1e', 1.25, .42, s * .78); f.rotation.x = Math.PI / 2; }
+    add(new THREE.BoxGeometry(.06, .12, .2), carHL, 1.62, 1.15, .35); add(new THREE.BoxGeometry(.06, .12, .2), carHL, 1.62, 1.15, -.35);
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(.52, .12), new THREE.MeshBasicMaterial({ map: plateTex(plate) })); p.position.set(-1.16, .9, 0); p.rotation.y = -Math.PI / 2; g.add(p);
+    return g;
+  }
+  let body, cab, roofY, r = .36;
+  if (m.prof === 'sedan') { body = [[-h, .3], [h, .3], [h + .02, .6], [h - .06, .9], [h - .6, 1.0], [-h + .2, 1.0], [-h, .7]]; cab = [[-h * .62, .99], [-h * .38, 1.5], [h * .12, 1.52], [h * .42, .99]]; roofY = 1.51; }
+  else if (m.prof === 'boxy') { body = [[-h, .3], [h, .3], [h, .95], [-h, .95]]; cab = [[-h * .52, .94], [-h * .44, 1.45], [h * .12, 1.45], [h * .3, .94]]; roofY = 1.45; }
+  else if (m.prof === 'hatch') { body = [[-h, .3], [h, .3], [h + .02, .62], [h - .08, .88], [h - .55, 1.0], [-h + .05, 1.0], [-h, .7]]; cab = [[-h + .12, .99], [-h + .26, 1.5], [h * .18, 1.52], [h * .48, .99]]; roofY = 1.51; }
+  else if (m.prof === 'suv') { body = [[-h, .42], [h, .42], [h + .02, .8], [h - .05, 1.15], [h - .6, 1.25], [-h + .05, 1.25], [-h, .85]]; cab = [[-h + .1, 1.24], [-h + .16, 1.95], [h * .25, 1.97], [h * .5, 1.24]]; roofY = 1.96; r = .44; }
+  else { body = [[-h, .38], [h, .38], [h + .02, .8], [h - .1, 1.15], [h - .6, 1.3], [-h + .02, 1.3], [-h, .9]]; cab = [[-h + .02, 1.28], [-h + .04, 2.05], [h * .5, 2.08], [h - .45, 1.28]]; roofY = 2.06; r = .4; }
+  ex(body, W, col); ex(cab, W - .14, '#273040');
+  const cx0 = (cab[1][0] + cab[2][0]) / 2, cw = cab[2][0] - cab[1][0] + .05; add(new THREE.BoxGeometry(cw, .08, W - .1), col, cx0, roofY + .02, 0);
+  if (m.prof === 'van' || m.prof === 'suv') for (const s of [-1, 1]) add(new THREE.BoxGeometry(.12, roofY - 1.25, .04), col, h * .05, (roofY + 1.25) / 2, s * (W / 2 - .06));
+  if (m.stripe) add(new THREE.BoxGeometry(L + .04, .2, W + .02), m.stripe, 0, .9, 0);
+  const wx = h - .75 * L / 4.4; for (const x of [-wx, wx]) for (const sd of [-1, 1]) wheel(x, sd * (W / 2 - .08), r);
+  for (const sd of [-1, 1]) { add(new THREE.BoxGeometry(.06, .13, .36), carHL, h + .02, m.prof === 'van' || m.prof === 'suv' ? 1.0 : .78, sd * (W / 2 - .32)); add(new THREE.BoxGeometry(.06, .13, .3), carTL, -h - .02, m.prof === 'van' || m.prof === 'suv' ? 1.05 : .84, sd * (W / 2 - .28)); }
+  add(new THREE.BoxGeometry(.05, .2, W * .5), '#1d1d22', h + .02, .55, 0);                                   // ızgara
+  for (const [x, ry, y] of [[h + .04, Math.PI / 2, .5], [-h - .04, -Math.PI / 2, .56]]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(.52, .12), new THREE.MeshBasicMaterial({ map: plateTex(plate) })); p.position.set(x, y, 0); p.rotation.y = ry; g.add(p); }
+  return g;
 }
+const vFree = (v) => !v.driver || v.driver === myId || performance.now() - v.lastMsg > 6000;
+function regVeh(g, m, id, x, z, ry, ai) { g.rotation.order = 'YXZ'; g.position.set(x, Math.max(0, H(x, z)), z); g.rotation.y = ry; if (!g.parent) scene.add(g);
+  const v = { id, g, m, L: m.L, W: m.W, ai, driver: null, dname: '', lastMsg: 0, target: null, mover: null, pas: null }; VEH.push(v); return v; }
+const AUDIV = regVeh(audi, MODELS.makam, 'audi', -7.6, 5.6, -Math.PI / 2), POLV = regVeh(police, MODELS.polis, 'polis', -11.8, 5.6, -Math.PI / 2);
+// trafik (çevre yolunda): fiat egea, tofaş şahin, renault clio, passat, dolmuş
+{ const kinds = ['egea', 'egea', 'sahin', 'clio', 'egea', 'dolmus', 'passat', 'sahin', 'clio', 'egea', 'dolmus', 'egea', 'sahin', 'clio'], n = phone ? 9 : 14;
+  for (let i = 0; i < n; i++) { const m = MODELS[kinds[i]], dir = i % 2 ? -1 : 1, g = carModel(m, pick(m.cols), randPlate());
+    const v = regVeh(g, m, 'tr' + i, 0, 0, 0, { s: (i >> 1) * RING.L / Math.ceil(n / 2) + (dir < 0 ? 40 : 0) + ((Date.now() / 1000 * 8) % RING.L), dir, v: 9.5, cur: 9.5, hint: 0 }); } }
+// makam otoparkı (kaymakamlığın arkası): siyah land cruiser'lar, vito'lar, passat
+{ const y = H(28, -29.5); box(27, .5, 16, '#d2c8b4', 28, y - .42, -29.5, scene); for (let x = 16.6; x <= 40; x += 4.6) { box(.15, .1, 4.6, '#f4efe6', x, y + .08, -25, scene); box(.15, .1, 4.6, '#f4efe6', x, y + .08, -34, scene); }
+  cyl(.06, .06, 1.8, 6, '#8e8a86', 15.5, y, -21.8, scene); box(1.6, .5, .06, '#1e2c52', 15.5, y + 1.5, -21.8, scene);
+  name('makam otoparkı', 'land cruiser, vito, passat · hepsine binilebilir', 28, -29.5, 26, 15, 3);
+  [['lc', 18.9, -25], ['lc', 23.5, -25], ['vito', 28.1, -25], ['lc', 32.7, -25], ['vito', 37.3, -25], ['vito', 18.9, -34], ['lc', 23.5, -34], ['passat', 28.1, -34], ['lc', 32.7, -34], ['vito', 37.3, -34]]
+    .forEach(([k, x, z], i) => regVeh(carModel(MODELS[k], k === 'passat' ? '#141418' : MODELS[k].cols[0], '06 ' + 'BKM'.slice(0, 1 + (i % 3)) + ' ' + (100 + i * 37)), MODELS[k], 'ot' + i, x, z, z > -30 ? -Math.PI / 2 : Math.PI / 2)); }
+// demir ve deniz'in beyaz golf'ü (21 AJG 791): kartal atkısı arka camda, küçük siyah-beyaz bayrak
+const GOLF = regVeh(carModel(MODELS.golf, '#f6f6f4', '21 AJG 791'), MODELS.golf, 'golf', 16.8, 5.4, -Math.PI / 2);
+{ const g = GOLF.g, h = MODELS.golf.L / 2; for (let i = 0; i < 9; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(.12, .1, .17), M(i % 2 ? '#f4f2ee' : '#141416')); b.position.set(-h + .3, 1.04, -.7 + i * .175); g.add(b); }
+  for (const s of [-1, 1]) { const tail = new THREE.Mesh(new THREE.BoxGeometry(.1, .4, .14), M(s < 0 ? '#141416' : '#f4f2ee')); tail.position.set(-h + .32, .82, s * .82); g.add(tail); }
+  const pole = new THREE.Mesh(new THREE.BoxGeometry(.03, .5, .03), M('#888')); pole.position.set(-.3, 1.65, .92); g.add(pole);
+  const fl = new THREE.Mesh(new THREE.PlaneGeometry(.45, .3), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, map: canvasTex(60, 40, (c) => { for (let i = 0; i < 6; i++) { c.fillStyle = i % 2 ? '#fff' : '#111'; c.fillRect(i * 10, 0, 10, 40); } c.fillStyle = '#111'; c.fillRect(22, 12, 16, 16); }) }));
+  fl.position.set(-.53, 1.78, .92); g.add(fl);
+  name('beyaz golf', '21 AJG 791 · demir ile deniz\'in arabası · binilebilir', 16.8, 5.4, 2.4, 4.8, 2.2); }
+// çiftlik traktörü + köy yolunda bir traktör daha
+regVeh(carModel(MODELS.traktor, '#c8443a', '09 TR 412'), MODELS.traktor, 'trk1', 166, -74, 0);
+regVeh(carModel(MODELS.traktor, '#3f73ad', '09 ZT 87'), MODELS.traktor, 'trk2', -128, -40, Math.PI / 2);
+// bisiklet istasyonları (kordon): her birinde 3 bisiklet
+const BIKES = [];
+for (const [x0, z0] of [[-26, 25.9], [34, 25.9], [110, 25.9]]) { box(3.4, .5, .12, '#5a5a62', x0 + 1, 0, z0 + .55, scene); name('bisiklet', 'yaklaş, bisiklete bin', x0 + 1, z0, 4, 2, 2);
+  for (let i = 0; i < 3; i++) BIKES.push(regVeh(carModel(MODELS.bike, pick(MODELS.bike.cols), ''), MODELS.bike, 'bk' + x0 + i, x0 + i * 1, z0, -Math.PI / 2)); }
+
+// ---------- SÜRMEK: joystick / WASD (w gaz, s fren-geri, a/d direksiyon), H korna, F in-bin. kamera araba arkasına geçer. hız göstergesi.
+const CAR = { v: null, driving: false, ride: null, near: null, speed: 0, st: 0, acc: 0, sendT: 0, save: null, spot: [-7.6, 5.6, -Math.PI / 2] };
+const fwd = (ry) => [Math.cos(ry), -Math.sin(ry)];
+function carCorners(x, z, ry, v) { const [fx, fz] = fwd(ry), rx = -fz, rz = fx, out = [], a0 = v.L / 2 - .15, b0 = v.W / 2 - .08;
+  for (const a of v.m.prof === 'bike' ? [-a0, a0] : [-a0, 0, a0]) for (const b of [-b0, b0]) out.push([x + fx * a + rx * b, z + fz * a + rz * b]); return out; }
+function carSend(v, force) { if (!chan || !v) return; const now = performance.now(); if (!force && now - CAR.sendT < 120) return; CAR.sendT = now;
+  chan.send({ type: 'broadcast', event: 'car', payload: { from: myId, vid: v.id, d: v === CAR.v && CAR.driving ? myId : null, n: player.name, x: +v.g.position.x.toFixed(2), z: +v.g.position.z.toFixed(2), ry: +v.g.rotation.y.toFixed(3) } }); }
+function nearVeh() { let best = null, bd = 1e9; for (const v of VEH) { const d = Math.hypot(me.position.x - v.g.position.x, me.position.z - v.g.position.z) - v.L / 2; if (d < 2.6 && d < bd) { bd = d; best = v; } } return best; }
+const ENG = { o: null, g: null };
+function engineOn() { if (!SND.ctx || ENG.o) return; const c = SND.ctx; ENG.o = c.createOscillator(); ENG.o.type = 'sawtooth'; const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 320;
+  ENG.g = c.createGain(); ENG.g.gain.value = 0; ENG.o.connect(f); f.connect(ENG.g); ENG.g.connect(SND.master); ENG.o.frequency.value = 40; ENG.o.start(); }
+function engineOff() { if (!ENG.o) return; try { ENG.o.stop(); } catch (e) {} ENG.o.disconnect(); ENG.o = null; }
+function camDrive(on, bike) { if (on) { CAR.save = { pitch: view.pitch, distT: view.distT }; view.pitch = bike ? .5 : .3; view.distT = bike ? 22 : 27; }
+  else if (CAR.save) { view.pitch = CAR.save.pitch; view.distT = CAR.save.distT; CAR.save = null; } }
+function enterCar(v = CAR.near) { if (!v) return; if (CAR.v || CAR.ride) return;
+  if (!vFree(v)) { if (v.m.prof !== 'bike' && !v.pas) return rideCar(v); logLine('', (v.dname || 'biri') + ' şu an ' + v.m.name + ' sürüyor.', true); return; }
+  if (ACT.sit) standUp(); CAR.v = v; CAR.driving = true; CAR.speed = 0; CAR.st = 0; v.ai = null; v.target = null; v.driver = myId; v.mover = myId; goal = null;
+  const bike = v.m.prof === 'bike'; me.visible = bike; sino.visible = bike; sfx.door && !bike && sfx.door(); camDrive(true, bike); if (!bike) engineOn(); $('speedo').hidden = false;
+  logLine('', 'bindin: ' + v.m.name + '. ' + (touch ? 'joystick ile sür.' : 'w gaz, s fren, a/d direksiyon, h korna, f in.'), true); carSend(v, true); carUI(); }
+function exitCar() { const v = CAR.v; if (!v) return; CAR.driving = false; CAR.speed = 0; v.driver = null; engineOff(); camDrive(false); $('speedo').hidden = true;
+  if (v === AUDIV) { const [sx, sz, sry] = CAR.spot; if (Math.hypot(audi.position.x - sx, audi.position.z - sz) < 4.5) { audi.position.set(sx, 0, sz); audi.rotation.y = sry; logLine('', 'makam aracı park yerine bırakıldı.', true); } }
+  v.g.rotation.x = v.g.rotation.z = 0; const [fx, fz] = fwd(v.g.rotation.y), off = v.W / 2 + 1.3; let px = v.g.position.x + fz * off, pz = v.g.position.z - fx * off;
+  if (blocked(px, pz)) { px = v.g.position.x - fz * off; pz = v.g.position.z + fx * off; }
+  CAR.v = null; me.position.set(px, groundY(px, pz), pz); me.visible = true; sino.position.set(px + 1, 0, pz + 1); sino.visible = true; sfx.door && v.m.prof !== 'bike' && sfx.door(); carSend(v, true); carUI(); }
+function rideCar(v) { CAR.ride = v; me.visible = false; sino.visible = false; goal = null; camDrive(true, false); logLine('', 'yolcusun: ' + v.m.name + ' · şoför ' + (v.dname || 'arkadaşın'), true); lastPos.t = -1e9; carUI(); }
+function unride() { const v = CAR.ride; if (!v) return; CAR.ride = null; camDrive(false); const [fx, fz] = fwd(v.g.rotation.y); let px = v.g.position.x - fz * (v.W / 2 + 1.3), pz = v.g.position.z + fx * (v.W / 2 + 1.3);
+  if (blocked(px, pz)) { px = v.g.position.x + fz * (v.W / 2 + 1.3); pz = v.g.position.z - fx * (v.W / 2 + 1.3); }
+  me.position.set(px, groundY(px, pz), pz); me.visible = true; sino.position.set(px + 1, 0, pz + 1); sino.visible = true; lastPos.t = -1e9; carUI(); }
+function carUI() { const b = $('carBtn'); let label = '';
+  if (CAR.v) label = 'in'; else if (CAR.ride) label = 'in';
+  else if (started) { const v = nearVeh(); CAR.near = v; if (v) label = vFree(v) ? (v.m.prof === 'bike' ? 'bisiklete bin' : 'bin') : (v.m.prof !== 'bike' && !v.pas ? 'yolcu bin' : 'dolu'); }
+  b.hidden = !label; if (label && b.firstChild.textContent !== label) b.firstChild.textContent = label; $('horn').hidden = !CAR.driving;
+  const call = started && player.kaymakam && !CAR.v && !CAR.ride && vFree(AUDIV) && Math.hypot(me.position.x - audi.position.x, me.position.z - audi.position.z) > 14; $('callCar').hidden = !call; }
+$('carBtn').onclick = () => (CAR.v ? exitCar() : CAR.ride ? unride() : enterCar());
+$('horn').onclick = () => { CAR.v && CAR.v.m.prof === 'bike' ? sfx.bell() : sfx.horn(); };
+// kaymakam: makam aracını yanına çağırır (sadece kaymakamken)
+$('callCar').onclick = () => { if (!player.kaymakam || !vFree(AUDIV)) return; const fy = me.rotation.y, mfx = Math.sin(fy), mfz = Math.cos(fy), ry = Math.atan2(-mfz, mfx);
+  for (const r of [4.2, 5.5, 7, 9]) for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6, x = me.position.x + Math.cos(a) * r, z = me.position.z + Math.sin(a) * r;
+    if (carCorners(x, z, ry, AUDIV).some(([p, q]) => blocked(p, q, true)) || blocked(x, z, true)) continue;
+    audi.position.set(x, Math.max(0, H(x, z)), z); audi.rotation.y = ry; AUDIV.ai = null; AUDIV.target = null; AUDIV.mover = myId; ESC.trail.length = 0;
+    const [ffx, ffz] = fwd(ry), px = x - ffx * 13, pz = z - ffz * 13; if (!carCorners(px, pz, ry, POLV).some(([p, q]) => blocked(p, q, true))) { police.position.set(px, Math.max(0, H(px, pz)), pz); police.rotation.y = ry; carSend(POLV, true); }
+    sfx.horn(); logLine('', 'makam aracı geldi. kapıyı şoför açtı.', true); carSend(AUDIV, true); return; }
+  logLine('', 'burası dar, araç yanaşamadı. biraz açık bir yere geç.', true); };
+function drive(dt, mx, mz) {
+  const v = CAR.v, g = v.g, m = v.m, thr = -mz, bike = m.prof === 'bike', sp0 = CAR.speed;
+  CAR.st += (mx - CAR.st) * Math.min(1, dt * 7);
+  if (thr > .1) { if (CAR.speed < 0) CAR.speed = Math.min(0, CAR.speed + 18 * dt); else { const cap = m.max * Math.max(.35, thr); CAR.speed = CAR.speed > cap ? CAR.speed - 4 * dt : CAR.speed + m.acc * thr * dt * (1 - .55 * CAR.speed / m.max); } }
+  else if (thr < -.1) CAR.speed = CAR.speed > .3 ? Math.max(0, CAR.speed - 19 * dt) : Math.max(-m.max * .3, CAR.speed - m.acc * .7 * dt * -thr);
+  else { CAR.speed -= Math.sign(CAR.speed) * Math.min(Math.abs(CAR.speed), (1 + Math.abs(CAR.speed) * .12) * dt); }
+  const sa = Math.abs(CAR.speed), rate = (bike ? 2.3 : 1.85) * Math.min(1, sa / 3.5) * (1 - .5 * Math.min(1, sa / m.max));
+  const ry = g.rotation.y - CAR.st * dt * rate * Math.sign(CAR.speed || 1);
+  const [fx, fz] = fwd(ry), nx = g.position.x + fx * CAR.speed * dt, nz = g.position.z + fz * CAR.speed * dt;
+  const ahead = [nx + fx * Math.sign(CAR.speed || 1) * (v.L / 2 + .6), nz + fz * Math.sign(CAR.speed || 1) * (v.L / 2 + .6)];
+  const hitWalker = sa > .2 && ([...people, ...kids, ...cats, ...NPCS.map((n) => n.fig)].some((p) => p.visible !== false && Math.hypot(p.position.x - ahead[0], p.position.z - ahead[1]) < 1.6) || [...others.values()].some((o) => o.fig.visible && Math.hypot(o.fig.position.x - ahead[0], o.fig.position.z - ahead[1]) < 1.6));
+  const okAt = (x, z, r) => !carCorners(x, z, r, v).some(([a, b]) => blocked(a, b, true));
+  const cx = g.position.x, cz = g.position.z, cr = g.rotation.y, stuck = !okAt(cx, cz, cr);
+  if (hitWalker) { CAR.speed = 0; if (!drive.honk || performance.now() - drive.honk > 2500) { drive.honk = performance.now(); bike ? sfx.bell() : sfx.horn(); } }
+  else if (stuck || okAt(nx, nz, ry)) { g.position.x = nx; g.position.z = nz; g.rotation.y = ry; }
+  else if (okAt(nx, cz, ry)) { g.position.x = nx; g.rotation.y = ry; CAR.speed *= .97; }
+  else if (okAt(cx, nz, ry)) { g.position.z = nz; g.rotation.y = ry; CAR.speed *= .97; }
+  else if (okAt(nx, nz, cr)) { g.position.x = nx; g.position.z = nz; CAR.speed *= .92; }
+  else { const r2 = Math.abs(CAR.st) > .2 ? cr - Math.sign(CAR.st) * Math.sign(CAR.speed || 1) * dt * 1.5 : cr, [bx, bz] = fwd(cr), sg = Math.sign(CAR.speed || 1); let done = false;
+    for (const back of [0, .15, .35, .6, .9]) { const x = cx - bx * back * sg, z = cz - bz * back * sg; if (okAt(x, z, r2)) { g.position.x = x; g.position.z = z; g.rotation.y = r2; done = true; break; } }
+    CAR.speed = done && Math.abs(CAR.st) > .2 ? CAR.speed * .5 : -CAR.speed * .2; }
+  g.position.y = Math.max(0, H(g.position.x, g.position.z)) + (onPier(g.position.x, g.position.z) ? .4 : 0);
+  CAR.acc += ((CAR.speed - sp0) / Math.max(dt, 1e-3) - CAR.acc) * Math.min(1, dt * 6);
+  g.rotation.x = bike ? -CAR.st * .3 * Math.min(1, sa / 4) : -CAR.st * .045 * Math.min(1, sa / m.max * 2);                     // virajda yatma
+  g.rotation.z = bike ? 0 : THREE.MathUtils.clamp(-CAR.acc * .006, -.05, .05);                                                 // gaz/frende baş kaldırma
+  me.position.set(g.position.x, g.position.y - (bike ? .42 : 0), g.position.z); me.rotation.y = g.rotation.y + Math.PI / 2; if (!bike) sino.position.copy(me.position);
+  if (bike) { const u = me.userData, ph = performance.now() / 1000 * (2 + sa * 1.4); u.lL.rotation.x = -1.1 + Math.sin(ph) * .5; u.lR.rotation.x = -1.1 - Math.sin(ph) * .5; u.aL.rotation.x = u.aR.rotation.x = -1.05; }
+  if (ENG.o && SND.ctx) { const tt = SND.ctx.currentTime; ENG.o.frequency.setTargetAtTime(34 + sa * 4.2 + Math.max(0, thr) * 12, tt, .06); ENG.g.gain.setTargetAtTime(SND.on ? .05 + .04 * Math.max(0, thr) : 0, tt, .1); }
+  const kmh = Math.round(sa * 3.6); if (drive.k !== kmh) { drive.k = kmh; $('speedo').firstChild.textContent = kmh; }
+  carSend(v, false);
+}
+// trafik + başkalarının sürdüğü araçlar (yumuşak takip)
+function vehTick(dt) {
+  const ais = VEH.filter((v) => v.ai), L = RING.L, obs = [];
+  if (me.visible || CAR.v) obs.push(CAR.v ? CAR.v.g.position : me.position);
+  for (const o of others.values()) obs.push(o.fig.position);
+  for (const v of VEH) if (!v.ai) obs.push(v.g.position);
+  for (const p of people) if (p.position.z > 12 && p.position.z < 23) obs.push(p.position);
+  for (const v of ais) { const a = v.ai, [fx, fz] = fwd(v.g.rotation.y); let lim = a.v;
+    for (const o of ais) if (o !== v && o.ai.dir === a.dir) { let d = ((((o.ai.s - a.s) * a.dir) % L) + L) % L; const need = v.L / 2 + o.L / 2 + 2.2; if (d < need + 10) lim = Math.min(lim, Math.max(0, d - need) * .9); }
+    for (const p of obs) { const dx = p.x - v.g.position.x, dz = p.z - v.g.position.z; if (Math.abs(dx) > 16 || Math.abs(dz) > 16) continue;
+      const fd = dx * fx + dz * fz, lat = Math.abs(-dx * fz + dz * fx); if (fd > 0 && fd < v.L / 2 + 9 && lat < 1.9) lim = Math.min(lim, Math.max(0, fd - v.L / 2 - 2.2) * .9); }
+    a.cur += (lim - a.cur) * Math.min(1, dt * (lim < a.cur ? 5 : 1.1)); a.s += a.dir * a.cur * dt;
+    const [cx, cz, tx, tz, i] = ringAt(a.s, a.hint); a.hint = i; const ffx = tx * a.dir, ffz = tz * a.dir, x = cx - ffz * 1.75, z = cz + ffx * 1.75;
+    v.g.position.set(x, Math.max(0, H(x, z)), z); let want = Math.atan2(-ffz, ffx), d = want - v.g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); v.g.rotation.y += d * Math.min(1, dt * 8); }
+  for (const v of VEH) if (v !== CAR.v && v.target && !v.ai) { const [tx, tz, tr] = v.target, k2 = Math.min(1, dt * 8), g = v.g; g.position.x += (tx - g.position.x) * k2; g.position.z += (tz - g.position.z) * k2;
+    let d = tr - g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); g.rotation.y += d * k2; g.position.y = Math.max(0, H(g.position.x, g.position.z)) + (onPier(g.position.x, g.position.z) ? .4 : 0); }
+}
+
+// ---------- KASABANIN TANIDIK YÜZLERİ (kullanıcının yakınları, sadece benzetme): yiğit'in annesi, delal hoca (köyün ingilizce öğretmeni), demir ve deniz (beşiktaşlı, beyaz golf'ün sahipleri)
+const NPCS = [];
+function npc(fig, name, path, sp, lines, opt = {}) { fig.scale.setScalar(1.3); const tg = document.createElement('div'); tg.className = 'nametag npc'; tg.textContent = name; document.body.append(tg);
+  const n = Object.assign({ fig, name, tg, path, sp, s: Math.random() * 10, lines, t: 3 + Math.random() * 6, pause: 0 }, opt); fig.position.set(path[0][0], groundAt(path[0][0], path[0][1]), path[0][1]); fig.userData.greet = -99; NPCS.push(n); return n; }
+const ANNE = npc(anneFig(), "yiğit'in annesi", [[-14, -1.5], [13.5, -1.5], [14.8, 4.5], [13.5, 11], [-14, 11], [-15, 4.5]], 1.6, () => S.anne);
+const DELAL = npc(delalFig(), 'delal hoca', [[62, -26], [80, -26], [80, -19], [62, -19]], 1.6, () => S.delalNpc);
+const DEMIR = npc(demirFig(), 'demir', [[19.6, 4.1]], 0, () => S.demirDeniz, { face: [19.6, 6.8] });
+const DENIZ = npc(denizFig(), 'deniz', [[19.6, 6.8]], 0, () => S.demirDeniz, { face: [19.6, 4.1] });
+const DD = { t: 8, conv: null, i: 0 };
+function npcTick(dt, t) {
+  const hideDelal = player.delal || [...others.values()].some((o) => o.p.delal); DELAL.fig.visible = !hideDelal;
+  for (const n of NPCS) { const f = n.fig;
+    if (n.path.length > 1 && n.pause <= 0) { const P = n.path; let tot = 0; const seg = []; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); seg.push([a, b, l]); tot += l; }
+      n.s = (n.s + n.sp * dt) % tot; let s2 = n.s; for (const [a, b, l] of seg) { if (s2 <= l) { const k = s2 / l, x = a[0] + (b[0] - a[0]) * k, z = a[1] + (b[1] - a[1]) * k; f.position.set(x, groundAt(x, z), z); f.rotation.y = Math.atan2(b[0] - a[0], b[1] - a[1]); break; } s2 -= l; }
+      swing(f, Math.sin(t * 7 + n.s) * .5); if (Math.random() < dt * .03) n.pause = 3 + Math.random() * 5; }
+    else { n.pause -= dt; swing(f, 0); if (n.face) f.rotation.y = Math.atan2(n.face[0] - f.position.x, n.face[1] - f.position.z); }
+    const d = Math.hypot(f.position.x - me.position.x, f.position.z - me.position.z); n.t -= dt;
+    if (started && f.visible && d < 9 && n.t <= 0) { n.t = 11 + Math.random() * 8; const L = n.lines(); if (L && L.length) { const txt = fill(pick(L)); say(f, txt, 3.4, 4200, 'npc'); if (n === ANNE || n === DELAL) f.rotation.y = Math.atan2(me.position.x - f.position.x, me.position.z - f.position.z); } }
+    const sp = f.visible && d < 26 && !bubs.some((b) => b.obj === f) ? toScreen(f, 3.5) : null; if (sp) { n.tg.style.display = ''; n.tg.style.transform = `translate(${sp[0]}px, ${sp[1]}px) translate(-50%, -100%)`; } else n.tg.style.display = 'none'; }
+  // demir ile deniz kendi aralarında (beşiktaş, golf, maç)
+  DD.t -= dt; if (DD.t <= 0 && Math.hypot(DEMIR.fig.position.x - me.position.x, DEMIR.fig.position.z - me.position.z) < 30) {
+    if (!DD.conv || DD.i >= DD.conv.length) { DD.conv = pick(S.ddSohbet || [['kartal gol gol gol!', 'beşiktaş!']]); DD.i = 0; }
+    say(DD.i % 2 ? DENIZ.fig : DEMIR.fig, DD.conv[DD.i], 3.4, 3600, 'npc'); DD.i++; DD.t = DD.i >= DD.conv.length ? 14 + Math.random() * 10 : 3.8; }
+}
+// başkalarının etkileşimleri: kendi balonlarım (cevaplarım, çay, dondurma, taş...) ve bana selam veren vatandaşın sözü diğer oyunculara da gider
+function sayMe(text, cls = 'me') { say(me, text, 3.9, 3200, cls); if (chan && Date.now() - (sayMe.t || 0) > 500) { sayMe.t = Date.now(); chan.send({ type: 'broadcast', event: 'say', payload: { id: myId, text } }); } }
+function npcSaid(text) { if (chan) chan.send({ type: 'broadcast', event: 'npc', payload: { id: myId, text } }); }
 
 // ---------- POLİS ESKORTU: makam aracı park yerinden ayrılınca polis arkasından, aynı yoldan ~16 m geride gelir. araç park yerine dönünce polis de yerine döner.
 const ESC = { trail: [], home: [-11.8, 5.6, -Math.PI / 2], spot: [-7.6, 5.6], last: new THREE.Vector3(-7.6, 0, 5.6), spd: 0 }, GAP = 16;
 function escortTick(dt) {
+  if (CAR.v === POLV || CAR.ride === POLV || (POLV.driver && performance.now() - POLV.lastMsg < 6000)) return;
   const ap = audi.position, mv = Math.hypot(ap.x - ESC.last.x, ap.z - ESC.last.z); ESC.last.copy(ap);
   ESC.spd += (Math.min(40, mv / Math.max(dt, 1e-3)) - ESC.spd) * Math.min(1, dt * 5);
   const parked = Math.hypot(ap.x - ESC.spot[0], ap.z - ESC.spot[1]) < 1.2, T = ESC.trail;
@@ -1270,21 +1632,21 @@ cv.addEventListener('pointermove', (e) => {
   const p = ptrs.get(e.pointerId);
   if (!p) { if (!touch) { setNdc(e); const o = hitNamed(); if (o) showTip(o, e.clientX, e.clientY, 99999); else if (tipT > 9999) { tip.style.display = 'none'; tipT = 0; } } return; }
   const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
-  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch0) view.distT = THREE.MathUtils.clamp(dist0 * pinch0 / d, 35, 300); dragged = true; return; }
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch0) view.distT = THREE.MathUtils.clamp(dist0 * pinch0 / d, 10, 300); dragged = true; return; }
   if (Math.hypot(p.x - p.x0, p.y - p.y0) > (touch ? 14 : 7)) dragged = true;
   if (dragged) { const a = -dx / innerWidth * Math.PI * 1.4; view.yaw += a; view.yawT += a; view.lookT = 2.5;
-    view.pitch = THREE.MathUtils.clamp(view.pitch + dy / innerHeight * 1.2, .45, 1.25); }
+    view.pitch = THREE.MathUtils.clamp(view.pitch + dy / innerHeight * 1.2, .1, 1.25); }
 });
 cv.addEventListener('pointerup', (e) => {
   const was = ptrs.size; ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch0 = 0;
   if (dragged || was > 1) return;
   setNdc(e);
-  if (started && !CAR.driving && sino.visible) { const sb = new THREE.Box3().setFromObject(sino).expandByScalar(.8); if (ray.ray.intersectsBox(sb)) { petSino(); return; } }
+  if (started && !CAR.v && sino.visible) { const sb = new THREE.Box3().setFromObject(sino).expandByScalar(.8); if (ray.ray.intersectsBox(sb)) { petSino(); return; } }
   const o = hitNamed(); if (o) showTip(o, e.clientX, e.clientY, 2200);
   const hit = ray.intersectObject(GROUND)[0]; if (hit) { goal = hit.point.clone(); view.pan.set(0, 0, 0); }
 });
 cv.addEventListener('pointercancel', (e) => { ptrs.delete(e.pointerId); pinch0 = 0; });
-cv.addEventListener('wheel', (e) => { e.preventDefault(); view.distT = THREE.MathUtils.clamp(view.distT * (e.deltaY > 0 ? 1.12 : .89), 35, 300); }, { passive: false });
+cv.addEventListener('wheel', (e) => { e.preventDefault(); view.distT = THREE.MathUtils.clamp(view.distT * (e.deltaY > 0 ? 1.12 : .89), 10, 300); }, { passive: false });
 const keys = {};
 document.addEventListener('gesturestart', (e) => e.preventDefault()); document.addEventListener('gesturechange', (e) => e.preventDefault());
 document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
@@ -1294,16 +1656,15 @@ document.addEventListener('touchend', (e) => { const now = Date.now(), el = e.ta
   if (now - lastTouchEnd < 380 && !(el.closest && el.closest('input, .panel input'))) { e.preventDefault(); const b = el.closest && el.closest('button'); if (b) b.click(); }
   lastTouchEnd = now; }, { passive: false });
 addEventListener('keydown', (e) => { const k = e.key.toLowerCase(); if (chatOpen || !started) return;
-  if (k === 'tab') { e.preventDefault(); $('who').click(); return; } if (k === 'm') { toggleSound(); return; } if (k === 'n') { setNight(!DN.night); return; } if (k === 'enter') { e.preventDefault(); openChat(); return; } if (k === 'f') { if (!$('carBtn').hidden) $('carBtn').click(); else if (!$('actBtn').hidden) $('actBtn').click(); return; } if (k === 'h' && CAR.driving) { sfx.horn(); return; }
+  if (k === 'tab') { e.preventDefault(); $('who').click(); return; } if (k === 'm') { toggleSound(); return; } if (k === 'n') { setNight(!DN.night); return; } if (k === 'b') { $('wx').click(); return; } if (k === 'enter') { e.preventDefault(); openChat(); return; } if (k === 'f') { if (!$('carBtn').hidden) $('carBtn').click(); else if (!$('actBtn').hidden) $('actBtn').click(); return; } if (k === 'h' && CAR.driving) { sfx.horn(); return; }
   keys[k] = true; if (k === 'q') turn(-1); if (k === 'e') turn(1); if (k === ' ') { $('me').click(); e.preventDefault(); } });
 addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
 
 // ---------- hareket + çarpışma ----------
 const onPier = (x, z) => x > PIER_X - 1.8 && x < PIER_X + 1.8 && z > zp - 6 && z < zp + 29;
 const inCar = (car, x, z, L = 3.4, W = 1.5) => { const [fx, fz] = fwd(car.rotation.y), dx = x - car.position.x, dz = z - car.position.z; return Math.abs(dx * fx + dz * fz) < L && Math.abs(-dx * fz + dz * fx) < W; };
-const blocked = (x, z, self) => { if (!self && !CAR.driving && inCar(audi, x, z)) return true; if (!self && inCar(police, x, z, 3.2)) return true;
-  if (onPier(x, z)) return false; if (z > zc(x) - .5 || z < -112 || Math.abs(x) > 200) return true;
-  if (z > 14 && z < 22) for (const cr of cars) { const hw = (cr.children[0] ? cr.children[0].geometry.parameters.width : 4) / 2 + .5; if (Math.abs(x - cr.position.x) < hw && Math.abs(z - cr.position.z) < 1.5) return true; }
+const blocked = (x, z, self) => { for (const v of VEH) { if (v === CAR.v || v === CAR.ride) continue; const g = v.g.position; if (Math.abs(x - g.x) > 4 || Math.abs(z - g.z) > 4) continue; if (inCar(v.g, x, z, v.L / 2 + (self ? 0 : .15), v.W / 2 + (self ? 0 : .15))) return true; }
+  if (onPier(x, z)) return false; if (z > zc(x) - .5 || z < -114 || Math.abs(x) > 215) return true;
   for (const o of OBB) { if (x < o[6] - .3 || x > o[7] + .3 || z < o[8] - .3 || z > o[9] + .3) continue;
     const dx = x - o[0], dz = z - o[1], lx = dx * o[4] - dz * o[5], lz = dx * o[5] + dz * o[4]; if (Math.abs(lx) < o[2] + .3 && Math.abs(lz) < o[3] + .3) return true; }
   return false; };
@@ -1315,6 +1676,14 @@ function place(x, z) {
   return zz.find((q) => q[1])[0];
 }
 let lastPlace = '';
+
+// ---------- yürüme hedefi: noktalı patika ----------
+const DOTS = new THREE.InstancedMesh(new THREE.BoxGeometry(.32, .05, .32), GLOW('#fff3c4'), 48); DOTS.count = 0; scene.add(DOTS);
+const RINGM = new THREE.Mesh(new THREE.TorusGeometry(.8, .09, 4, 20).rotateX(Math.PI / 2), GLOW('#fff3c4')); RINGM.visible = false; scene.add(RINGM);
+function pathTick(t) { if (!goal || CAR.v || CAR.ride) { DOTS.count = 0; RINGM.visible = false; return; }
+  const dx = goal.x - me.position.x, dz = goal.z - me.position.z, d = Math.hypot(dx, dz), n = Math.min(48, Math.floor(d / 1.1)), off = (t * 1.6) % 1.1;
+  for (let i = 0; i < n; i++) { const k = (1 + i * 1.1 + off) / d; if (k > 1) { DOTS.count = i; break; } const x = me.position.x + dx * k, z = me.position.z + dz * k; mtx.makeTranslation(x, groundY(x, z) + .08, z); DOTS.setMatrixAt(i, mtx); DOTS.count = i + 1; }
+  DOTS.instanceMatrix.needsUpdate = true; RINGM.visible = true; RINGM.position.set(goal.x, groundY(goal.x, goal.z) + .1, goal.z); RINGM.scale.setScalar(1 + Math.sin(t * 5) * .12); }
 
 // ---------- döngü ----------
 const clock = new THREE.Clock(), v3 = new THREE.Vector3(), mtx = new THREE.Matrix4(), q0 = new THREE.Quaternion(), sc = new THREE.Vector3();
@@ -1331,21 +1700,24 @@ function frame(now = 0) {
   if (ACT.sit && (mx || mz || goal)) standUp();
   const s = Math.sin(view.yaw), c = Math.cos(view.yaw);
   let vx = 0, vz = 0;
+  RUN.now = started && !CAR.v && !CAR.ride && (keys.shift || RUN.on || Math.hypot(joy.x, joy.y) > .97);
   if (CAR.driving) { drive(dt, mx, mz); mx = mz = 0; goal = null; }
+  if (CAR.ride) { me.position.copy(CAR.ride.g.position); sino.position.copy(me.position); mx = mz = 0; goal = null; }
   let spd = 1;
   if (mx || mz) { const l = Math.hypot(mx, mz); spd = Math.min(1, l); vx = (mx * c + mz * s) / l; vz = (-mx * s + mz * c) / l; goal = null; }
   else if (goal) { const dx = goal.x - me.position.x, dz = goal.z - me.position.z, l = Math.hypot(dx, dz); if (l < .4) goal = null; else { vx = dx / l; vz = dz / l; } }
   if (vx || vz) {
-    const SP = 10 * Math.max(.35, spd), nx = me.position.x + vx * SP * dt, nz = me.position.z + vz * SP * dt; let ok = false;
+    const SP = (RUN.now ? 17 : 10) * Math.max(.35, spd), nx = me.position.x + vx * SP * dt, nz = me.position.z + vz * SP * dt; let ok = false;
     const st = SP * dt, cx = me.position.x, cz = me.position.z;
     if (blocked(cx, cz) || !blocked(nx, nz)) { me.position.x = nx; me.position.z = nz; ok = true; }
     else { for (const a of [.5, -.5, 1, -1, 1.4, -1.4]) { const ca = Math.cos(a), sa = Math.sin(a), ux = vx * ca - vz * sa, uz = vx * sa + vz * ca, tx = cx + ux * st, tz = cz + uz * st;
       if (!blocked(tx, tz)) { me.position.x = tx; me.position.z = tz; ok = true; break; } } }
     if (!ok) { stuckT += dt; if (stuckT > .35) goal = null; } else stuckT = 0;
-    me.rotation.y = Math.atan2(vx, vz); const ph0 = Math.sin(walkPh); walkPh += dt * 11 * Math.max(.6, spd); swing(me, Math.sin(walkPh) * .6);
+    me.rotation.y = Math.atan2(vx, vz); const ph0 = Math.sin(walkPh); walkPh += dt * (RUN.now ? 16 : 11) * Math.max(.6, spd); swing(me, Math.sin(walkPh) * (RUN.now ? .95 : .6));
     if (Math.sign(ph0) !== Math.sign(Math.sin(walkPh))) sfx.step(surfaceAt(me.position.x, me.position.z));
-  } else swing(me, 0);
-  if (!CAR.driving) me.position.y = groundY(me.position.x, me.position.z);
+  } else if (!(CAR.v && CAR.v.m.prof === 'bike')) swing(me, 0);
+  if (!CAR.v && !CAR.ride) me.position.y = groundY(me.position.x, me.position.z);
+  pathTick(t); perfTick(t);
   if (ACT.sit) { const u = me.userData; u.lL.rotation.x = u.lR.rotation.x = -1.45; me.position.y = groundY(me.position.x, me.position.z) - .62; }
   if (ACT.hold) me.userData.aR.rotation.x = -1.0;
   actTick(dt);
@@ -1353,16 +1725,17 @@ function frame(now = 0) {
   marker.visible = !started; marker.position.set(me.position.x, me.position.y + 5.2 + Math.sin(t * 3) * .3, me.position.z); marker.rotation.y = t * 2;
   const bx = me.position.x - Math.sin(me.rotation.y) * 2.4 + Math.cos(me.rotation.y) * 1.4, bz = me.position.z - Math.cos(me.rotation.y) * 2.4 - Math.sin(me.rotation.y) * 1.4;
   const sdx = bx - sino.position.x, sdz = bz - sino.position.z, sl = Math.hypot(sdx, sdz);
-  if (sl > .3) { const sp = Math.min(sl * 2.6, 13) * dt; sino.position.x += sdx / sl * sp; sino.position.z += sdz / sl * sp; sino.rotation.y = Math.atan2(sdx, sdz); }
+  if (sl > .3) { const sp = Math.min(sl * 2.8, 21) * dt; sino.position.x += sdx / sl * sp; sino.position.z += sdz / sl * sp; sino.rotation.y = Math.atan2(sdx, sdz); }
   sino.position.y = groundY(sino.position.x, sino.position.z) + (sl > .5 ? Math.abs(Math.sin(t * 14)) * .1 : 0);
   sino.userData.tail.rotation.x = -.6 + Math.sin(t * (sl > .5 ? 9 : 2.2)) * .3;
   const pl = place(me.position.x, me.position.z); if (pl !== lastPlace) { document.getElementById('place').textContent = pl; lastPlace = pl; }
   view.lookT = Math.max(0, (view.lookT || 0) - dt);
-  if (CAR.driving && !view.lookT && Math.abs(CAR.speed) > .5) { const ry = audi.rotation.y, want = Math.atan2(-Math.cos(ry), Math.sin(ry) * (CAR.speed < 0 ? 1 : 1));
+  if (CAR.driving && !view.lookT && Math.abs(CAR.speed) > .5) { const ry = CAR.v.g.rotation.y, want = Math.atan2(-Math.cos(ry), Math.sin(ry) * (CAR.speed < 0 ? 1 : 1));
     let d = want - view.yawT; d = Math.atan2(Math.sin(d), Math.cos(d)); view.yawT += d * Math.min(1, dt * 2.2 * Math.min(1, Math.abs(CAR.speed) / 4)); }
   view.yaw += (view.yawT - view.yaw) * Math.min(1, dt * 6); view.dist += (view.distT - view.dist) * Math.min(1, dt * 8);
-  if (CAR.driving) view.focus.set(audi.position.x, audi.position.y * .5, audi.position.z);
-  else view.focus.lerp(v3.set(me.position.x, me.position.y * .5, me.position.z), Math.min(1, dt * 9));
+  const lift = 2.4 * (1 - THREE.MathUtils.clamp((view.pitch - .1) / .6, 0, 1)), FV = CAR.v ? CAR.v.g.position : CAR.ride ? CAR.ride.g.position : null;
+  if (FV) view.focus.set(FV.x, FV.y * .5 + lift, FV.z);
+  else view.focus.lerp(v3.set(me.position.x, me.position.y * .5 + lift, me.position.z), Math.min(1, dt * 9));
   cam.position.set(view.focus.x + Math.sin(view.yaw) * Math.cos(view.pitch) * view.dist, view.focus.y + Math.sin(view.pitch) * view.dist, view.focus.z + Math.cos(view.yaw) * Math.cos(view.pitch) * view.dist);
   cam.lookAt(view.focus);
   sun.position.copy(view.focus).addScaledVector(sunDir, 220); sun.target.position.copy(view.focus);
@@ -1370,14 +1743,7 @@ function frame(now = 0) {
   boats.forEach((b, i) => { b.position.y = -.7 + Math.sin(t * 1.2 + i) * .14; b.rotation.z = Math.sin(t * 1 + i * 2) * .03; });
   foam.position.z = Math.sin(t * .8) * .45;
   glints.forEach(([x, z, w, ph], i) => { const on = Math.sin(t * 2 + ph) > .4; mtx.compose(v3.set(x, -.84, z), q0, sc.set(on ? w : 0, 1, 1)); glintMesh.setMatrixAt(i, mtx); }); glintMesh.instanceMatrix.needsUpdate = true;
-  // arabalar: önünde (yaklaşık 9 m) insan, şino ya da başka araba varsa yavaşlayıp durur; yol açılınca devam eder. çarpma yok.
-  const walkers = [me, sino, audi, police, ...people.filter((p) => p.position.z > 13 && p.position.z < 22.5)];
-  cars.forEach((cr) => { const u = cr.userData; if (u.cur === undefined) u.cur = u.v;
-    const half = (cr.children[0] ? cr.children[0].geometry.parameters.width : 4) / 2; let clear = true;
-    for (const w of walkers) { const ahead = (w.position.x - cr.position.x) * u.dir; if (ahead > -half && ahead < half + 9 && Math.abs(w.position.z - cr.position.z) < 2.4) { clear = false; break; } }
-    if (clear) for (const o of cars) { if (o === cr || o.userData.dir !== u.dir || Math.abs(o.position.z - cr.position.z) > 1) continue; const ahead = (o.position.x - cr.position.x) * u.dir; if (ahead > 0 && ahead < half + 7) { clear = false; break; } }
-    u.cur += ((clear ? u.v : 0) - u.cur) * Math.min(1, dt * (clear ? 1.2 : 4));
-    cr.position.x += u.dir * u.cur * dt; if (cr.position.x > 208) cr.position.x = -208; if (cr.position.x < -208) cr.position.x = 208; cr.rotation.y = u.dir > 0 ? 0 : Math.PI; });
+  vehTick(dt, t);
   people.forEach((f) => { const w = f.userData.walk; if (!w || !w.span) return; const a = t * w.sp + w.ph; f.position.x = w.x0 + Math.sin(a) * w.span; f.rotation.y = Math.cos(a) > 0 ? Math.PI / 2 : -Math.PI / 2; swing(f, Math.sin(t * 8 + w.ph) * .5); });
   gulls.forEach((g) => { const u = g.userData, a = t * u.sp + u.ph; g.position.set(u.cx + Math.cos(a) * u.r, u.h + Math.sin(t * .7 + u.ph) * 1.5, u.cz + Math.sin(a) * u.r); g.rotation.y = -a; const fl = Math.sin(t * 9 + u.ph) * .5; g.children[0].rotation.z = fl; g.children[1].rotation.z = -fl; });
   { const p = Math.floor(t * 10) % 8, rOn = p === 0 || p === 2, bOn = p === 4 || p === 6, k = DN.k;
@@ -1387,11 +1753,21 @@ function frame(now = 0) {
     sirenPool.material.color.set(rOn ? '#ff2a2a' : '#2a5cff'); sirenPool.material.opacity = (rOn || bOn) ? .25 + .5 * k : 0;
     const pp = police.position, [pfx, pfz] = fwd(police.rotation.y); sirenR.position.set(pp.x + pfz * .45, 2.6, pp.z - pfx * .45); sirenB.position.set(pp.x - pfz * .45, 2.6, pp.z + pfx * .45); sirenPool.position.set(pp.x, pp.y + .16, pp.z);
     // makam aracının çakarı: sadece giderken
-    const go = ESC.spd > 1, q = Math.floor(t * 12) % 6;
-    cakR.color.set(go && (q === 0 || q === 2) ? '#ff3030' : '#3a1010'); cakB.color.set(go && (q === 3 || q === 5) ? '#3a6aff' : '#101a3a'); cakTop.color.set(go && q % 3 !== 1 ? '#4a8aff' : '#1a2450');
+    const q = Math.floor(t * 12) % 6;   // makam aracının çakarı: sürekli
+    cakR.color.set(q === 0 || q === 2 ? '#ff3030' : '#3a1010'); cakB.color.set(q === 3 || q === 5 ? '#3a6aff' : '#101a3a');
+    if (audi.userData.flag) audi.userData.flag.rotation.y = Math.sin(t * 9) * .25 + Math.min(.9, ESC.spd * .05);
   }
   escortTick(dt, t);
-  ambient(dt, t); applyDN(dt, t); mpTick(dt, t, !!(vx || vz));
+  ambient(dt, t); applyDN(dt, t); weatherTick(dt, t); mpTick(dt, t, !!(vx || vz)); npcTick(dt, t);
+  if (Math.abs(me.position.x - SCH.x) < 70 && Math.abs(me.position.z + 24) < 70) for (const k of SKIDS) { const u = k.userData.s; if (u.wait > 0) { u.wait -= dt; swing(k, 0); continue; }
+    const dx = u.tx - k.position.x, dz = u.tz - k.position.z, l = Math.hypot(dx, dz); if (l < .3) { u.wait = Math.random() * 1.5; u.tx = SCH.x0 + 1 + Math.random() * (SCH.x1 - SCH.x0 - 2); u.tz = SCH.z0 + 1 + Math.random() * (SCH.z1 - SCH.z0 - 2); continue; }
+    k.position.x += dx / l * 3.6 * dt; k.position.z += dz / l * 3.6 * dt; k.position.y = groundAt(k.position.x, k.position.z); k.rotation.y = Math.atan2(dx, dz); swing(k, Math.sin(t * 14 + k.id) * .8); }
+  PROT.forEach((p, i) => { p.position.y = Math.abs(Math.sin(t * 2.4 + i)) * .12; p.userData.aR.rotation.x = -2.5 + Math.sin(t * 2.4 + i) * .25; });
+  if (started && !frame.cr) frame.cr = { e: 3, p: 4, k: 5 };
+  if (started) { const C = frame.cr; C.e -= dt; C.p -= dt; C.k -= dt;
+    if (C.e <= 0) { C.e = 4 + Math.random() * 4; if (Math.hypot(me.position.x + 46, me.position.z - 6) < 34) say(pick(PROT), pick(S.eylem), 3.4, 3200); }
+    if (C.p <= 0) { C.p = 5 + Math.random() * 4; if (Math.hypot(me.position.x - 88, me.position.z - 34.5) < 28) say(pick(STALLS).seller, pick(S.pazarci), 3.4, 3200); }
+    if (C.k <= 0) { C.k = 6 + Math.random() * 5; if (Math.hypot(me.position.x - SCH.x, me.position.z + 24) < 26) say(pick(SKIDS), pick(S.cocuk), 2.6, 2400); } }
   // --- hayvanlar ve çocuklar (sadece oyuncunun yakınındakiler hesaplanır)
   const nearMe = (o, r) => Math.abs(o.position.x - me.position.x) < r && Math.abs(o.position.z - me.position.z) < r;
   for (const c of cows) { if (!nearMe(c, 110)) continue; const u = c.userData.s, hd = c.userData.p.head;
@@ -1427,8 +1803,8 @@ function frame(now = 0) {
       if (d < 7 && t - f.userData.greet > 40) {
         f.userData.greet = t; G.cd = 2.2;
         const near = Math.hypot(f.position.x - sino.position.x, f.position.z - sino.position.z) < 6;
-        say(f, fill(pick(near && Math.random() < .3 ? S.sinoyaLaf : player.elci ? S.selamElci : player.kaymakam ? S.selamKaymakam : S.selamHerkes)), 3.5, 4200);
-        if (Math.random() < .55) setTimeout(() => say(me, fill(pick(player.elci ? S.elciCevap : player.kaymakam ? S.kaymakamCevap : S.oyuncuCevap)), 3.9, 3200, 'me'), 1700);
+        const said = fill(pick(f.userData.prot ? (player.kaymakam ? S.eylemKaymakam : S.eylem) : f.userData.seller ? S.pazarci : f.userData.teacher ? (player.delal ? S.ogretmenDelal : S.ogretmen) : near && Math.random() < .3 ? S.sinoyaLaf : player.delal ? S.selamDelal : player.elci ? S.selamElci : player.kaymakam ? S.selamKaymakam : S.selamHerkes)); say(f, said, 3.5, 4200); npcSaid(said);
+        if (Math.random() < .55) setTimeout(() => sayMe(fill(pick(player.delal ? S.delalCevap : player.elci ? S.elciCevap : player.kaymakam ? S.kaymakamCevap : S.oyuncuCevap))), 1700);
         break;
       }
     }
@@ -1442,16 +1818,12 @@ function frame(now = 0) {
       say(P.i % 2 ? P.b : P.a, P.conv[P.i], 3.5, 3600); P.i++; P.t = 3.8; if (P.i >= P.conv.length) P.t = 8 + Math.random() * 10;
     }
   }
-  // --- hint bülbülü: şino'nun sırtında; ara ara kalkar, etrafımızda süzülür, geri konar
-  { const B = birdS; B.t -= dt;
-    const perch = v3.set(sino.position.x + Math.sin(sino.rotation.y) * .15, sino.position.y + 1.55, sino.position.z + Math.sin(sino.rotation.y) * 0 - Math.cos(sino.rotation.y) * .05);
-    if (B.mode === 'perch') { bird.position.copy(perch); bird.rotation.y = sino.rotation.y; bird.position.y += Math.abs(Math.sin(t * 6)) * .03; wingL.rotation.z = wingR.rotation.z = 0;
-      if (B.t <= 0) { B.mode = 'fly'; B.t = 7 + Math.random() * 6; B.a = Math.random() * 6.28; if (Math.random() < .5) { say(bird, pick(S.kus || ['cik']), 1.2, 1800, 'cat'); sfx.chirp(); } } }
-    else if (B.mode === 'fly') { B.a += dt * 1.6; const tx = me.position.x + Math.cos(B.a) * 4.5, tz = me.position.z + Math.sin(B.a) * 4.5, ty = me.position.y + 5 + Math.sin(t * 2.3) * .8;
-      const ox = bird.position.x, oz = bird.position.z; bird.position.lerp(pv.set(tx, ty, tz), Math.min(1, dt * 3)); bird.rotation.y = Math.atan2(bird.position.x - ox, bird.position.z - oz);
-      const fl = Math.sin(t * 28) * .9; wingL.rotation.z = fl; wingR.rotation.z = -fl; if (B.t <= 0) B.mode = 'land'; }
-    else { bird.position.lerp(perch, Math.min(1, dt * 4)); const fl = Math.sin(t * 28) * .7; wingL.rotation.z = fl; wingR.rotation.z = -fl;
-      if (bird.position.distanceTo(perch) < .15) { B.mode = 'perch'; B.t = 15 + Math.random() * 15; } } }
+  // --- hint bülbülü: hep uçar, etrafımızda (arabadaysak arabanın) daireler çizer, ara ara yön değiştirir; baktığı yön = uçtuğu yön
+  { const B = birdS; if (Math.random() < dt * .04) B.dir *= -1; B.a += dt * (1.05 + Math.sin(t * .37) * .45) * B.dir;
+    const c0 = CAR.v ? CAR.v.g.position : CAR.ride ? CAR.ride.g.position : me.position, r = 4.2 + Math.sin(t * .53) * 1.5 + (CAR.v || CAR.ride ? 3.5 : 0);
+    const px = bird.position.x, pz = bird.position.z; bird.position.lerp(pv.set(c0.x + Math.cos(B.a) * r, c0.y + 4.4 + Math.sin(t * 1.7) * 1.1, c0.z + Math.sin(B.a) * r), Math.min(1, dt * 3.2));
+    const bvx = bird.position.x - px, bvz = bird.position.z - pz; if (bvx * bvx + bvz * bvz > 1e-7) { let d = Math.atan2(bvx, bvz) - bird.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); bird.rotation.y += d * Math.min(1, dt * 9); }
+    bird.rotation.z = -B.dir * .25; const fl = Math.sin(t * 26) * .9; wingL.rotation.z = fl; wingR.rotation.z = -fl; }
   // --- balonlar + isim etiketi ekranda
   { const placed = [];
     for (let i = bubs.length - 1; i >= 0; i--) { const b = bubs[i]; b.t -= dt * 1000; if (b.t <= 0) { b.el.remove(); bubs.splice(i, 1); } }
@@ -1461,12 +1833,15 @@ function frame(now = 0) {
       placed.push({ x, y, w, h }); b.el.style.opacity = ''; b.el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`; } }
   if (started) { const sp = toScreen(me, 3.85); if (sp) tag.style.transform = `translate(${sp[0]}px, ${sp[1] - (bubs.some((b) => b.obj === me) ? 0 : 0)}px) translate(-50%, -100%)`; tag.style.display = bubs.some((b) => b.obj === me) ? 'none' : ''; } else tag.style.display = 'none';
   if (tipT && tipT < 9999) { tipT -= dt * 1000; if (tipT <= 0) { tip.style.display = 'none'; tipT = 0; } }
-  if (!started && prevFig) { prevFig.rotation.y = t * .8; prevR.render(prevS, prevC); }
+  if (!started && prevFig) { prevFig.rotation.y = Math.sin(t * .7) * .9; prevR.render(prevS, prevC); }   // önizleme yüzü hep öne dönük, hafifçe sallanır
   renderer.setRenderTarget(rt); renderer.render(scene, cam);
   renderer.setRenderTarget(null); renderer.render(postScene, postCam);
 }
-if (location.hostname === "localhost") window.__kt = { OBB, get me() { return me; }, police, ESC, others, teleportTo, ACT, CAR, audi, view, enterCar, keys, joy, ICE, get FPS() { return FPS; } };
+if (location.hostname === "localhost") window.__kt = { VEH, NPCS, RUN, OBB, get me() { return me; }, police, ESC, others, teleportTo, ACT, CAR, audi, view, enterCar, keys, joy, ICE, get FPS() { return FPS; } };
 applyGfx(localStorage.getItem("kt-gfx2") || "auto");
+$('wxOpts').innerHTML = Object.entries(WXS).map(([k, w]) => `<button data-w="${k}">${w.ad}</button>`).join('');
+$('wxOpts').onclick = (e) => { if (e.target.dataset.w) setWeather(e.target.dataset.w); };
+setWeather(WX.cur);
 frame();
 ready = true; $('go').disabled = false; refreshMaker(); if (wantGo) $('go').click();
 </script>
