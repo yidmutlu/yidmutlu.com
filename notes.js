@@ -116,13 +116,13 @@
   var YIGIT_G = { body: 'everyone you admire has a failures page. mine is just public.', from: FROM_Y };
   var YIGIT_B = { body: "most of what's on this site was collected on bad days.", from: FROM_Y };
   // sabit notlar hep aynı sırada durur, gerçek notlar etraflarında en yeniden eskiye akar.
-  // alttaki bölüm: 4. şino, 5. yiğit (ilk açılışta 5 not görünür). galeri: 2. mektup şino, 4. mektup yiğit.
+  // alttaki bölüm: 4. şino, 5. yiğit (ilk açılışta 5 not görünür). galeri: 1. mektup şino, 2. yiğit, sonra ziyaretçiler (kullanıcı isteği).
   function ordered(fixed) {
     var o = notes.slice();
     fixed.forEach(function (p) { o.splice(Math.min(p[0], o.length), 0, p[1]); });
     return o;
   }
-  var BOTTOM = [[3, SINO], [4, YIGIT_B]], GALLERY = [[1, SINO], [3, YIGIT_G]];
+  var BOTTOM = [[3, SINO], [4, YIGIT_B]], GALLERY = [[0, SINO], [1, YIGIT_G]];
   var notes = [];
   var listeners = [];
   function added(n) { listeners.forEach(function (f) { f(n); }); }
