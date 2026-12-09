@@ -1209,7 +1209,7 @@ function weatherTick(dt, t) { const w = WXS[WX.cur]; WX.b = Math.min(1, WX.b + d
 // ---------- SOHBET + ÇEVRİMİÇİ: gerçek oyuncular (supabase realtime). vatandaş sözleri ayrı: küçük krem balon, listeye girmez ----------
 const SB_URL = 'https://woimoagfimtsfguiqtyp.supabase.co', SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndvaW1vYWdmaW10c2ZndWlxdHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2Nzg4MjgsImV4cCI6MjExMjI1NDgyOH0.Nc0BhOh-bMpAJ0qLhe7Bbhcjrw43CfxqdTW5w9efUhM';
 const myId = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3);   // her açılışta yeni (aynı tarayıcıda iki sekme karışmasın)
-const VER = 8;   // yayınlarken artır, ver.js içindeki sayıyı da aynı yap → oyundaki herkes kendiliğinden yenilenir
+const VER = 9;   // yayınlarken artır, ver.js içindeki sayıyı da aynı yap → oyundaki herkes kendiliğinden yenilenir
 let verBusy = false;
 async function checkVer() { if (verBusy) return; verBusy = true;
   try { const r = await fetch('/idk/ver.js?n=' + Date.now(), { cache: 'no-store' }); const v = parseInt(await r.text(), 10);
@@ -1559,7 +1559,7 @@ const DELAL = npc(delalFig(), 'delal hoca', [[62, -26], [80, -26], [80, -19], [6
 const DDP = [[182, 32], [190.5, 32], [190.5, 35.6], [181.5, 35.6]];
 const DEMIR = npc(demirFig(), 'demir', DDP, .9, () => S.demirDeniz, { s: 0, stopP: .09 });
 const DENIZ = npc(denizFig(), 'deniz', DDP, .9, () => S.demirDeniz, { s: 13, stopP: .09 });
-const EMRE = npc(emreFig(), 'emre', [[22, 1.5], [22.5, 9.5]], 1.4, () => S.emre);   // demir ile deniz'in yanında volta atar
+const EMRE = npc(emreFig(), 'emre', [[180, 32.5], [192, 32.5]], 1.2, () => S.emre);   // demir ile deniz'in yanında volta atar
 const DD = { t: 8, conv: null, i: 0 };
 function npcTick(dt, t) {
   const hideDelal = player.delal || [...others.values()].some((o) => o.p.delal); DELAL.fig.visible = !hideDelal;
