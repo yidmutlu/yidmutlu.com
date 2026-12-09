@@ -47,6 +47,15 @@
   canvas#g { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
   /* yazılar sitenin kendisiyle aynı: başlık ve sayılar SiteSerif (EB Garamond, düz, italik değil), küçük metin Helvetica */
+  /* oyundan çıkış (kullanıcı 2026-12-09: "oynarken çıkamıyoruz, tarayıcının geri tuşuna basmak gerekiyor"):
+     oyun sırasında üst ortada "✕ quit" → başlangıç ekranına döner (skor kaydedilmez); bitiş ekranında "look around the site" linki */
+  .quit { position: absolute; left: 50%; top: 4px; transform: translateX(-50%); z-index: 2; display: none; align-items: center; gap: 6px;
+    font: 12.5px/1 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #9ca3af; background: #232323; border: 1px solid #333;
+    border-radius: 999px; padding: 9px 14px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .quit:hover { color: #fff; border-color: #555; }
+  html.kc-on .quit { display: inline-flex; }
+  .screen .out { margin-top: 14px; font-size: 13px; color: #9ca3af; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #4b5563; }
+  .screen .out:hover { color: #fff; }
   .hud { position: absolute; left: 0; right: 0; top: 10px; display: flex; justify-content: space-between; align-items: baseline;
     pointer-events: none; font-size: 13px; color: #9ca3af; padding: 0 4px; }
   .hud b { font-family: SiteSerif, Georgia, serif; font-weight: 400; font-size: 34px; color: #fff; line-height: 1; margin-right: 6px; }
@@ -88,6 +97,7 @@
 <div class="side l" id="sideL"></div><div class="side r" id="sideR"></div>
 <div id="wrap">
   <canvas id="g"></canvas>
+  <button type="button" class="quit" id="quit" aria-label="quit the game"><span aria-hidden="true">✕</span> quit</button>
   <div class="hud"><span><b id="steps">0</b>steps</span><span class="fell"><b id="fell">0</b>fell</span></div>
   <div class="bar"><i id="time"></i></div>
   <div class="hint" id="hint"><span id="hl">← tap left</span><span id="hr">tap right →</span></div>
@@ -108,6 +118,7 @@
     <p id="sub"></p>
     <div class="new" id="newBest" hidden>new personal best!</div>
     <button type="button" id="again">play again</button>
+    <a class="out" href="/keep-fucking-going/">or look around the site →</a>
     <div class="best" id="best1"></div>
     <div class="lb"><h2>best climbers</h2><ol id="lbTop"><li class="empty">loading…</li></ol></div>
   </div>
@@ -285,6 +296,14 @@
       .then(board, board);
   }
 
+  // oyundan çık: skor kaydetmeden başlangıç ekranına dön (oradan alttaki/üstteki menüyle siteye geçilir)
+  function quit() {
+    if (!playing) return;
+    playing = false; document.documentElement.classList.remove('kc-on'); reset();
+    $('time').style.transform = 'scaleX(1)'; $('start').hidden = false; $('start').scrollTop = 0; board();
+  }
+  $('quit').addEventListener('click', quit);
+  addEventListener('keydown', function (e) { if (e.key === 'Escape') quit(); });
   function begin() {
     audio(); reset(); playing = true; document.documentElement.classList.add('kc-on'); t0 = performance.now(); streak = 0; fellAt = -1; lateSaid = false;
     $('start').hidden = true; $('end').hidden = true;
