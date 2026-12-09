@@ -171,7 +171,17 @@
       if (t.classList.contains('on')) { a.className = 'on'; a.setAttribute('aria-current', 'page'); }
       bar.appendChild(a);
     });
+    // bilgisayarda çubuğun sonunda "↑ top" (ayrı "back to the top" kapsülü çubuk görünürken gizlenir)
+    var up = document.createElement('button'); up.type = 'button'; up.className = 'tb-top'; up.setAttribute('aria-label', 'back to the top');
+    up.textContent = '↑ top';
+    up.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }); });
+    bar.appendChild(up);
     document.body.appendChild(bar);
-    document.documentElement.classList.add('has-tabbar');
+    var root = document.documentElement; root.classList.add('has-tabbar');
+    // bilgisayarda: üstteki menü görünürken alttaki çubuk gizli; menü yukarıda kaybolunca alttan belirir (ikisi aynı anda görünmez)
+    var nav = document.querySelector('.topnav');
+    if (nav && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (en) { root.classList.toggle('tb-show', !en[0].isIntersecting); }).observe(nav);
+    }
   })();
 })();
