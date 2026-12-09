@@ -338,3 +338,7 @@ html.intro::after { content: ""; position: fixed; inset: -25vh 0;
 @keyframes intro-cat-in { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: scale(1); } }
 @keyframes intro-breathe { 0%, 100% { transform: scale(1) rotate(0); } 35% { transform: scale(1.05) rotate(-3deg); } 70% { transform: scale(.98) rotate(2deg); } }
 @keyframes intro-out { to { opacity: 0; visibility: hidden; } }
+/* GÜVENLİK 2 (2026-12-09, kullanıcı: telefonda girişte sayfanın parçaları görünüyor): giriş sürerken sayfanın kendisi GÖRÜNMEZ,
+   giriş bitince yumuşakça belirir. Sadece animasyonla gizlenir: animasyon hiç çalışmazsa sayfa yine görünür (asla boş kalmaz). */
+html.intro body { animation: intro-page .35s ease 1.15s both; }
+@keyframes intro-page { from { opacity: 0; } to { opacity: 1; } }
