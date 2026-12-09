@@ -290,10 +290,18 @@
     var h = m / 60; if (h < 24) return Math.floor(h) + 'h ago';
     var d = Math.floor(h / 24); return d === 1 ? 'yesterday' : d < 30 ? d + ' days ago' : Math.floor(d / 30) + ' mo ago';
   }
+  // skorun hangi cihazda ve kabaca nerede yapıldığı (2026-12-09, kullanıcı isteği). IP/konum izni YOK:
+  // cihaz tarayıcı bilgisinden, yer saat diliminden (europe/istanbul → türkiye, diğerleri şehir adı) çıkarılır.
+  function deviceName() { const u = navigator.userAgent;
+    if (/iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1)) return 'ipad'; if (/iPhone/.test(u)) return 'iphone';
+    if (/Android/.test(u)) return /Mobile/.test(u) ? 'android phone' : 'android tablet'; if (/Windows/.test(u)) return 'windows pc';
+    if (/Mac/.test(u)) return 'mac'; if (/Linux|CrOS/.test(u)) return 'computer'; return ''; }
+  function placeName() { try { const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    if (/Istanbul/.test(tz)) return 'türkiye'; return tz.split('/').pop().replace(/_/g, ' ').toLowerCase().slice(0, 30); } catch (e) { return ''; } }
   function row(r, i) {
     var li = document.createElement('li'); if (r.nid === myId) li.className = 'mine';
     li.innerHTML = '<span class="n"></span><span class="who"><span></span><small></small></span><span class="s"></span>';
-    li.children[0].textContent = i + 1; li.children[1].children[0].textContent = nameOf(r.nid); li.children[1].children[1].textContent = ago(r.created_at); li.children[2].textContent = r.steps;
+    li.children[0].textContent = i + 1; li.children[1].children[0].textContent = nameOf(r.nid); li.children[1].children[1].textContent = [ago(r.created_at), r.device, r.place].filter(Boolean).join(' · '); li.children[2].textContent = r.steps;
     return li;
   }
   function fill(ol, rows) {
@@ -302,7 +310,7 @@
     rows.forEach(function (r, i) { ol.appendChild(row(r, i)); });
   }
   function board() {
-    var q = '?select=nid,steps,fell,noted,created_at';
+    var q = '?select=nid,steps,fell,noted,created_at,device,place';
     Promise.all([
       fetch(API + q + '&order=steps.desc,created_at.asc&limit=60', { headers: HD }).then(function (r) { return r.ok ? r.json() : []; }),
       fetch(API + q + '&order=created_at.desc&limit=5', { headers: HD }).then(function (r) { return r.ok ? r.json() : []; })
@@ -314,7 +322,7 @@
   function submit() {
     if (top < 1) { board(); return; }
     fetch(API, { method: 'POST', headers: Object.assign({ Prefer: 'return=minimal' }, HD),
-      body: JSON.stringify({ nid: myId, steps: Math.min(top, 400), fell: Math.min(fell, 400), noted: noted }) })
+      body: JSON.stringify({ nid: myId, steps: Math.min(top, 400), fell: Math.min(fell, 400), noted: noted, device: deviceName() || null, place: placeName() || null }) })
       .then(board, board);
   }
 
