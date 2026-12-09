@@ -76,6 +76,18 @@ window.SOZLER = {
   ogretmenDelal: [
     "delal hoca, ingilizce dersine geç kalma!", "hocam, nöbet sende bugün.", "delal hoca, çocuklar seni çok seviyo.", "hocam, çay demlendi, öğretmenler odasına gel.", "delal hoca, ingilizce şarkıyı çocuklara öğret."
   ],
+  emre: [
+    "meryem hana gidek mi?", "abi meryem hana gidek mi ya?", "hadi meryem hana gidelim, çay içeriz.", "meryem han kapanmadan gidek.", "kimse meryem hana gelmiyo mu?", "ben gidiyom meryem hana, gelen var mı?", "napıyonuz lan, sıkıldım.", "bu akşam ne yapıyoz?", "golf'le bi tur atalım mı?", "kaymakam bey de gelsin meryem hana.", "yeni piercing yaptırdım, nasıl?", "hava güzel ha bugün.", "demir, deniz, hadi kalkın artık."
+  ],
+  ddSor: [
+    "maç kaçta?", "golf'ü bi verin, bi tur atayım.", "bu sene şampiyon kim?", "ne yapıyonuz burda?", "denize girdiniz mi?", "akşama ne yapıyoz?", "kartal nasıl gidiyo?", "atkıyı nerden aldınız?"
+  ],
+  ddCevap: [
+    "dokuzda, kahvede izliyoz.", "al anahtarı, çizdirme ama.", "beşiktaş tabii, soru mu bu.", "takılıyoz işte, gel sen de.", "su buz gibi, girmedik.", "sahilde mangal yakalım.", "gol gol gol!", "çarşı'dan aldık, uğurlu.", "{ad}, sen de gel maça."
+  ],
+  demirDeniz2: [
+    
+  ],
   oyuncuCevap: ['merhaba!', 'selam!', 'iyiyim sağ ol.', 'teşekkürler!', 'iyi akşamlar!', 'aleyküm selam.'],
   // vatandaşların kendi aralarındaki sohbetler (iki kişi, sırayla)
   sohbetler: [
