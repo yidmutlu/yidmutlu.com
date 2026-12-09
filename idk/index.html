@@ -206,7 +206,7 @@ let PX = phone ? 2.2 : 2.7;
 
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
 renderer.setPixelRatio(phone ? 1 : Math.min(devicePixelRatio || 1, 2));
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.BasicShadowMap;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.BasicShadowMap; renderer.shadowMap.autoUpdate = !phone;
 document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene();
 const HAZE = new THREE.Color('#a9c6e0');
@@ -974,7 +974,17 @@ function bjkAtki(f) { for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(new
 function dorukFig(parent) { return gsAtki(figure('#3a4636', '#1d1d22', '#d8aa86', '#2b2018', true, { acc: 'beanie', stubble: '#5a4038' }, parent)); }   // doruk da galatasaraylı
 function emreFig0(parent) { const f = figure('#8a8e96', '#3e4234', '#dcae8a', '#1d1820', true, { earring: true, necklace: '#d8d4cc', vest: '#7a7e86' }, parent); for (const sd of [-1, 1]) { const sh = new THREE.Mesh(new THREE.BoxGeometry(.34, .14, .46), M('#f4f2ee')); sh.position.set(sd * .19, .05, .06); f.add(sh); } const add = (w, h, d, c, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(c)); m.position.set(x, y, z); f.add(m); }; add(.05, .08, .05, '#e8e4dc', -.31, 2.02, .05); add(.04, .04, .04, '#e8e4dc', .08, 2.0, .29); add(.04, .04, .04, '#e8e4dc', -.17, 2.24, .29); return f; }   // emre: piercingli (iki kulak, burun, kaş)
 function demirFig(parent) { return bjkAtki(figure('#f4f2ee', '#1d1d22', '#d9a882', '#1d1820', true, { stripes: '#1d1d22', curly: true }, parent)); }
-function makePerson(p, parent) {
+const bakedMat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+function bake(g, keep = []) { const skip = new Set(keep), parts = [];
+  for (const c of [...g.children]) { if (!c.isMesh || skip.has(c) || c.children.length || !c.material || !c.material.isMeshLambertMaterial || c.material.map || c.material.vertexColors || c.material.transparent) continue;
+    c.updateMatrix(); let geo = c.geometry.index ? c.geometry.toNonIndexed() : c.geometry.clone(); geo.applyMatrix4(c.matrix);
+    for (const k of Object.keys(geo.attributes)) if (k !== 'position' && k !== 'normal') geo.deleteAttribute(k);
+    const col = c.material.color, n = geo.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = col.r; a[i * 3 + 1] = col.g; a[i * 3 + 2] = col.b; }
+    geo.setAttribute('color', new THREE.BufferAttribute(a, 3)); parts.push(geo); g.remove(c); }
+  if (parts.length) { const m = new THREE.Mesh(mergeGeometries(parts), bakedMat); m.castShadow = true; m.receiveShadow = true; g.add(m); } return g; }
+const bakeFig = (f) => bake(f, Object.values(f.userData || {}).filter((o) => o && o.isObject3D));
+function makePerson(p, parent) { return bakeFig(makePerson0(p, parent)); }
+function makePerson0(p, parent) {
   const L = LOOKS[p.look] || LOOKS[0];
   if (p.delal) return delalFig(parent);
   if (p.friend === 'emre') return emreFig(parent); if (p.friend === 'deniz') return denizFig(parent); if (p.friend === 'demir') return demirFig(parent); if (p.friend === 'doruk') return dorukFig(parent);
@@ -1085,7 +1095,7 @@ const PERF = { n: 0, t0: 0, done: false };
 let FPS = 60;
 function applyGfx(v) { localStorage.setItem('kt-gfx2', v); const q = v === 'auto' ? GFX.auto : v;
   PX = q === 'low' ? (phone ? 3.4 : 3.8) : q === 'mid' ? (phone ? 2.7 : 3) : (phone ? 2.1 : 2.4); sun.castShadow = q !== 'low';
-  FPS = phone && q !== 'high' ? 30 : 60;
+  FPS = phone ? (v === 'auto' ? 40 : q === 'high' ? 60 : 30) : 60;
   if (LITE && v === 'auto') { PX = phone ? 2.4 : 2.7; FPS = 40; }   // android otomatik: neredeyse yüksek görüntü, 40 kare, küçük gölge
   const sm = LITE ? 512 : phone ? (q === 'high' ? 1024 : 512) : 2048;
   Object.assign(sun.shadow.camera, LITE ? { left: -45, right: 45, top: 45, bottom: -45 } : { left: -70, right: 70, top: 70, bottom: -70 }); sun.shadow.camera.updateProjectionMatrix(); if (sun.shadow.mapSize.x !== sm) { sun.shadow.mapSize.set(sm, sm); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
@@ -1260,7 +1270,7 @@ function weatherTick(dt, t) { const w = WXS[WX.cur]; WX.b = Math.min(1, WX.b + d
 // ---------- SOHBET + ÇEVRİMİÇİ: gerçek oyuncular (supabase realtime). vatandaş sözleri ayrı: küçük krem balon, listeye girmez ----------
 const SB_URL = 'https://woimoagfimtsfguiqtyp.supabase.co', SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndvaW1vYWdmaW10c2ZndWlxdHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2Nzg4MjgsImV4cCI6MjExMjI1NDgyOH0.Nc0BhOh-bMpAJ0qLhe7Bbhcjrw43CfxqdTW5w9efUhM';
 const myId = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3);   // her açılışta yeni (aynı tarayıcıda iki sekme karışmasın)
-const VER = 20;   // yayınlarken artır, ver.js içindeki sayıyı da aynı yap → oyundaki herkes kendiliğinden yenilenir
+const VER = 22;   // yayınlarken artır, ver.js içindeki sayıyı da aynı yap → oyundaki herkes kendiliğinden yenilenir
 let verBusy = false;
 async function checkVer() { if (verBusy) return; verBusy = true;
   try { const r = await fetch('/idk/ver.js?n=' + Date.now(), { cache: 'no-store' }); const v = parseInt(await r.text(), 10);
@@ -1785,13 +1795,20 @@ function pathTick(t) { if (!goal || CAR.v || CAR.ride) { DOTS.count = 0; RINGM.v
   for (let i = 0; i < n; i++) { const k = (1 + i * 1.1 + off) / d; if (k > 1) { DOTS.count = i; break; } const x = me.position.x + dx * k, z = me.position.z + dz * k; mtx.makeTranslation(x, groundY(x, z) + .08, z); DOTS.setMatrixAt(i, mtx); DOTS.count = i + 1; }
   DOTS.instanceMatrix.needsUpdate = true; RINGM.visible = true; RINGM.position.set(goal.x, groundY(goal.x, goal.z) + .1, goal.z); RINGM.scale.setScalar(1 + Math.sin(t * 5) * .12); }
 
+// ---------- uzak nesneleri gizle: her figür 20+ parça, her araç 40+ parça; uzaktakiler çizilmezse çizim sayısı çok düşer ----------
+const CULL_R = phone ? 85 : 150;
+function cullTick(t) { if (t - (cullTick.t || 0) < .4) return; cullTick.t = t; const fx = view.focus.x, fz = view.focus.z, R2 = CULL_R * CULL_R;
+  const far = (o) => { const dx = o.position.x - fx, dz = o.position.z - fz; return dx * dx + dz * dz > R2; };
+  for (const list of [people, kids, SKIDS, cats, chickens, cows, gulls]) for (const o of list) o.visible = !far(o);
+  for (const v of VEH) if (v !== CAR.v) v.g.visible = !far(v.g); }
+
 // ---------- döngü ----------
 const clock = new THREE.Clock(), v3 = new THREE.Vector3(), mtx = new THREE.Matrix4(), q0 = new THREE.Quaternion(), sc = new THREE.Vector3();
 let walkPh = 0, stuckT = 0;
 let lastF = 0;
 function frame(now = 0) {
   requestAnimationFrame(frame);
-  if (FPS < 60) { if (now - lastF < 1000 / FPS - 3) return; lastF = now; }
+  if (now - lastF < 1000 / FPS - 2) return; lastF = now;   // kare sınırı her zaman (120 hz ekranlarda boşa 120 kare çizilmesin)
   const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
   let mx = 0, mz = 0;
   if (keys.w || keys.arrowup) mz -= 1; if (keys.s || keys.arrowdown) mz += 1; if (keys.a || keys.arrowleft) mx -= 1; if (keys.d || keys.arrowright) mx += 1;
@@ -1935,10 +1952,16 @@ function frame(now = 0) {
   if (started) { const sp = toScreen(me, 3.85); if (sp) tag.style.transform = `translate(${sp[0]}px, ${sp[1] - (bubs.some((b) => b.obj === me) ? 0 : 0)}px) translate(-50%, -100%)`; tag.style.display = bubs.some((b) => b.obj === me) ? 'none' : ''; } else tag.style.display = 'none';
   if (tipT && tipT < 9999) { tipT -= dt * 1000; if (tipT <= 0) { tip.style.display = 'none'; tipT = 0; } }
   if (!started && prevFig) { prevFig.rotation.y = Math.sin(t * .7) * .9; prevR.render(prevS, prevC); }   // önizleme yüzü hep öne dönük, hafifçe sallanır
+  if (phone) { frame.sh = (frame.sh || 0) + 1; if (frame.sh % 2 === 0) renderer.shadowMap.needsUpdate = true; }
+  cullTick(t);
   renderer.setRenderTarget(rt); renderer.render(scene, cam);
   renderer.setRenderTarget(null); renderer.render(postScene, postCam);
 }
-if (location.hostname === "localhost") window.__kt = { VEH, NPCS, RUN, OBB, get me() { return me; }, police, ESC, others, teleportTo, ACT, CAR, audi, view, enterCar, keys, joy, ICE, get FPS() { return FPS; } };
+if (location.hostname === "localhost") window.__kt = { renderer, VEH, NPCS, RUN, OBB, get me() { return me; }, police, ESC, others, teleportTo, ACT, CAR, audi, view, enterCar, keys, joy, ICE, get FPS() { return FPS; } };
+{ const done = new Set();
+  for (const f of [...people, ...kids, ...SKIDS, ...ballKids, ...NPCS.map((n) => n.fig)]) if (!done.has(f)) { done.add(f); bakeFig(f); }
+  for (const c of [...cats, ...chickens, ...cows]) if (!done.has(c)) { done.add(c); bake(c, Object.values(c.userData.p || {})); }
+  for (const v of VEH) bake(v.g); bakeFig(iceMan); }
 applyGfx(localStorage.getItem("kt-gfx2") || "auto");
 $('wxOpts').innerHTML = Object.entries(WXS).map(([k, w]) => `<button data-w="${k}">${w.ad}</button>`).join('');
 $('wxOpts').onclick = (e) => { if (e.target.dataset.w) setWeather(e.target.dataset.w); };
