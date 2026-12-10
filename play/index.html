@@ -88,7 +88,8 @@
   .lb h2 { font-family: SiteSerif, Georgia, serif; font-weight: 400; font-size: 20px; color: #e5e7eb; margin-bottom: 6px; }
   .lb ol { list-style: none; padding: 0; margin: 0; }
   .lb li { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid #262626; font-size: 13.5px; color: #9ca3af; }
-  .lb li .n { width: 14px; color: #4b5563; font-size: 12px; }
+  .lb h2 small { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 11px; color: #5f6670; margin-left: 6px; }
+  .lb li .n { width: 24px; color: #4b5563; font-size: 12px; }
   .lb li .who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   .lb li .who span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .lb li .who small { font-size: 11px; color: #5f6670; }
@@ -121,7 +122,7 @@
     <p id="how">tap left or right to climb. falling is okay.</p>
     <button type="button" id="go">start</button>
     <div class="best" id="best0"></div>
-    <div class="lb"><h2>best climbers</h2><ol id="lbTop0"><li class="empty">loading…</li></ol></div>
+    <div class="lb"><h2>all climbers <small id="lbCnt0"></small></h2><ol id="lbTop0"><li class="empty">loading…</li></ol></div>
     <button type="button" class="snd" id="snd0"></button>
   </div>
 
@@ -133,7 +134,7 @@
     <button type="button" id="again">play again</button>
     <a class="out" href="/keep-going/">or look around the site →</a>
     <div class="best" id="best1"></div>
-    <div class="lb"><h2>best climbers</h2><ol id="lbTop"><li class="empty">loading…</li></ol></div>
+    <div class="lb"><h2>all climbers <small id="lbCnt"></small></h2><ol id="lbTop"><li class="empty">loading…</li></ol></div>
   </div>
 </div>
 
@@ -298,10 +299,11 @@
     if (/Mac/.test(u)) return 'mac'; if (/Linux|CrOS/.test(u)) return 'computer'; return ''; }
   function placeName() { try { const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
     if (/Istanbul/.test(tz)) return 'türkiye'; return tz.split('/').pop().replace(/_/g, ' ').toLowerCase().slice(0, 30); } catch (e) { return ''; } }
+  function when(iso) { var d = new Date(iso); return d.getDate() + ' ' + ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'][d.getMonth()] + ' ' + d.getFullYear() + ', ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
   function row(r, i) {
     var li = document.createElement('li'); if (r.nid === myId) li.className = 'mine';
     li.innerHTML = '<span class="n"></span><span class="who"><span></span><small></small></span><span class="s"></span>';
-    li.children[0].textContent = i + 1; li.children[1].children[0].textContent = nameOf(r.nid); li.children[1].children[1].textContent = [ago(r.created_at), r.device, r.place].filter(Boolean).join(' · '); li.children[2].textContent = r.steps;
+    li.children[0].textContent = i + 1; li.children[1].children[0].textContent = nameOf(r.nid); li.children[1].children[1].textContent = [when(r.created_at) + ' (' + ago(r.created_at) + ')', r.device, r.place].filter(Boolean).join(' · '); li.children[2].textContent = r.steps;
     return li;
   }
   function fill(ol, rows) {
@@ -312,11 +314,12 @@
   function board() {
     var q = '?select=nid,steps,fell,noted,created_at,device,place';
     Promise.all([
-      fetch(API + q + '&order=steps.desc,created_at.asc&limit=60', { headers: HD }).then(function (r) { return r.ok ? r.json() : []; }),
+      fetch(API + q + '&order=steps.desc,created_at.asc&limit=500', { headers: HD }).then(function (r) { return r.ok ? r.json() : []; }),
       fetch(API + q + '&order=created_at.desc&limit=5', { headers: HD }).then(function (r) { return r.ok ? r.json() : []; })
     ]).then(function (d) {
-      var seen = {}, topRows = d[0].filter(function (r) { if (seen[r.nid]) return false; seen[r.nid] = 1; return true; }).slice(0, 10);
-      fill($('lbTop'), topRows.slice(0, 5)); fill($('lbTop0'), topRows.slice(0, 5));
+      var all = d[0];   // herkes, her oyun: en yüksekten en düşüğe (kullanıcı isteği 2026-12-10)
+      fill($('lbTop'), all); fill($('lbTop0'), all);
+      for (var id of ['lbCnt', 'lbCnt0']) if ($(id)) $(id).textContent = all.length ? all.length + (all.length === 1 ? ' climb' : ' climbs') : '';
     }).catch(function () { $('lbTop').innerHTML = '<li class="empty">couldn\'t reach şino right now.</li>'; });
   }
   function submit() {
