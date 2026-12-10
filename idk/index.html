@@ -1348,7 +1348,7 @@ function weatherTick(dt, t) { const w = WXS[WX.cur]; WX.b = Math.min(1, WX.b + d
 // ---------- SOHBET + ÇEVRİMİÇİ: gerçek oyuncular (supabase realtime). vatandaş sözleri ayrı: küçük krem balon, listeye girmez ----------
 const SB_URL = 'https://woimoagfimtsfguiqtyp.supabase.co', SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndvaW1vYWdmaW10c2ZndWlxdHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2Nzg4MjgsImV4cCI6MjExMjI1NDgyOH0.Nc0BhOh-bMpAJ0qLhe7Bbhcjrw43CfxqdTW5w9efUhM';
 const myId = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3);   // her açılışta yeni (aynı tarayıcıda iki sekme karışmasın)
-const VER = 25;   // yayınlarken artır, ver.js içindeki sayıyı da aynı yap → oyundaki herkes kendiliğinden yenilenir
+const VER = 26;   // yayınlarken artır, ver.js içindeki sayıyı da aynı yap → oyundaki herkes kendiliğinden yenilenir
 let verBusy = false;
 async function checkVer() { if (verBusy) return; verBusy = true;
   try { const r = await fetch('/idk/ver.js?n=' + Date.now(), { cache: 'no-store' }); const v = parseInt(await r.text(), 10);
@@ -1492,7 +1492,6 @@ function actTick(dt) {
   if (started && !CAR.v && !CAR.ride && !ACT.stone && !FLY.on) { const x = me.position.x, z = me.position.z, d = (o) => Math.hypot(o.x - x, o.z - z);
     if (ACT.sit) a = { l: 'kalk', fn: standUp };
     if (!a) for (const c of cats) if (d(c.position) < 2.8) { a = { l: 'sev', fn: () => pet(c) }; break; }
-    if (!a && Math.hypot(BMWV.g.position.x - x, BMWV.g.position.z - z) < 6.5) a = { l: 'incele', fn: openShow };
     if (!a) for (const st of STALLS) if (Math.hypot(st.front[0] - x, st.front[1] - z) < 2.3) { a = { l: 'alışveriş', fn: () => buy(st) }; break; }
     if (!a && Math.hypot(x - VAL.x, z - VAL.z - 22) < 12) a = { l: 'slogan at', fn: () => { sayMe(pick(S.eylem)); setTimeout(() => say(pick(PROT), pick(S.eylem), 3.4, 3000), 900); } };
     if (!a) for (const n of [DEMIR, DENIZ]) if (Math.hypot(n.fig.position.x - x, n.fig.position.z - z) < 3) { a = { l: 'muhabbet et', fn: () => { sayMe(pick(S.ddSor)); n.pause = 5; setTimeout(() => say(n.fig, fill(pick(S.ddCevap)), 3.4, 3600, 'npc'), 1000); } }; break; }
@@ -1579,87 +1578,26 @@ const vFree = (v) => !v.driver || v.driver === myId || performance.now() - v.las
 function regVeh(g, m, id, x, z, ry, ai) { const sc = m === MODELS.makam || m === MODELS.polis ? 1.2 : 1.5; g.scale.setScalar(sc); m = Object.assign({}, m, { L: m.L * sc, W: m.W * sc }); g.rotation.order = 'YXZ'; g.position.set(x, Math.max(0, H(x, z)), z); g.rotation.y = ry; if (!g.parent) scene.add(g);
   const v = { id, g, m, L: m.L, W: m.W, hm: { x, z, ry, ai: ai ? Object.assign({}, ai) : null, t: Date.now() }, ai, ai0: ai ? Object.assign({}, ai) : null, home: ai ? null : [x, z, ry], idle: 0, driver: null, dname: '', lastMsg: 0, target: null, mover: null, pas: null }; VEH.push(v); return v; }
 const AUDIV = regVeh(audi, MODELS.makam, 'audi', -7.6, 5.6, -Math.PI / 2), POLV = regVeh(police, MODELS.polis, 'polis', -11.8, 5.6, -Math.PI / 2);
-// ---------- MAKAM ARACI 2: BMW 520d xDrive M Sport (2025, G60) · beyaz, siyah tavan, kırmızı deri iç. iki sürüm:
-// DETAYLI (kavisli gövde, parlak boya + yansıma, krom böbrek ızgara, ince led farlar, m sport siyah parçalar, çok kollu jant, camdan görünen kırmızı koltuklar) ve PİKSEL (oyunun kutu tarzı).
-// detaylının yanında "incele": piksel efekti olmadan, tam ekran 3d vitrin (döndür, yakınlaş). meydanda audi'nin yanında: detaylı solda, piksel sağda.
-let ENVTEX = null; const STDM = [];
-function stdMat(o) { const m = new THREE.MeshStandardMaterial(o); STDM.push(m); if (ENVTEX) m.envMap = ENVTEX; return m; }
-import('three/addons/environments/RoomEnvironment.js').then(({ RoomEnvironment }) => { const pm = new THREE.PMREMGenerator(renderer); ENVTEX = pm.fromScene(new RoomEnvironment(), .04).texture; for (const m of STDM) { m.envMap = ENVTEX; m.needsUpdate = true; } }).catch(() => {});
-function bmwDetailed(plate) {
-  const g = new THREE.Group(), W = 1.9;
-  const paint = stdMat({ color: '#f3f3f0', metalness: .45, roughness: .22 }), black = stdMat({ color: '#0e0f11', metalness: .3, roughness: .35 }),
-    chrome = stdMat({ color: '#e8ecef', metalness: 1, roughness: .12 }), glass = stdMat({ color: '#0b0f14', metalness: .5, roughness: .08, transparent: true, opacity: .62 }),
-    red = stdMat({ color: '#9b1b29', metalness: .05, roughness: .55 }), tyre = stdMat({ color: '#151517', metalness: 0, roughness: .9 }), rimM = stdMat({ color: '#2a2c30', metalness: .8, roughness: .3 }), rimL = stdMat({ color: '#d7dbe0', metalness: 1, roughness: .2 });
-  const ledW = new THREE.MeshBasicMaterial({ color: '#f4fbff' }), ledR = new THREE.MeshBasicMaterial({ color: '#ff2a2a' }), blue = new THREE.MeshBasicMaterial({ color: '#36c2ff' }), glow = new THREE.MeshBasicMaterial({ color: '#eaf6ff', transparent: true, opacity: .28 });
-  const add = (geo, mat, x, y, z) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; };
-  const B = (w, h, d, mat, x, y, z) => add(new THREE.BoxGeometry(w, h, d), mat, x, y, z);
-  // yan profil + teker kemerleri; sonra köşeler: öne/arkaya incelir, üstte içe yatar (tumblehome), yüzey yumuşatılır
-  const prof = (pts, depth, mat, bevel = .1, top = .8, taper = .18, lean = .35) => { const sh = new THREE.Shape(); sh.moveTo(pts[0][0], pts[0][1]);
-    for (let i = 1; i < pts.length; i++) { const p = pts[i]; if (p.a) sh.absarc(...p.a); else if (p.length === 4) sh.quadraticCurveTo(p[0], p[1], p[2], p[3]); else sh.lineTo(p[0], p[1]); } sh.closePath();
-    let geo = new THREE.ExtrudeGeometry(sh, { depth: depth - bevel * 2, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel * .9, bevelSegments: 4, curveSegments: 10 }); geo.translate(0, 0, -(depth - bevel * 2) / 2);
-    geo.deleteAttribute('uv'); geo.deleteAttribute('normal'); geo = mergeVertices(geo, 1e-4); const p = geo.attributes.position;
-    for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), ax = Math.abs(x); let k = 1; if (ax > 1.6) k -= Math.pow((ax - 1.6) / .95, 2) * taper; k -= Math.max(0, y - top) * lean; p.setZ(i, p.getZ(i) * Math.max(.5, k)); }
-    geo.computeVertexNormals(); return add(geo, mat, 0, 0, 0); };
-  // gövde (yandan): uzun kaput, akıcı omuz, kısa bagaj
-  prof([[-2.5, .36], [-1.92, .36], { a: [-1.45, .37, .47, Math.PI, 0, true] }, [1.08, .36], { a: [1.55, .37, .47, Math.PI, 0, true] }, [2.46, .36], [2.55, .5, 2.53, .63], [2.48, .74, 2.2, .82], [1.2, .92], [.95, .96], [-1.75, .98], [-2.25, .97, -2.46, .88], [-2.56, .7, -2.5, .36]], W, paint, .16, .74, .2, .55);
-  prof([[1.05, .95], [.25, 1.38, -.2, 1.43], [-1.05, 1.42], [-1.6, 1.22, -1.95, .98]], W - .2, glass, .07, .98, .25, .55);          // kabin camı (üste doğru daralır)
-  B(1.4, .03, W - .66, black, -.42, 1.395, 0);                                                                     // siyah (panoramik) tavan
-  for (const s of [-1, 1]) {
-    B(2.9, .05, .04, black, -.35, .965, s * .8); B(2.1, .1, .06, black, .05, .42, s * (W / 2 - .02));     // pencere çıtası, m sport marşpiyel
-    const zc2 = s * .23; B(.06, .34, .36, black, 2.52, .62, zc2);                                                     // böbrek ızgara: koyu iç, krom çerçeve, dikey çubuklar, ışıklı kontur
-    for (const dy of [.18, -.18]) B(.05, .03, .38, chrome, 2.54, .62 + dy, zc2); for (const dz of [-.19, .19]) B(.05, .38, .03, chrome, 2.54, .62, zc2 + dz);
-    for (let k = -2; k <= 2; k++) B(.03, .3, .02, chrome, 2.555, .62, zc2 + k * .07); B(.02, .36, .4, glow, 2.565, .62, zc2);
-    const hl = B(.32, .05, .42, ledW, 2.38, .77, s * .62); hl.rotation.y = s * .25; B(.25, .06, .36, black, 2.36, .71, s * .6);   // ince led far
-    B(.06, .2, .22, black, 2.53, .38, s * .62); B(.06, .06, .5, black, 2.5, .5, s * .55);                               // m sport hava girişleri
-    B(.06, .07, .55, ledR, -2.52, .84, s * .6); B(.3, .07, .06, ledR, -2.35, .84, s * (W / 2 - .02)); B(.04, .14, .04, ledR, -2.5, .44, s * .78);   // ince led stop, reflektör
-    B(.24, .13, .2, paint, .95, 1.03, s * .95); B(.12, .05, .12, black, .95, .98, s * .84);        // ayna
-    for (const x of [.25, -.85]) B(.22, .03, .02, chrome, x, .88, s * .87); }                                 // gömme kapı kolu
-  B(.04, .03, .85, chrome, 2.53, .45, 0); B(.1, .16, 1.5, black, -2.5, .42, 0); B(.03, .025, 1.3, black, -2.42, .985, 0);   // alt krom çıta, difüzör, bagaj spoyleri
-  const lg = canvasTex(64, 64, (c) => { c.fillStyle = '#111'; c.beginPath(); c.arc(32, 32, 31, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(32, 32, 22, 0, 7); c.fill();
-    c.fillStyle = '#1c6fd1'; for (const a of [-Math.PI / 2, Math.PI / 2]) { c.beginPath(); c.moveTo(32, 32); c.arc(32, 32, 22, a, a + Math.PI / 2); c.fill(); } });
-  for (const [x, y, ry, rx] of [[2.25, .84, Math.PI / 2, -1.25], [-2.47, .93, -Math.PI / 2, -.2]]) { const m = new THREE.Mesh(new THREE.CircleGeometry(.07, 16), new THREE.MeshBasicMaterial({ map: lg })); m.position.set(x, y, 0); m.rotation.set(0, ry, 0); m.rotateX(rx); g.add(m); }
-  for (const [x, ry, y] of [[2.565, Math.PI / 2, .44], [-2.555, -Math.PI / 2, .64]]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(.52, .12), new THREE.MeshBasicMaterial({ map: plateTex(plate) })); p.position.set(x, y, 0); p.rotation.y = ry; g.add(p); }
-  for (const x of [1.55, -1.45]) for (const s of [-1, 1]) { const w = new THREE.Group(); w.position.set(x, .375, s * (W / 2 - .2)); g.add(w);   // 20" çok kollu, iki renk jant
-    const t = new THREE.Mesh(new THREE.CylinderGeometry(.375, .375, .26, 28), tyre); t.rotation.x = Math.PI / 2; t.castShadow = true; w.add(t);
-    const rd = new THREE.Mesh(new THREE.CylinderGeometry(.27, .27, .05, 28), rimM); rd.rotation.x = Math.PI / 2; rd.position.z = s * .12; w.add(rd);
-    for (let k = 0; k < 10; k++) { const sp = new THREE.Mesh(new THREE.BoxGeometry(.04, .24, .02), k % 2 ? rimL : rimM); sp.geometry.translate(0, .12, 0); sp.rotation.z = k * Math.PI / 5; sp.position.z = s * .15; w.add(sp); }
-    const hub = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, .03, 12), chrome); hub.rotation.x = Math.PI / 2; hub.position.z = s * .16; w.add(hub); }
-  for (const z of [.4, -.4]) { B(.5, .14, .48, red, .15, .72, z); const bk = B(.12, .58, .46, red, -.1, 1.0, z); bk.rotation.z = .18; B(.1, .16, .26, red, -.17, 1.33, z); }   // kırmızı deri koltuklar
-  B(.5, .14, 1.4, red, -.95, .72, 0); const rb = B(.12, .5, 1.4, red, -1.2, .98, 0); rb.rotation.z = .2;
-  B(.35, .2, W - .3, black, .72, .95, 0); B(.03, .14, .7, new THREE.MeshBasicMaterial({ color: '#1b2530' }), .6, 1.07, .15); B(.02, .02, W - .4, blue, .56, .9, 0);   // gösterge, kavisli ekran, mavi ortam ışığı
-  const sw = new THREE.Mesh(new THREE.TorusGeometry(.15, .025, 6, 16), black); sw.position.set(.5, 1.0, .4); sw.rotation.y = Math.PI / 2; g.add(sw);
-  return g; }
-MODELS.bmw = { name: 'makam aracı 2 · bmw 520d', L: 5.06, W: 1.9, max: 70, acc: 26, grip: 1 };
-MODELS.bmwpx = { name: 'bmw 520d (piksel)', L: 5.06, W: 1.9, prof: 'sedan', cols: ['#f1f1ee'], max: 70, acc: 26, grip: 1 };
-function bmwPixel(plate) { const g = carModel(MODELS.bmwpx, '#f1f1ee', plate), h = 5.06 / 2;
+// ---------- MAKAM ARACI 2: BMW 520d xDrive M Sport (2025) · piksel tarzı (kullanıcı: detaylı sürüm iptal, piksel yeter). beyaz gövde, siyah tavan,
+// krom böbrek ızgara, ince led far, m sport siyah alt parçalar ve marşpiyel, ince kırmızı stop, koyu çok kollu jant. kaymakamlığın önünde, audi'nin yanında.
+MODELS.bmw = { name: 'makam aracı 2 · bmw 520d', L: 5.06, W: 1.9, prof: 'sedan', cols: ['#f3f3f0'], max: 70, acc: 26, grip: 1 };
+function bmwPixel(plate) { const g = carModel(MODELS.bmw, '#f3f3f0', plate), h = 5.06 / 2;
   const add = (w, hh, d, c, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, hh, d), typeof c === 'string' ? M(c) : c); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; };
-  for (const s of [-1, 1]) { add(.06, .3, .32, '#101114', h + .03, .62, s * .22); for (const dz of [.16, -.16]) add(.065, .32, .04, '#d9dde2', h + .04, .62, s * .22 + dz); add(.06, .05, .42, carHL, h + .01, .8, s * .6); add(.06, .06, .5, carTL, -h - .02, .86, s * .58); }
-  add(1.5, .04, 1.7, '#101114', -.4, 1.54, 0); add(.06, .16, 1.6, '#101114', h + .02, .4, 0); add(.06, .16, 1.6, '#101114', -h - .02, .42, 0);
-  for (const z of [.95, -.95]) add(4, .12, .05, '#101114', 0, .36, z);
+  for (const s of [-1, 1]) {
+    add(.06, .3, .3, '#101114', h + .03, .62, s * .22); for (const dz of [.16, -.16]) add(.07, .32, .04, '#dfe3e8', h + .05, .62, s * .22 + dz);   // böbrek ızgara (krom çerçeve)
+    add(.07, .04, .34, '#dfe3e8', h + .05, .78, s * .22); add(.07, .04, .34, '#dfe3e8', h + .05, .46, s * .22);
+    add(.06, .05, .44, carHL, h + .01, .8, s * .6); add(.07, .1, .44, '#101114', h, .72, s * .6);                    // ince led far + koyu yuva
+    add(.06, .2, .26, '#101114', h + .02, .4, s * .62);                                                             // m sport hava girişi
+    add(.06, .06, .52, carTL, -h - .02, .86, s * .58); add(.34, .06, .05, carTL, -h + .15, .86, s * .93);            // ince stop, yana sarar
+    add(3.3, .12, .05, '#101114', -.05, .36, s * .94);                                                              // marşpiyel
+    add(.26, .14, .2, '#f3f3f0', .62, 1.06, s * 1.02); }                                                             // ayna
+  add(1.5, .04, 1.62, '#101114', -.4, 1.54, 0); add(.06, .14, 1.5, '#101114', h + .02, .38, 0); add(.07, .16, 1.5, '#101114', -h - .02, .42, 0);   // siyah tavan, ön ve arka alt (difüzör)
+  add(.04, .04, 1.3, '#101114', -h + .12, 1.02, 0);                                                                 // bagaj spoyleri
+  const lg = new THREE.Mesh(new THREE.CylinderGeometry(.07, .07, .02, 12), M('#1c6fd1')); lg.position.set(h - .2, .93, 0); g.add(lg);   // kaputta mavi-beyaz logo
+  g.traverse((o) => { if (o.isMesh && o.material && o.material.color && o.material.color.getHexString() === 'b9bec4') o.material = M('#2c2f34'); });   // koyu jant
   return g; }
-const BMWV = regVeh(bmwDetailed('06 TC 022'), MODELS.bmw, 'bmw', -3.4, 5.6, -Math.PI / 2);
-regVeh(bmwPixel('06 TC 520'), MODELS.bmwpx, 'bmwpx', 3.8, 5.6, -Math.PI / 2);
-name('makam aracı 2', 'bmw 520d xdrive m sport · beyaz, kırmızı deri · yaklaş: incele ya da bin', -3.4, 5.6, 3, 7.6, 3);
-name('bmw 520d (piksel)', 'aynı araba, oyunun piksel tarzında · binilebilir', 3.8, 5.6, 3, 7.6, 3);
-// vitrin: piksel efekti olmadan tam ekran (kendi çizicisi, kendi ışığı); kapatınca her şey silinir
-const SHOW = { el: null, raf: 0 };
-async function openShow() { if (SHOW.el) return; const el = document.createElement('div'); el.className = 'show';
-  el.innerHTML = '<canvas></canvas><div class="show-t">makam aracı 2<small>bmw 520d xdrive m sport · 2025 · beyaz · kırmızı deri · 06 TC 022</small></div><button class="ib red show-x" type="button">kapat</button><div class="show-h">sürükle: döndür · iki parmak / tekerlek: yakınlaş</div>';
-  document.body.append(el); SHOW.el = el;
-  try { const cv = el.querySelector('canvas'), r = new THREE.WebGLRenderer({ canvas: cv, antialias: true }); r.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); r.setSize(innerWidth, innerHeight); r.toneMapping = THREE.ACESFilmicToneMapping;
-    const [{ RoomEnvironment }, { OrbitControls }] = await Promise.all([import('three/addons/environments/RoomEnvironment.js'), import('three/addons/controls/OrbitControls.js')]);
-    const sc = new THREE.Scene(); sc.background = new THREE.Color('#dfe2e6'); const pm = new THREE.PMREMGenerator(r); sc.environment = pm.fromScene(new RoomEnvironment(), .04).texture;
-    const ft = canvasTex(256, 256, (c) => { c.fillStyle = '#ece2d4'; c.fillRect(0, 0, 256, 256); c.strokeStyle = '#d3c6b4'; c.lineWidth = 3; for (let i = 0; i <= 256; i += 64) { c.beginPath(); c.moveTo(i, 0); c.lineTo(i, 256); c.stroke(); c.beginPath(); c.moveTo(0, i); c.lineTo(256, i); c.stroke(); } });
-    ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.repeat.set(10, 10);
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ map: ft, roughness: .18, metalness: .15 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; sc.add(floor);
-    const car = bmwDetailed('06 TC 022'); car.traverse((o) => { if (o.material && o.material.isMeshStandardMaterial) { o.material = o.material.clone(); o.material.envMap = null; } }); sc.add(car);
-    const key = new THREE.DirectionalLight('#ffffff', 2.4); key.position.set(4, 8, 5); sc.add(key, new THREE.HemisphereLight('#ffffff', '#b8ab98', .5));
-    const c2 = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, .1, 100); c2.position.set(5.6, 2, 5);
-    const ctl = new OrbitControls(c2, cv); ctl.target.set(0, .65, 0); ctl.enableDamping = true; ctl.autoRotate = true; ctl.autoRotateSpeed = 1.1; ctl.minDistance = 3; ctl.maxDistance = 14; ctl.maxPolarAngle = 1.52;
-    const loop = () => { SHOW.raf = requestAnimationFrame(loop); ctl.update(); r.render(sc, c2); }; loop();
-    const onR = () => { r.setSize(innerWidth, innerHeight); c2.aspect = innerWidth / innerHeight; c2.updateProjectionMatrix(); }; addEventListener('resize', onR);
-    el.querySelector('.show-x').onclick = () => { cancelAnimationFrame(SHOW.raf); removeEventListener('resize', onR); ctl.dispose(); r.dispose(); el.remove(); SHOW.el = null; };
-  } catch (e) { el.remove(); SHOW.el = null; logLine('', 'vitrin açılamadı.', true); } }
+const BMWV = regVeh(bmwPixel('06 TC 022'), MODELS.bmw, 'bmw', -3.4, 5.6, -Math.PI / 2);
+name('makam aracı 2', 'bmw 520d xdrive m sport · beyaz · 06 TC 022 · binilebilir', -3.4, 5.6, 3, 7.6, 3);
 
 // trafik (çevre yolunda): fiat egea, tofaş şahin, renault clio, passat, dolmuş
 { const kinds = ['egea', 'egea', 'sahin', 'clio', 'egea', 'dolmus', 'passat', 'sahin', 'clio', 'egea', 'dolmus', 'egea', 'sahin', 'clio'], n = phone ? 9 : 14;
@@ -2159,7 +2097,7 @@ function frame(now = 0) {
   renderer.setRenderTarget(rt); renderer.render(scene, cam);
   renderer.setRenderTarget(null); renderer.render(postScene, postCam);
 }
-if (location.hostname === "localhost") window.__kt = { renderer, cam, BMWV, openShow, DECK, VEH, NPCS, RUN, OBB, get me() { return me; }, police, ESC, others, teleportTo, ACT, CAR, audi, view, enterCar, keys, joy, ICE, get FPS() { return FPS; } };
+if (location.hostname === "localhost") window.__kt = { renderer, cam, BMWV, DECK, VEH, NPCS, RUN, OBB, get me() { return me; }, police, ESC, others, teleportTo, ACT, CAR, audi, view, enterCar, keys, joy, ICE, get FPS() { return FPS; } };
 { const done = new Set();
   for (const f of [...people, ...kids, ...SKIDS, ...ballKids, ...NPCS.map((n) => n.fig)]) if (!done.has(f)) { done.add(f); bakeFig(f); }
   for (const c of [...cats, ...chickens, ...cows]) if (!done.has(c)) { done.add(c); bake(c, Object.values(c.userData.p || {})); }
