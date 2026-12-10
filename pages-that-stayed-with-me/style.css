@@ -1,12 +1,13 @@
 /* pages that stayed with me: kitap sayfaları, ekşi entry'leri, diğerleri.
+   NOT: ".intro" sınıfı <html> giriş animasyonunda da kullanılıyor; burada hep div.intro yaz, yoksa bütün sayfa 640px olur (2026-12-10 hatası).
    Gövde, adres satırı: ../articles/style.css. Menü, fontlar: ../nav.css */
 
 .shelves { width: 100%; max-width: 1180px; margin: 0 auto; }
 
-.intro { padding: 64px 0 28px; max-width: 640px; }
-.intro h1 { font-family: SiteSerif, Georgia, serif; font-weight: normal; font-size: clamp(48px, 9vw, 80px); line-height: .98; color: #fff; letter-spacing: -.01em; }
-.intro p { margin-top: 18px; font-size: 16px; line-height: 1.7; color: #9ca3af; }
-.intro .count { margin-top: 14px; font-size: 13px; color: #6b7280; font-style: italic; }
+div.intro { padding: 64px 0 28px; max-width: 640px; }
+div.intro h1 { font-family: SiteSerif, Georgia, serif; font-weight: normal; font-size: clamp(48px, 9vw, 80px); line-height: .98; color: #fff; letter-spacing: -.01em; }
+div.intro p { margin-top: 18px; font-size: 16px; line-height: 1.7; color: #9ca3af; }
+div.intro .count { margin-top: 14px; font-size: 13px; color: #6b7280; font-style: italic; }
 
 /* sayfalar: sütunlara viewer.js dağıtır (telefonda 1, tablette 2, bilgisayarda 3), sıra soldan sağa korunur */
 .grid { margin-top: 30px; border-top: 1px solid #262626; padding-top: 34px; display: flex; align-items: flex-start; gap: 18px; }
@@ -25,8 +26,8 @@
 .pg:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
 @media (max-width: 640px) {
-  .intro { padding-top: 44px; }
-  .intro p { font-size: 15px; }
+  div.intro { padding-top: 44px; }
+  div.intro p { font-size: 15px; }
   .grid { gap: 14px; }
   .pg { margin-bottom: 14px; }
   .pg.paper { padding: 7px; }
@@ -51,31 +52,31 @@
   .v-prev, .v-next { top: auto; bottom: 6px; transform: none; font-size: 40px !important; }
   .v-prev { left: 18px; } .v-next { right: 18px; }
 }
-.intro .eksi { color: #81c14b; }
+div.intro .eksi { color: #81c14b; }
 
 
 /* şu sıralar okunan kitap: sadece bir satır, link/buton yok (kitap değişince index.html'deki .now-reading satırını değiştir) */
-.intro .now-reading { margin-top: 22px; display: flex; align-items: center; gap: 12px; font-size: 13px; line-height: 1.5; color: #6b7280; font-style: normal; }
-.intro .now-reading .nr-t { font-size: 14px; color: #8b929c; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.intro .now-reading em { font-style: normal; font-weight: 500; font-size: 15px; color: #eceef1; }   /* sade site yazısı (2026-12-10: courier "çok kötü" bulundu) */
+div.intro .now-reading { margin-top: 22px; display: flex; align-items: center; gap: 12px; font-size: 13px; line-height: 1.5; color: #6b7280; font-style: normal; }
+div.intro .now-reading .nr-t { font-size: 14px; color: #8b929c; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+div.intro .now-reading em { font-style: normal; font-weight: 500; font-size: 15px; color: #eceef1; }   /* sade site yazısı (2026-12-10: courier "çok kötü" bulundu) */
 /* küçük kitap: yazısız koyu kapak, solda sırt, kapakta iki ince çizgi (kitap gibi dursun diye; sahte italik yazı YOK) */
-.intro .now-reading .book { width: 28px; height: 40px; border-radius: 2px 4px 4px 2px; flex: none; position: relative;
+div.intro .now-reading .book { width: 28px; height: 40px; border-radius: 2px 4px 4px 2px; flex: none; position: relative;
   background: linear-gradient(90deg, #0f1418 0 4px, #1e272e 4px); box-shadow: inset 0 0 0 1px #ffffff14, 0 4px 10px -4px #000; }
-.intro .now-reading .book::before, .intro .now-reading .book::after { content: ""; position: absolute; left: 9px; right: 5px; height: 1px; background: #8f9aa333; }
-.intro .now-reading .book::before { top: 9px; }
-.intro .now-reading .book::after { bottom: 9px; }
-.intro .now-reading .nr { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.intro .now-reading .nr-l { font-size: 11.5px; letter-spacing: .04em; color: #6b7280; }
+div.intro .now-reading .book::before, div.intro .now-reading .book::after { content: ""; position: absolute; left: 9px; right: 5px; height: 1px; background: #8f9aa333; }
+div.intro .now-reading .book::before { top: 9px; }
+div.intro .now-reading .book::after { bottom: 9px; }
+div.intro .now-reading .nr { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+div.intro .now-reading .nr-l { font-size: 11.5px; letter-spacing: .04em; color: #6b7280; }
 
 
 /* spotify'da en son dinlenen şarkı (now-playing.js doldurur; veri gelmezse satır hiç görünmez). sabit, animasyonsuz. */
-.intro .now-reading.np { margin-top: 14px; }
-.intro .now-reading.np[hidden] { display: none; }
-.intro .now-reading.np a { display: flex; align-items: center; gap: 12px; min-width: 0; color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
-.intro .now-reading .np-cov { width: 32px; height: 32px; margin: 0 -2px; flex: none; border-radius: 3px; overflow: hidden; background: #262a2e; box-shadow: inset 0 0 0 1px #ffffff14, 0 4px 10px -4px #000;
+div.intro .now-reading.np { margin-top: 14px; }
+div.intro .now-reading.np[hidden] { display: none; }
+div.intro .now-reading.np a { display: flex; align-items: center; gap: 12px; min-width: 0; color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+div.intro .now-reading .np-cov { width: 32px; height: 32px; margin: 0 -2px; flex: none; border-radius: 3px; overflow: hidden; background: #262a2e; box-shadow: inset 0 0 0 1px #ffffff14, 0 4px 10px -4px #000;
   display: flex; align-items: center; justify-content: center; }
-.intro .now-reading .np-sp { width: 16px; height: 16px; flex: none; fill: #8b929c; }
-.intro .now-reading .np-cov img[hidden] { display: none; }
-.intro .now-reading .np-cov.has-img .np-sp { display: none; }
-.intro .now-reading .np-cov img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.intro .now-reading.np a:hover em { text-decoration: underline; text-underline-offset: 3px; }
+div.intro .now-reading .np-sp { width: 16px; height: 16px; flex: none; fill: #8b929c; }
+div.intro .now-reading .np-cov img[hidden] { display: none; }
+div.intro .now-reading .np-cov.has-img .np-sp { display: none; }
+div.intro .now-reading .np-cov img { width: 100%; height: 100%; object-fit: cover; display: block; }
+div.intro .now-reading.np a:hover em { text-decoration: underline; text-underline-offset: 3px; }
