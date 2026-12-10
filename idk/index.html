@@ -286,11 +286,29 @@ function Hraw(x, z) {
 }
 // havalimanı: kuzeydeki çamlı tepenin sırtı düzlenir (AP.y yüksekliğinde), kenarlarda 12 m yumuşak geçiş
 const AP = { x0: -165, x1: 165, z0: -188, z1: -117, y: 18, b: 12 };
-function H(x, z) { const h = Hraw(x, z), dx = Math.max(AP.x0 - x, 0, x - AP.x1), dz = Math.max(AP.z0 - z, 0, z - AP.z1); if (dx > AP.b || dz > AP.b) return h;
+function Hin(x, z) { const h = Hraw(x, z), dx = Math.max(AP.x0 - x, 0, x - AP.x1), dz = Math.max(AP.z0 - z, 0, z - AP.z1); if (dx > AP.b || dz > AP.b) return h;
   const d = Math.max(dx, dz) / AP.b, w = 1 - d * d * (3 - 2 * d); return h + (AP.y - h) * w; }
+// ---------- kasabanın dışı (otoban için): kıyı şeridi düz, içeri doğru yumuşak tepeler; kasaba arazisine 160 m'de yumuşakça bağlanır ----------
+const IN = { x: 230, z0: -295, z1: 85 };
+function Hfar(x, z) { const c = zc(x); let h = 0; if (z > c - 2) h = -Math.min(3, (z - (c - 2)) * .32);
+  if (z < -22) { const t = -22 - z; h += t * .085 + (Math.sin(x * .011) + Math.sin(x * .023 + z * .017)) * 3.2 * Math.min(1, t / 40); }
+  return h; }
+function H(x, z) { if (Math.abs(x) <= IN.x && z >= IN.z0 && z <= IN.z1) return Hin(x, z);
+  const cx = Math.max(-IN.x, Math.min(IN.x, x)), cz = Math.max(IN.z0, Math.min(IN.z1, z)), d = Math.min(1, Math.hypot(x - cx, z - cz) / 160), w = d * d * (3 - 2 * d);
+  return Hin(cx, cz) * (1 - w) + Hfar(x, z) * w; }
+let GROUND2;
+{ const g = new THREE.PlaneGeometry(1700, 620, phone ? 80 : 120, phone ? 30 : 44); g.rotateX(-Math.PI / 2); g.translate(0, 0, -130);
+  const p = g.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color();
+  const peb = new THREE.Color('#e9e1cc'), dirt = new THREE.Color('#dcd2bb'), dry = new THREE.Color('#cfc3a6'), grass = new THREE.Color('#9fc161'), hill = new THREE.Color('#93a95c'), hill2 = new THREE.Color('#76924e');
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), inside = Math.abs(x) <= IN.x && z >= IN.z0 && z <= IN.z1; p.setY(i, H(x, z) - (inside ? .7 : 0));
+    const n = Math.sin(x * .021 + z * .013) * Math.sin(x * .007 - z * .019), n2 = Math.sin(x * .0053 + z * .031) + Math.sin(x * .011 - z * .07) * .6;
+    if (z > zc(x) - 8) c.copy(peb); else if (z < -40) c.copy(hill).lerp(hill2, .5 + n * .5); else { c.copy(dirt).lerp(dry, .5 + n * .5); if (n2 > .5) c.lerp(grass, Math.min(1, (n2 - .5) * 2)); }
+    col.set([c.r, c.g, c.b], i * 3); }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
+  GROUND2 = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true })); GROUND2.receiveShadow = true; scene.add(GROUND2); }
 let GROUND;
 {
-  const g = new THREE.PlaneGeometry(460, 380, 200, 165); g.rotateX(-Math.PI / 2); g.translate(0, 0, -105);
+  const g = new THREE.PlaneGeometry(460, 380, 140, 116); g.rotateX(-Math.PI / 2); g.translate(0, 0, -105);
   const p = g.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color();
   const peb = new THREE.Color('#e9e1cc'), dirt = new THREE.Color('#dcd2bb'), dry = new THREE.Color('#cfc3a6'), grass = new THREE.Color('#9fc161'), hill = new THREE.Color('#93a95c'), hill2 = new THREE.Color('#76924e');
   for (let i = 0; i < p.count; i++) {
@@ -304,7 +322,7 @@ let GROUND;
   GROUND = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true })); GROUND.receiveShadow = true; scene.add(GROUND);
 }
 {
-  const g = new THREE.PlaneGeometry(1100, 800, 90, 60); g.rotateX(-Math.PI / 2); g.translate(0, -.9, 300);
+  const g = new THREE.PlaneGeometry(1800, 800, 90, 60); g.rotateX(-Math.PI / 2); g.translate(0, -.9, 300);
   const p = g.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color();
   const sh = new THREE.Color('#6fdcd2'), mid = new THREE.Color('#2fa6c4'), deep = new THREE.Color('#1d5f93');
   for (let i = 0; i < p.count; i++) { const d = p.getZ(i) - zc(p.getX(i)); if (d < 8) c.copy(sh).lerp(mid, Math.max(0, d) / 8); else c.copy(mid).lerp(deep, Math.min(1, (d - 8) / 70)); col.set([c.r, c.g, c.b], i * 3); }
@@ -660,11 +678,11 @@ for (const pts of streets) {
     }
   }
 }
-for (let i = 0; i < (phone ? 200 : 260); i++) { const x = -190 + rnd() * 380, z = -12 - rnd() * 88, w = 5.4 + rnd() * 2.4, d = 5 + rnd() * 2.2, ry = (rnd() - .5) * 1.2;
+for (let i = 0; i < (phone ? 120 : 170); i++) { const x = -190 + rnd() * 380, z = -12 - rnd() * 88, w = 5.4 + rnd() * 2.4, d = 5 + rnd() * 2.2, ry = (rnd() - .5) * 1.2;
   if (inOut(x, z, Math.max(w, d) / 2 + .5) || overlaps(x, z, w, d, ry, 1.1)) continue; house(x, z, ry, w, d); }
 // kalan boşluklar: sebze bahçesi, tel örgülü kümes (tavuklu), odun yığını, küçük depo
 const coops = [];
-for (let i = 0; i < (phone ? 220 : 320); i++) { const x = -192 + rnd() * 384, z = -10 - rnd() * 92, ry = (rnd() - .5) * .8;
+for (let i = 0; i < (phone ? 110 : 170); i++) { const x = -192 + rnd() * 384, z = -10 - rnd() * 92, ry = (rnd() - .5) * .8;
   if (inOut(x, z, 3) || overlaps(x, z, 6, 5, ry, .5)) continue;
   const g = grp(x, z, ry), k = rnd();
   if (k < .45) { box(6, .12, 4.5, '#8a6a46', 0, 0, 0, g); for (let r = 0; r < 4; r++) for (let j = 0; j < 6; j++) put(new THREE.IcosahedronGeometry(.32, 0), pick(['#5f8f3f', '#6fa047', '#4f7f37']), -2.5 + j, .35, -1.5 + r, g);
@@ -851,6 +869,57 @@ solids.push([-13.2, -10.4, 2.4, 8.8]); name('polis aracı', 'makam aracına eşl
   for (const [x, z] of [[-75, -127], [55, -128], [90, -127], [-100, -127]]) { lamp(x, z); solid(x, z, .5, .5); }
 }
 
+// ---------- ŞİNO OTOYOLU: kaymakamlığın önündeki sahil yolu kasabadan çıkınca iki yönde 2+2 şeritli otobana dönüşür (x ±1400'e kadar, deniz kenarından).
+// uçlarda dönüş göbeği (ortada şino heykeli). gişe, benzinlik, tabelalar, rüzgâr türbinleri, zeytinlik. kendi rastgele sayısı var (kasabanın düzeni değişmesin).
+const HW = { x0: 206, x1: 700, zN: 16.1, zS: 29.1, med: 22.6, GX: 715 }, HW_TREES = [], TURB = [];
+{ let hs = 91; const hr = () => ((hs = (hs * 16807) % 2147483647) / 2147483647), hp = (a) => a[Math.floor(hr() * a.length)];
+  for (const sd of [-1, 1]) { const L = HW.x1 - HW.x0, mx = sd * (HW.x0 + L / 2), A = (x) => sd * x;
+    box(L, .05, 11.6, '#5f5963', mx, 0, HW.zN); box(L, .05, 11.6, '#5f5963', mx, 0, HW.zS);                          // iki yön
+    box(L, .9, .55, '#d9d6cf', mx, 0, HW.med); box(L, .12, .7, '#c9c5bd', mx, .9, HW.med);                            // beton orta bariyer
+    for (const z of [10.7, 21.5, 23.7, 34.5]) box(L, .06, .16, '#f2eee4', mx, .02, z);                                 // kenar çizgileri
+    for (let x = HW.x0 + 6; x < HW.x1 - 4; x += 12) for (const z of [14.2, 18, 27.2, 31]) box(4, .06, .14, '#f2eee4', A(x), .02, z);   // şerit çizgileri
+    for (const z of [9.6, 35.6]) { box(L, .32, .1, '#b9bec4', mx, .55, z); for (let x = HW.x0 + 2; x < HW.x1; x += 8) box(.14, .75, .14, '#8e949a', A(x), 0, z); }   // bariyer
+    for (let x = HW.x0 + 24; x < HW.x1 - 10; x += 90) { const X = A(x); cyl(.13, .18, 8.5, 6, '#9aa0a8', X, .9, HW.med); for (const s of [-1, 1]) { box(.1, .1, 2.6, '#9aa0a8', X, 9.3, HW.med + s * 1.3); put(new THREE.BoxGeometry(.9, .22, .5), lampMat, X, 9.2, HW.med + s * 2.7); LAMPS.push([X, 9, HW.med + s * 2.7]); } }
+    out(Math.min(A(HW.x0), A(HW.x1)), Math.max(A(HW.x0), A(HW.x1)), 8.5, 36.5);
+    // dönüş göbeği: yolun ucunda büyük halka, ortası çimen, şino heykeli
+    { const X = A(HW.GX); cyl(26, 26, .05, 36, '#5f5963', X, 0, HW.med); cyl(13, 13, .25, 30, '#8fb35a', X, 0, HW.med); cyl(13.3, 13.3, .3, 30, '#d9d6cf', X, 0, HW.med);
+      for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283; box(4, .06, .16, '#f2eee4', X + Math.cos(a) * 19.5, .02, HW.med + Math.sin(a) * 19.5).rotation.y = -a + Math.PI / 2; }
+      const S = grp(X, HW.med, sd > 0 ? -Math.PI / 2 : Math.PI / 2, .25); box(3.2, 1.4, 3.2, '#cfc9bb', 0, 0, 0, S);   // şino heykeli (beyaz, turuncu lekeli)
+      box(2.6, 1.8, 4.2, '#f4f1ea', 0, 2, 0, S); box(2.2, 2.2, 2, '#f4f1ea', 0, 3.8, 2.4, S); box(1.4, 1.2, 1.6, '#e0893a', 0, 2.8, -1.2, S); for (const s2 of [-1, 1]) box(.5, .9, .5, '#e0893a', s2 * .7, 6, 2.6, S); box(.5, .5, 3, '#e0893a', 0, 3.2, -3.4, S);
+      solid(X, HW.med, 26.6, 26.6); name('şino heykeli', 'otobanın sonu · göbeğin etrafından dönüp kasabaya geri dön', X, HW.med, 28, 28, 9);
+      for (const z of [HW.zN, HW.zS]) box(26, .05, 11.6, '#5f5963', A(HW.x1 + 13), 0, z); }
+    // gişe (hgs): şeritler açık, kabinler bariyerde ve kenarlarda
+    { const X = A(330); box(16, .6, 28.4, '#e9e5dc', X, 6.2, HW.med); box(16.4, .5, 28.8, '#c8443a', X, 6.8, HW.med);
+      for (const z of [8.8, HW.med, 36.4]) { box(3, 3, 1.6, '#f2ece0', X, 0, z); box(3.1, .3, 1.7, '#3f73ad', X, 3, z); for (const dx of [-7, 7]) cyl(.25, .25, 6.2, 8, '#d9d6cf', X + dx, 0, z); solid(X, z, 3, 1.6); }
+      const t = canvasTex(512, 64, (c, w, h) => { c.fillStyle = '#c8443a'; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; c.font = 'bold 36px Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('ŞİNO OTOYOLU · HGS', w / 2, h / 2 + 2); });
+      for (const s2 of [-1, 1]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(14, 1.8), new THREE.MeshBasicMaterial({ map: t })); m.position.set(X + s2 * 8.25, 7.4, HW.med); m.rotation.y = s2 * Math.PI / 2; scene.add(m); }
+      name('gişe', 'hgs · şeritlerden geç', X, HW.med, 16, 22, 8); }
+    // yön tabelaları (mavi, otoyol yeşili yerine bizim mavi)
+    for (const [x, txt] of [[260, sd > 0 ? 'BODRUM 118 · MUĞLA 92' : 'İZMİR 156 · AYDIN 71'], [430, sd > 0 ? 'ŞİNO PETROL 100 M' : 'DATÇA 64'], [620, 'DÖNÜŞ GÖBEĞİ']]) { const X = A(x);
+      for (const z of [8.8, 36.4]) cyl(.18, .18, 7.4, 6, '#9aa0a8', X, 0, z); box(.3, .3, 27.8, '#9aa0a8', X, 7.2, HW.med);
+      const t = canvasTex(512, 72, (c, w, h) => { c.fillStyle = '#1e4fa0'; c.fillRect(0, 0, w, h); c.strokeStyle = '#fff'; c.lineWidth = 4; c.strokeRect(5, 5, w - 10, h - 10); c.fillStyle = '#fff'; c.font = 'bold 32px Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, w / 2, h / 2 + 2); });
+      for (const s2 of [-1, 1]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.3), new THREE.MeshBasicMaterial({ map: t })); m.position.set(X - s2 * .2, 6.4, s2 > 0 ? HW.zN : HW.zS); m.rotation.y = -s2 * Math.PI / 2; scene.add(m); } }
+    // benzinlik (sadece doğuda): kuzey kenarda kanopi, pompalar, market
+    if (sd > 0) { const X = 520; box(40, .05, 16, '#6a6570', X, 0, -.5); box(40, .05, 3, '#6a6570', X, 0, 8);
+      box(24, .7, 11, '#f4f2ee', X, 6.4, -1); box(24.2, .5, 11.2, '#e8642a', X, 6.6, -1); for (const dx of [-10, 0, 10]) for (const dz of [-5, 3]) cyl(.3, .3, 6.4, 8, '#d9d6cf', X + dx, 0, dz);
+      for (const dx of [-6, 6]) { box(1.2, 1.8, .8, '#e8642a', X + dx, 0, -1); box(1.3, .5, .9, '#f4f2ee', X + dx, 1.8, -1); solid(X + dx, -1, 1.2, .8); }
+      box(16, 5, 7, '#f4f2ee', X, 0, -13); box(16.4, .6, 7.4, '#e8642a', X, 5, -13); put(new THREE.BoxGeometry(12, 3, .15), winN, X, 1.2, -9.45); solid(X, -13, 16, 7);
+      const t = canvasTex(256, 64, (c, w, h) => { c.fillStyle = '#e8642a'; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; c.font = 'bold 34px Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('ŞİNO PETROL', w / 2, h / 2 + 2); });
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(8, 2), new THREE.MeshBasicMaterial({ map: t })); m.position.set(X, 6.65, 4.6); scene.add(m);
+      cyl(.25, .25, 9, 6, '#d9d6cf', X + 17, 0, 5); box(3.2, 3.2, .4, '#e8642a', X + 17, 9, 5); out(X - 22, X + 22, -18, 9); name('şino petrol', 'benzinlik ve market · mola yeri', X, -7, 40, 24, 7); }
+    // tarlalar, zeytinlik (kıyı ile tepe arası), çamlık (tepelerde)
+    for (let x = HW.x0 + 30; x < HW.x1 + 40; x += 26 + hr() * 20) { const X = A(x), z = -6 - hr() * 30; if (inOut(X, z, 12)) continue; box(16 + hr() * 14, .1, 8 + hr() * 8, hp(['#b9a860', '#9db45c', '#c7a96a', '#8aa04e']), X, H(X, z) - .03, z); }
+    for (let i = 0; i < (phone ? 90 : 200); i++) { const X = A(HW.x0 + 20 + hr() * (L + 20)), z = -4 - hr() * 60; if (!inOut(X, z, 2)) HW_TREES.push([X, z, .8 + hr() * .4, z < -40 ? 1 : 0]); }
+    for (let i = 0; i < (phone ? 80 : 220); i++) { const X = A(HW.x0 + hr() * (L + 60)), z = -70 - hr() * 170; HW_TREES.push([X, z, .9 + hr() * .6, 1]); }
+    for (let i = 0; i < 15; i++) { const X = A(HW.x0 + 20 + hr() * L), z = 35 + hr() * 10; if (z < zc(X) - 3) put(new THREE.IcosahedronGeometry(.8 + hr() * 1.6, 0), hp(['#b9ad98', '#a89c88', '#c4b8a2']), X, H(X, z), z); }
+    // rüzgâr türbinleri (tepelerde, döner)
+    for (let i = 0; i < 3; i++) { const X = A(300 + i * 130 + hr() * 30), z = -95 - hr() * 60, y = H(X, z); cyl(.7, 1.1, 34, 10, '#eef0f2', X, y - .5, z); box(1.4, 1.4, 3.4, '#eef0f2', X, y + 33.4, z);
+      const R = new THREE.Group(); R.position.set(X, y + 34.1, z + 1.9); for (let k = 0; k < 3; k++) { const b = new THREE.Mesh(new THREE.BoxGeometry(.9, 15, .25), M('#f4f5f6')); b.geometry.translate(0, 7.5, 0); b.rotation.z = k * 2.094; R.add(b); }
+      scene.add(R); TURB.push(R); }
+  }
+  for (let i = 0; i < 2; i++) boat((i % 2 ? 1 : -1) * (400 + i * 170), zc(400 + i * 170) + 28 + (i % 3) * 22, i, ['#f2eee6', '#3f73ad', '#d9583f'][i % 3], i === 2);
+}
+
 // ---------- statikleri birleştir ----------
 {
   town.updateMatrixWorld(true);
@@ -892,10 +961,11 @@ const palms = [], pines = [], olives = [], cyps = [], rounds = [];
 for (let x = X0 + 3; x < X1; x += 15 + rnd() * 9) if (rnd() < .85) rounds.push([x, 22.6, 1 + rnd() * .3, 0]);   // iki yolun arasındaki refüjde çınarlar
 for (let x = X0 + 6; x < X1; x += 9 + rnd() * 9) { const z = 38 + rnd() * 6; if (z < zc(x) - 10 && !overlaps(x, z, 1, 1, 0, .5)) (rnd() < .5 ? olives : rounds).push([x, z, .8 + rnd() * .3, 0]); }
 for (const [x, z] of [[-18, -1], [18, -1], [-18, 10], [18, 10]]) rounds.push([x, z, 1.05, 0]);
-for (let i = 0; i < (LITE ? 420 : phone ? 650 : 1500); i++) { const x = -225 + rnd() * 450, z = -280 + rnd() * 180; if (z < -102 && free(x, z)) pines.push([x, z, .85 + rnd() * .6]); }
+for (let i = 0; i < (LITE ? 220 : phone ? 320 : 650); i++) { const x = -225 + rnd() * 450, z = -280 + rnd() * 180; if (z < -102 && free(x, z)) pines.push([x, z, .85 + rnd() * .6]); }
 for (let x = -200; x < 200; x += 5.2) for (let z = -100; z < -80; z += 5) if (rnd() < .5 && free(x, z, 2.4)) olives.push([x + (rnd() - .5) * 1.4, z + (rnd() - .5) * 1.2, .8 + rnd() * .35]);
-for (let i = 0; i < 160; i++) { const x = -195 + rnd() * 390, z = -8 - rnd() * 92; if (free(x, z, 4.5)) (rnd() < .45 ? olives : rnd() < .7 ? rounds : cyps).push([x, z, .7 + rnd() * .45]); }
+for (let i = 0; i < 110; i++) { const x = -195 + rnd() * 390, z = -8 - rnd() * 92; if (free(x, z, 4.5)) (rnd() < .45 ? olives : rnd() < .7 ? rounds : cyps).push([x, z, .7 + rnd() * .45]); }
 for (const [dx, dz] of [[-9, -8], [9, -8], [-9, 9], [9, 9]]) cyps.push([-72 + dx, -36 + dz, 1.05]);
+for (const [x, z, sc2, pn] of HW_TREES) (pn ? pines : olives).push([x, z, sc2]);
 forest(TG.palm, palms); forest(TG.pine, pines); forest(TG.olive, olives); forest(TG.cypress, cyps); forest(TG.round, rounds);
 for (const [x, z] of palms) solid(x, z, .55, .55);
 for (const [x, z] of rounds) solid(x, z, .6, .6);
@@ -964,7 +1034,7 @@ function citizen() {
       vest: rnd() < (old ? .65 : .25) ? pick(['#3a3a4a', '#5a4a3a', '#2f3b55', '#6a5a4a']) : null, stubble: !old && rnd() < .4 ? '#6a5048' : null });
 }
 const people = [];
-for (let i = 0; i < (phone ? 30 : 38); i++) {
+for (let i = 0; i < (phone ? 22 : 30); i++) {
   const f = citizen(), zone = i < 14 ? 'park' : i < 18 ? 'meydan' : i < 26 ? 'kaldirim' : 'beach', x0 = zone === 'meydan' ? -14 + rnd() * 28 : -180 + rnd() * 360;
   const z0 = zone === 'park' ? 32 + rnd() * 3 : zone === 'meydan' ? -1 + rnd() * 10 : zone === 'kaldirim' ? 12.4 + rnd() * 1.2 : zc(x0) - 4 - rnd() * 2;
   f.position.set(x0, zone === 'beach' ? H(x0, z0) : 0, z0); f.scale.setScalar(1.25);
@@ -1368,7 +1438,7 @@ function weatherTick(dt, t) { const w = WXS[WX.cur]; WX.b = Math.min(1, WX.b + d
 // ---------- SOHBET + ÇEVRİMİÇİ: gerçek oyuncular (supabase realtime). vatandaş sözleri ayrı: küçük krem balon, listeye girmez ----------
 const SB_URL = 'https://woimoagfimtsfguiqtyp.supabase.co', SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndvaW1vYWdmaW10c2ZndWlxdHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2Nzg4MjgsImV4cCI6MjExMjI1NDgyOH0.Nc0BhOh-bMpAJ0qLhe7Bbhcjrw43CfxqdTW5w9efUhM';
 const myId = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3);   // her açılışta yeni (aynı tarayıcıda iki sekme karışmasın)
-const VER = 23;   // yayınlarken artır, ver.js içindeki sayıyı da aynı yap → oyundaki herkes kendiliğinden yenilenir
+const VER = 24;   // yayınlarken artır, ver.js içindeki sayıyı da aynı yap → oyundaki herkes kendiliğinden yenilenir
 let verBusy = false;
 async function checkVer() { if (verBusy) return; verBusy = true;
   try { const r = await fetch('/idk/ver.js?n=' + Date.now(), { cache: 'no-store' }); const v = parseInt(await r.text(), 10);
@@ -1550,7 +1620,7 @@ const MODELS = {
   golf: { name: 'volkswagen golf', L: 4.3, W: 1.8, prof: 'hatch', cols: ['#f6f6f4'], max: 23, acc: 9 },
   traktor: { name: 'traktör', L: 3.6, W: 1.9, prof: 'tractor', cols: ['#c8443a', '#3f73ad'], max: 8, acc: 3.2 },
   bike: { name: 'bisiklet', L: 1.8, W: .7, prof: 'bike', cols: ['#3f7a5a', '#c8443a', '#3f73ad', '#e8c25a'], max: 9, acc: 5 },
-  makam: { name: 'makam aracı', L: 6.6, W: 2.5, max: 46, acc: 21, grip: 1 }, polis: { name: 'polis aracı', L: 6.0, W: 2.4, max: 24, acc: 9 }
+  makam: { name: 'makam aracı', L: 6.6, W: 2.5, max: 80, acc: 32, grip: 1 }, polis: { name: 'polis aracı', L: 6.0, W: 2.4, max: 24, acc: 9 }
 };
 function carModel(m, col, plate) {
   const g = new THREE.Group(), L = m.L, W = m.W, h = L / 2;
@@ -1800,7 +1870,7 @@ const axes = (g) => { _f.set(1, 0, 0).applyQuaternion(g.quaternion); _u.set(0, 1
 const rotL = (g, ax, a) => { _q.setFromAxisAngle(ax, a); g.quaternion.multiply(_q); };            // gövde ekseninde döndür
 const rotW = (g, ax, a) => { _q.setFromAxisAngle(ax, a); g.quaternion.premultiply(_q); };          // dünya ekseninde döndür
 const AX = { x: new THREE.Vector3(1, 0, 0), y: new THREE.Vector3(0, 1, 0), z: new THREE.Vector3(0, 0, 1) };
-const surfH = (x, z) => { if (Math.abs(x) > 228 || z < -292 || z > 84) return -.9; const h = H(x, z); return h < -.9 ? -.9 : h; };   // harita dışı ve deniz: su
+const surfH = (x, z) => { if (Math.abs(x) > 790 || z < -440 || z > 175) return -.9; const h = H(x, z); return h < -.9 ? -.9 : h; };   // harita dışı ve deniz: su
 function nearPlane() { let best = null, bd = 1e9; for (const s of PSLOT) { const d = Math.hypot(me.position.x - s.g.position.x, me.position.z - s.g.position.z) - s.m.len * .45; if (d < 3 && d < bd) { bd = d; best = s; } } return best; }
 // motor sesi: gürültü (jet) + testere dişi (pervaneli). sadece uçarken, kısık
 const PSND = { n: null, o: null, f: null, g: null };
@@ -1923,6 +1993,32 @@ function planeTick(dt, t) {
 }
 $('thrUp').addEventListener('pointerdown', (e) => { e.preventDefault(); FLY.th.up = 1; }); $('thrDn').addEventListener('pointerdown', (e) => { e.preventDefault(); FLY.th.dn = 1; }); $('brk').addEventListener('pointerdown', (e) => { e.preventDefault(); FLY.th.br = 1; });
 for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) { $('thrUp').addEventListener(ev, () => { FLY.th.up = 0; }); $('thrDn').addEventListener(ev, () => { FLY.th.dn = 0; }); $('brk').addEventListener(ev, () => { FLY.th.br = 0; }); }
+
+// ---------- OTOBAN TRAFİĞİ: her iki yakada birkaç araç; doğuya giden güney şeritte, batıya giden kuzey şeritte; uçlarda u dönüşü. önünde sen varsan yavaşlar.
+// hepsine binilebilir (binince trafikten çıkar). konum saatten başlar: herkes aşağı yukarı aynı yerde görür.
+const HWT = [];
+{ const kinds = ['egea', 'clio', 'passat', 'sahin', 'egea', 'dolmus', 'clio', 'passat'], n = phone ? 2 : 3;
+  for (const sd of [-1, 1]) for (let i = 0; i < n; i++) { const k = kinds[(i + (sd > 0 ? 0 : 3)) % kinds.length], m = MODELS[k], ln = i % 2;
+    const v = regVeh(carModel(m, pick(m.cols), randPlate()), m, 'hw' + sd + i, sd * 600, HW.zS, 0);
+    const zE = ln ? 29.1 : 25.3, zW = ln ? 16.1 : 19.9, Ls = HW.x1 - HW.x0 - 20, R = (zE - zW) / 2, P = 2 * Ls + 2 * Math.PI * R, sp = 19 + (i % 3) * 3;
+    v.hw = { sd, zE, zW, Ls, R, P, sp, cur: sp, s: ((Date.now() / 1000) * sp + i * P / n) % P }; HWT.push(v); } }
+function hwPos(h) { const { sd, zE, zW, Ls, R, P } = h, x0 = HW.x0 + 10, mz = (zE + zW) / 2; let s = ((h.s % P) + P) % P, x, z, dx, dz;
+  if (s < Ls) { x = x0 + s; z = zE; dx = 1; dz = 0; }                                                      // dışarı doğru (güney şerit)
+  else if ((s -= Ls) < Math.PI * R) { const a = s / R; x = x0 + Ls + Math.sin(a) * R; z = mz + Math.cos(a) * R; dx = Math.cos(a); dz = -Math.sin(a); }   // u dönüşü (dış uç)
+  else if ((s -= Math.PI * R) < Ls) { x = x0 + Ls - s; z = zW; dx = -1; dz = 0; }                           // kasabaya doğru (kuzey şerit)
+  else { s -= Ls; const a = s / R; x = x0 - Math.sin(a) * R; z = mz - Math.cos(a) * R; dx = -Math.cos(a); dz = Math.sin(a); }       // u dönüşü (kasaba ucu)
+  return [sd * x, z, sd * dx, dz]; }
+function hwTick(dt) {
+  const pc = CAR.v ? CAR.v.g.position : me.position;
+  for (const v of HWT) { const h = v.hw; if (!h) continue;
+    if (v === CAR.v || v === CAR.ride || v.driver) { v.hw = null; continue; }                                 // biri bindi: trafikten çıkar
+    const [x, z, dx, dz] = hwPos(h), ax = pc.x - x, az = pc.z - z, fd = ax * dx + az * dz, lat = Math.abs(-ax * dz + az * dx);
+    let lim = h.sp; if (fd > 0 && fd < 16 && lat < 2) lim = Math.max(0, (fd - 6) * 1.2);
+    for (const o of HWT) if (o !== v && o.hw && o.hw.sd === h.sd && o.hw.zE === h.zE) { let d = ((o.hw.s - h.s) % h.P + h.P) % h.P; if (d < 14) lim = Math.min(lim, Math.max(0, (d - 7) * 1.5)); }
+    h.cur += (lim - h.cur) * Math.min(1, dt * (lim < h.cur ? 4 : .8)); h.s += h.cur * dt;
+    const [nx, nz, ndx, ndz] = hwPos(h); v.g.position.set(nx, Math.max(0, H(nx, nz)), nz); v.g.rotation.y = Math.atan2(-ndz, ndx); }
+  for (const r of TURB) r.rotation.z += dt * .8;
+}
 
 // ---------- KASABANIN TANIDIK YÜZLERİ (kullanıcının yakınları, sadece benzetme): yiğit'in annesi, delal hoca (köyün ingilizce öğretmeni), demir ve deniz (beşiktaşlı, beyaz golf'ün sahipleri)
 const NPCS = [];
@@ -2053,7 +2149,7 @@ cv.addEventListener('pointerup', (e) => {
   setNdc(e);
   if (started && !CAR.v && sino.visible) { const sb = new THREE.Box3().setFromObject(sino).expandByScalar(.8); if (ray.ray.intersectsBox(sb)) { petSino(); return; } }
   const o = hitNamed(); if (o) showTip(o, e.clientX, e.clientY, 2200);
-  const hit = ray.intersectObject(GROUND)[0]; if (hit) { goal = hit.point.clone(); view.pan.set(0, 0, 0); }
+  const hit = ray.intersectObjects([GROUND, GROUND2])[0]; if (hit) { goal = hit.point.clone(); view.pan.set(0, 0, 0); }
 });
 cv.addEventListener('pointercancel', (e) => { ptrs.delete(e.pointerId); pinch0 = 0; });
 cv.addEventListener('wheel', (e) => { e.preventDefault(); view.distT = THREE.MathUtils.clamp(view.distT * (e.deltaY > 0 ? 1.12 : .89), 10, 300); }, { passive: false });
@@ -2074,13 +2170,13 @@ addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
 const onPier = (x, z) => x > PIER_X - 1.8 && x < PIER_X + 1.8 && z > zp - 6 && z < zp + 29;
 const inCar = (car, x, z, L = 3.4, W = 1.5) => { const [fx, fz] = fwd(car.rotation.y), dx = x - car.position.x, dz = z - car.position.z; return Math.abs(dx * fx + dz * fz) < L && Math.abs(-dx * fz + dz * fx) < W; };
 const blocked = (x, z, self) => { for (const v of VEH) { if (v === CAR.v || v === CAR.ride) continue; const g = v.g.position; if (Math.abs(x - g.x) > 6 || Math.abs(z - g.z) > 6) continue; if (inCar(v.g, x, z, v.L / 2 + (self ? 0 : .15), v.W / 2 + (self ? 0 : .15))) return true; }
-  if (onPier(x, z)) return false; if (z > zc(x) + (self ? -.5 : 14) || (z < -114 && !(x > AP.x0 - 3 && x < AP.x1 + 3 && z > AP.z0 - 3)) || Math.abs(x) > 215) return true;
+  if (onPier(x, z)) return false; if (z > zc(x) + (self ? -.5 : 14) || (z < -114 && !(x > AP.x0 - 3 && x < AP.x1 + 3 && z > AP.z0 - 3)) || Math.abs(x) > 745) return true;
   for (const o of OBB) { if (x < o[6] - .3 || x > o[7] + .3 || z < o[8] - .3 || z > o[9] + .3) continue;
     const dx = x - o[0], dz = z - o[1], lx = dx * o[4] - dz * o[5], lz = dx * o[5] + dz * o[4]; if (Math.abs(lx) < o[2] + .3 && Math.abs(lz) < o[3] + .3) return true; }
   return false; };
 const groundY = (x, z) => onPier(x, z) ? .55 : H(x, z) < -1.2 ? -3.1 : Math.max(H(x, z), -.4);   // derinde yüzer
 function place(x, z) {
-  const zz = [['şino havalimanı', z < -112 && x > AP.x0 - 6 && x < AP.x1 + 6], ['kaymakamlık meydanı', Math.abs(x) < 22 && z > -3 && z < 12], ['liman', onPier(x, z) || (Math.abs(x - PIER_X) < 14 && z > zp - 10)], ['deniz feneri', x > 180 && z > 30],
+  const zz = [['şino havalimanı', z < -112 && x > AP.x0 - 6 && x < AP.x1 + 6], ['şino petrol', x > 495 && x < 545 && z < 9 && z > -19], ['dönüş göbeği', Math.abs(x) > 688], ['gişe', Math.abs(Math.abs(x) - 330) < 10 && z > 8 && z < 37], ['şino otoyolu', Math.abs(x) > 210 && z > 8 && z < 37], ['kasaba dışı', Math.abs(x) > 210], ['kaymakamlık meydanı', Math.abs(x) < 22 && z > -3 && z < 12], ['liman', onPier(x, z) || (Math.abs(x - PIER_X) < 14 && z > zp - 10)], ['deniz feneri', x > 180 && z > 30],
     ['plaj', z > zc(x) - 9], ['sahil', z >= 36.4], ['kordon', z >= 31], ['refüj', z >= 21.8 && z < 23.4], ['sahil yolu', z >= 11], ['saat kulesi meydanı', Math.abs(x) < 12 && z < -40 && z > -60],
     ['çarşı', Math.abs(x - 46) < 12 && z < -6 && z > -36], ['cami', Math.abs(x + 72) < 12 && Math.abs(z + 36) < 12], ['zeytinlik', z < -78], ['eski mahalle', z < -6], ['apartmanlar', true]];
   return zz.find((q) => q[1])[0];
@@ -2163,7 +2259,7 @@ function frame(now = 0) {
   boats.forEach((b, i) => { b.position.y = -.7 + Math.sin(t * 1.2 + i) * .14; b.rotation.z = Math.sin(t * 1 + i * 2) * .03; });
   foam.position.z = Math.sin(t * .8) * .45;
   glints.forEach(([x, z, w, ph], i) => { const on = Math.sin(t * 2 + ph) > .4; mtx.compose(v3.set(x, -.84, z), q0, sc.set(on ? w : 0, 1, 1)); glintMesh.setMatrixAt(i, mtx); }); glintMesh.instanceMatrix.needsUpdate = true;
-  vehTick(dt, t); planeTick(dt, t);
+  vehTick(dt, t); planeTick(dt, t); hwTick(dt);
   people.forEach((f) => { const w = f.userData.walk; if (!w || !w.span) return; const a = t * w.sp + w.ph; f.position.x = w.x0 + Math.sin(a) * w.span; f.rotation.y = Math.cos(a) > 0 ? Math.PI / 2 : -Math.PI / 2; swing(f, Math.sin(t * 8 + w.ph) * .5); });
   gulls.forEach((g) => { const u = g.userData, a = t * u.sp + u.ph; g.position.set(u.cx + Math.cos(a) * u.r, u.h + Math.sin(t * .7 + u.ph) * 1.5, u.cz + Math.sin(a) * u.r); g.rotation.y = -a; const fl = Math.sin(t * 9 + u.ph) * .5; g.children[0].rotation.z = fl; g.children[1].rotation.z = -fl; });
   { const p = Math.floor(t * 10) % 8, rOn = p === 0 || p === 2, bOn = p === 4 || p === 6, k = DN.k;
