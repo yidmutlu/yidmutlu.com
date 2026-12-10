@@ -56,7 +56,8 @@
 
 /* şu sıralar okunan kitap: sadece bir satır, link/buton yok (kitap değişince index.html'deki .now-reading satırını değiştir) */
 .intro .now-reading { margin-top: 22px; display: flex; align-items: center; gap: 12px; font-size: 13px; line-height: 1.5; color: #6b7280; font-style: normal; }
-.intro .now-reading em { font-family: "Courier Prime", "Courier New", monospace; font-style: normal; font-size: 17px; letter-spacing: -.01em; color: #eceef1; }   /* hafif daktilo havası (kullanıcı 2026-12-09) */
+.intro .now-reading .nr-t { font-size: 14px; color: #8b929c; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.intro .now-reading em { font-style: normal; font-weight: 500; font-size: 15px; color: #eceef1; }   /* sade site yazısı (2026-12-10: courier "çok kötü" bulundu) */
 /* küçük kitap: yazısız koyu kapak, solda sırt, kapakta iki ince çizgi (kitap gibi dursun diye; sahte italik yazı YOK) */
 .intro .now-reading .book { width: 28px; height: 40px; border-radius: 2px 4px 4px 2px; flex: none; position: relative;
   background: linear-gradient(90deg, #0f1418 0 4px, #1e272e 4px); box-shadow: inset 0 0 0 1px #ffffff14, 0 4px 10px -4px #000; }
@@ -66,3 +67,15 @@
 .intro .now-reading .nr { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .intro .now-reading .nr-l { font-size: 11.5px; letter-spacing: .04em; color: #6b7280; }
 
+
+/* spotify'da en son dinlenen şarkı (now-playing.js doldurur; veri gelmezse satır hiç görünmez). sabit, animasyonsuz. */
+.intro .now-reading.np { margin-top: 14px; }
+.intro .now-reading.np[hidden] { display: none; }
+.intro .now-reading.np a { display: flex; align-items: center; gap: 12px; min-width: 0; color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.intro .now-reading .np-cov { width: 32px; height: 32px; margin: 0 -2px; flex: none; border-radius: 3px; overflow: hidden; background: #262a2e; box-shadow: inset 0 0 0 1px #ffffff14, 0 4px 10px -4px #000;
+  display: flex; align-items: center; justify-content: center; }
+.intro .now-reading .np-sp { width: 16px; height: 16px; flex: none; fill: #8b929c; }
+.intro .now-reading .np-cov img[hidden] { display: none; }
+.intro .now-reading .np-cov.has-img .np-sp { display: none; }
+.intro .now-reading .np-cov img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.intro .now-reading.np a:hover em { text-decoration: underline; text-underline-offset: 3px; }
