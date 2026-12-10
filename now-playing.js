@@ -1,11 +1,11 @@
 /* spotify'da en son dinlenen şarkı (pages sayfasında, "currently reading" altında).
-   veri: last.fm (spotify hesabı last.fm'e bağlı, dinlenen her şarkıyı kaydeder).
-   hafif: sayfa açılınca TEK istek; "N min ago" yazısı dakikada bir yerel saatle güncellenir;
+   veri: listenbrainz (ücretsiz, anahtarsız; spotify hesabı listenbrainz'e bağlı). kapak: spotify oembed 64px (yoksa cover art archive, o da yoksa gri spotify işareti).
+   hafif: sayfa açılınca iki küçük istek (çalan + son şarkı); "N min ago" yazısı dakikada bir yerel saatle güncellenir;
    sekmeye 3 dk'dan uzun süre sonra dönülürse bir kez daha sorar. animasyon yok.
    veri gelmezse (anahtar yok, hata, hiç şarkı yok) satır hiç görünmez. */
 (function () {
-  var USER = '';   // last.fm kullanıcı adı
-  var KEY = '';    // last.fm api anahtarı (herkese açık okuma anahtarı, gizli değil)
+  var USER = 'yid_m';   // listenbrainz kullanıcı adı (listenbrainz.org/user/yid_m)
+  var API = 'https://api.listenbrainz.org/1/user/';
 
   var box = document.getElementById('np'); if (!box) return;
   var $ = function (id) { return document.getElementById(id); };
@@ -20,36 +20,52 @@
     return 'last played on spotify · ' + t;
   }
 
-  function show(t) {
-    var name = t.name, artist = t.artist && (t.artist['#text'] || t.artist.name) || '';
+  function show(l, now) {
+    var m = l.track_metadata || {}, mm = m.mbid_mapping || {}, ai = m.additional_info || {};
+    var name = m.track_name || mm.recording_name, artist = m.artist_name || '';
     if (!name) return;
-    playing = !!(t['@attr'] && t['@attr'].nowplaying);
-    uts = t.date ? +t.date.uts : Date.now() / 1000;
+    playing = !!now;
+    uts = l.listened_at || Date.now() / 1000;
     $('np-t').textContent = name.toLowerCase();
     $('np-r').textContent = artist.toLowerCase();
     $('np-l').textContent = ago();
-    $('np-a').href = 'https://open.spotify.com/search/' + encodeURIComponent(name + ' ' + artist);
+    var sp = ai.origin_url && ai.origin_url.indexOf('open.spotify.com') > 0 ? ai.origin_url
+      : ai.spotify_id ? ai.spotify_id
+      : 'https://open.spotify.com/search/' + encodeURIComponent(name + ' ' + artist);
+    (mm.url_rels || []).forEach(function (u) { if (!ai.origin_url && !ai.spotify_id && u.url.indexOf('open.spotify.com/track/') >= 0) sp = u.url; });
+    $('np-a').href = sp;
     $('np-a').setAttribute('aria-label', (playing ? 'listening now on spotify: ' : 'last played on spotify: ') + name + ' by ' + artist);
-    var img = '', imgs = t.image || [];
-    for (var i = 0; i < imgs.length; i++) if (imgs[i].size === 'medium' || imgs[i].size === 'large') { img = imgs[i]['#text']; if (imgs[i].size === 'medium') break; }
-    if (img && img.indexOf('2a96cbd8b46e442fc41c2b86b821562f') < 0) {   // last.fm'in boş yıldız resmi değilse
-      var el = $('np-img'); el.onload = function () { el.hidden = false; el.parentNode.classList.add('has-img'); };
-      el.src = img;
-    }
+    var rel = mm.caa_release_mbid, el = $('np-img');
+    el.hidden = true; el.parentNode.classList.remove('has-img');
+    el.onload = function () { el.hidden = false; el.parentNode.classList.add('has-img'); };
+    if (sp.indexOf('open.spotify.com/track/') >= 0) {   // kapak spotify'ın kendi oembed'inden, 64px küçük sürüm (ab67616d00004851)
+      fetch('https://open.spotify.com/oembed?url=' + encodeURIComponent(sp)).then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          var th = d && d.thumbnail_url;
+          if (th) el.src = th.replace('ab67616d00001e02', 'ab67616d00004851');
+          else if (rel) el.src = 'https://coverartarchive.org/release/' + rel + '/front-250';
+        }).catch(function () {});
+    } else if (rel) el.src = 'https://coverartarchive.org/release/' + rel + '/front-250';
     box.hidden = false;
   }
 
   function load() {
     last = Date.now();
     if (/[?&]np-demo/.test(location.search)) {   // sadece önizleme için örnek
-      return show({ name: 'Bu Akşam', artist: { '#text': 'Duman' }, date: { uts: Math.floor(Date.now() / 1000) - 12 * 60 }, image: [] });
+      return show({ listened_at: Math.floor(Date.now() / 1000) - 12 * 60, track_metadata: { track_name: 'Bu Akşam', artist_name: 'Duman' } });
     }
-    if (!USER || !KEY) return;
-    fetch('https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&limit=1&format=json&user='
-      + encodeURIComponent(USER) + '&api_key=' + KEY)
-      .then(function (r) { return r.json(); })
-      .then(function (d) { var t = d && d.recenttracks && d.recenttracks.track; t = t && (t[0] || t); if (t) show(t); })
-      .catch(function () {});
+    var u = /[?&]np-user=([^&]+)/.exec(location.search); u = u ? decodeURIComponent(u[1]) : USER;   // ?np-user= sadece deneme için
+    if (!u) return;
+    var get = function (p) { return fetch(API + encodeURIComponent(u) + p).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); };
+    Promise.all([get('/playing-now'), get('/listens?count=1')]).then(function (r) {
+      var now = r[0] && r[0].payload && r[0].payload.listens && r[0].payload.listens[0];
+      var lst = r[1] && r[1].payload && r[1].payload.listens && r[1].payload.listens[0];
+      if (now) {   // çalan şarkıda kapak bilgisi olmayabilir: son kayıt aynı şarkıysa onun bilgisini kullan
+        var lm = lst && lst.track_metadata;
+        if (lm && lm.track_name === now.track_metadata.track_name && lm.mbid_mapping) now.track_metadata.mbid_mapping = lm.mbid_mapping;
+        show(now, true);
+      } else if (lst) show(lst, false);
+    });
   }
 
   load();
