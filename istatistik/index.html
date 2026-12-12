@@ -33,6 +33,7 @@
   <p class="sub">yidmutlu.com'a son girenler · isimsiz (ip, isim, konum yok) · 30 saniyede bir yenilenir</p>
   <div id="app"><p class="sub">yükleniyor…</p></div>
   <div class="row"><span id="me"></span><button id="meBtn" type="button"></button></div>
+  <div class="row"><span id="net">bağlı olduğun wifi'den (aynı ağdaki her cihaz) girenleri de sayma. modem yeniden başlarsa adres değişebilir; o zaman tekrar bas.</span><button id="netBtn" type="button">bu ağı sayma</button></div>
 </main>
 <script>
 (function () {
@@ -63,6 +64,9 @@
     document.getElementById('me').textContent = on ? 'bu cihazın girişleri sayılmıyor.' : 'bu cihazın girişleri de sayılıyor.';
     document.getElementById('meBtn').textContent = on ? 'bu cihazı da say' : 'bu cihazı sayma'; }
   document.getElementById('meBtn').onclick = function () { try { localStorage.getItem('ym-me') === '1' ? localStorage.removeItem('ym-me') : localStorage.setItem('ym-me', '1'); } catch (e) {} meUI(); };
+  document.getElementById('netBtn').onclick = function () { var b = this; b.disabled = true;
+    fetch(URL0.replace('hits_stats', 'hits_skip_here'), { method: 'POST', headers: { apikey: K, Authorization: 'Bearer ' + K, 'Content-Type': 'application/json' }, body: JSON.stringify({ k: key }) })
+      .then(function (r) { return r.json(); }).then(function (d) { b.textContent = d === 'ok' ? 'bu ağ sayılmıyor ✓' : 'olmadı'; }).catch(function () { b.textContent = 'olmadı'; b.disabled = false; }); };
   meUI(); load(); setInterval(load, 30000);
 })();
 </script>
