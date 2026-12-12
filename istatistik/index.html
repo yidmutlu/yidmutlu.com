@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>istatistik</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/images/cat-icon-32.png">
+<style>
+  /* sadece yiğit için: sitenin isimsiz ziyaret kayıtları. anahtar adresin # kısmında gelir, bu cihazda saklanır, sunucuya adres olarak gitmez. */
+  @font-face { font-family: SiteSerif; src: url(/fonts/EBGaramond-latin.woff2) format('woff2'), url(/fonts/EBGaramond-latin-ext.woff2) format('woff2'); }
+  html, body { margin: 0; background: #1a1a1a; color: #e5e7eb; font: 15px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 32px 18px 60px; }
+  h1 { font: 44px/1 SiteSerif, Georgia, serif; margin: 0 0 6px; color: #fff; }
+  .sub { color: #8b929c; font-size: 13px; margin: 0 0 22px; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 22px; }
+  .card { background: #222; border-radius: 10px; padding: 12px 14px; } .card b { display: block; font: 30px/1.1 SiteSerif, Georgia, serif; color: #fff; } .card small { color: #8b929c; font-size: 12px; }
+  h2 { font: 22px SiteSerif, Georgia, serif; color: #fff; margin: 26px 0 10px; font-weight: normal; }
+  .src { display: flex; flex-wrap: wrap; gap: 8px; } .src span { background: #262626; border-radius: 999px; padding: 4px 11px; font-size: 13px; color: #cfd3d9; } .src span b { color: #fff; font-weight: 600; margin-left: 4px; }
+  .src span.ig { background: #3a2433; } .src span.ig b { color: #ffb3d9; }
+  ul { list-style: none; margin: 0; padding: 0; } li { display: flex; gap: 10px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid #262626; font-size: 14px; }
+  li .t { color: #8b929c; flex: none; width: 92px; font-size: 13px; } li .p { color: #e5e7eb; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } li .m { color: #8b929c; font-size: 12.5px; text-align: right; }
+  li .s.ig { color: #ff9ccc; } li .s { color: #cfd3d9; }
+  .row { display: flex; gap: 10px; align-items: center; justify-content: space-between; margin-top: 24px; color: #8b929c; font-size: 13px; }
+  button { background: #262626; color: #e5e7eb; border: 0; border-radius: 999px; padding: 7px 13px; font: inherit; cursor: pointer; }
+  .err { color: #f0a0a0; } input { background: #222; border: 1px solid #333; color: #fff; border-radius: 8px; padding: 9px 11px; font: inherit; width: 100%; box-sizing: border-box; margin-top: 8px; }
+  @media (max-width: 520px) { .cards { grid-template-columns: repeat(3, 1fr); gap: 7px; } .card b { font-size: 24px; } li .t { width: 74px; } li { flex-wrap: wrap; } li .m { width: 100%; text-align: left; padding-left: 84px; margin-top: -4px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>istatistik</h1>
+  <p class="sub">yidmutlu.com'a son girenler · isimsiz (ip, isim, konum yok) · 30 saniyede bir yenilenir</p>
+  <div id="app"><p class="sub">yükleniyor…</p></div>
+  <div class="row"><span id="me"></span><button id="meBtn" type="button"></button></div>
+</main>
+<script>
+(function () {
+  var URL0 = 'https://woimoagfimtsfguiqtyp.supabase.co/rest/v1/rpc/hits_stats';
+  var K = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndvaW1vYWdmaW10c2ZndWlxdHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2Nzg4MjgsImV4cCI6MjExMjI1NDgyOH0.Nc0BhOh-bMpAJ0qLhe7Bbhcjrw43CfxqdTW5w9efUhM';
+  var app = document.getElementById('app'), key = '';
+  try { if (location.hash.length > 4) { localStorage.setItem('ym-stat-k', decodeURIComponent(location.hash.slice(1))); history.replaceState(null, '', location.pathname); } key = localStorage.getItem('ym-stat-k') || ''; } catch (e) {}
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function ago(iso) { var m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+    if (m < 1) return 'şimdi'; if (m < 60) return m + ' dk önce'; var h = Math.round(m / 60); if (h < 24) return h + ' sa önce';
+    var d = new Date(iso); return d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }); }
+  var NAMES = { '/': 'about (ana sayfa)', '/keep-going/': 'keep going', '/how-many-times-ive-failed-so-far/': 'failures', '/pages-that-stayed-with-me/': 'pages', '/articles/': 'my articles', '/articles/the-exit-mentality/': 'makale', '/play/': 'play', '/404.html': '404' };
+  function nm(p) { return NAMES[p] || p; }
+  function askKey(msg) { app.innerHTML = '<p class="sub ' + (msg ? 'err' : '') + '">' + (msg || 'anahtar gerekli.') + '</p><input id="k" placeholder="anahtarı yapıştır" autocomplete="off">';
+    document.getElementById('k').onchange = function (e) { try { localStorage.setItem('ym-stat-k', e.target.value.trim()); } catch (x) {} key = e.target.value.trim(); load(); }; }
+  function load() { if (!key) return askKey();
+    fetch(URL0, { method: 'POST', headers: { apikey: K, Authorization: 'Bearer ' + K, 'Content-Type': 'application/json' }, body: JSON.stringify({ k: key }) })
+      .then(function (r) { return r.json(); }).then(function (d) {
+        if (!d || !d.recent) return askKey('anahtar yanlış.');
+        var h = '<div class="cards"><div class="card"><b>' + d.today + '</b><small>bugün</small></div><div class="card"><b>' + d.d7 + '</b><small>son 7 gün</small></div><div class="card"><b>' + d.all + '</b><small>toplam</small></div></div>';
+        h += '<h2>nereden geldiler · son 7 gün</h2><div class="src">' + (d.src7.length ? d.src7.map(function (x) { return '<span class="' + (x.src === 'instagram' ? 'ig' : '') + '">' + esc(x.src) + '<b>' + x.n + '</b></span>'; }).join('') : '<span>henüz kayıt yok</span>') + '</div>';
+        var ig = d.recent.filter(function (x) { return x.src === 'instagram'; })[0];
+        h += '<p class="sub" style="margin-top:12px">instagram\'dan son giriş: ' + (ig ? '<b style="color:#fff">' + ago(ig.created_at) + '</b> · ' + esc(nm(ig.path)) : 'henüz yok') + '</p>';
+        h += '<h2>son girişler</h2><ul>' + d.recent.map(function (x) { return '<li><span class="t">' + ago(x.created_at) + '</span><span class="p">' + esc(nm(x.path)) + '</span><span class="m"><span class="s ' + (x.src === 'instagram' ? 'ig' : '') + '">' + esc(x.src) + '</span> · ' + esc(x.dev) + (x.place ? ' · ' + esc(x.place) : '') + '</span></li>'; }).join('') + '</ul>';
+        app.innerHTML = h; })
+      .catch(function () { app.innerHTML = '<p class="sub err">bağlanamadım, birazdan tekrar dene.</p>'; }); }
+  function meUI() { var on = false; try { on = localStorage.getItem('ym-me') === '1'; } catch (e) {}
+    document.getElementById('me').textContent = on ? 'bu cihazın girişleri sayılmıyor.' : 'bu cihazın girişleri de sayılıyor.';
+    document.getElementById('meBtn').textContent = on ? 'bu cihazı da say' : 'bu cihazı sayma'; }
+  document.getElementById('meBtn').onclick = function () { try { localStorage.getItem('ym-me') === '1' ? localStorage.removeItem('ym-me') : localStorage.setItem('ym-me', '1'); } catch (e) {} meUI(); };
+  meUI(); load(); setInterval(load, 30000);
+})();
+</script>
+</body>
+</html>
