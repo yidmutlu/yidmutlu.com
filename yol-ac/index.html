@@ -79,6 +79,7 @@ h3.big{font-weight:800;font-size:clamp(32px,6.8vw,66px);line-height:1.03;letter-
 .end1{text-align:center;padding-top:clamp(60px,12vh,120px)}
 .end1 h3{margin:0 auto;max-width:14ch}
 .end1 p{margin:18px auto 0}
+.end1 .endp{max-width:34em;margin-top:22px;font-size:clamp(17px,2.2vw,20px);line-height:1.55;color:var(--ink2)}
 .steps{margin-top:26px;border-top:2px solid var(--ink)}
 .steps div{display:grid;grid-template-columns:2.4em 1fr;gap:10px;padding:16px 0;border-bottom:1px solid var(--line)}
 .steps b{font-weight:800;font-size:20px}
@@ -269,11 +270,13 @@ h2{font-weight:800;font-size:clamp(34px,7.4vw,72px);line-height:1.03;letter-spac
 
 <div class="wrap">
   <section class="end1">
-    <h3 class="big rv">Aradaki fark doğdukları gün yoktu.</h3>
+    <h3 class="big rv">Bu site ne?</h3>
+    <p class="endp rv d1">Elif'ler aynı yetenekle doğdu. Birinin önünde yollar açıldı, diğerinin önünde kapandı.</p>
+    <p class="endp rv d1">yol aç, kırsal ve dezavantajlı bölgelerde büyüyen çocuklara erken yaşta yol gösterecek bir program fikri. Bu ankette yetişkinlere kendi çocukluklarını soruyorum. Cevaplar, programın nasıl kurulacağını belirleyecek.</p>
   </section>
   <section class="s" style="padding-top:clamp(60px,10vh,100px)">
     <div class="data">
-      <div class="data-head"><h2 class="rv d1">Doğduğun yer, okula erişimini belirliyor.</h2></div>
+      <div class="data-head"><h2 class="rv d1">Elif'in hikâyesi, Türkiye'nin rakamlarında da var.</h2></div>
       <div class="cards">
         <div class="card rv" id="yrCard">
           <span class="lab">Okulda geçen ortalama süre, 25 yaş ve üstü</span>
@@ -294,7 +297,7 @@ h2{font-weight:800;font-size:clamp(34px,7.4vw,72px);line-height:1.03;letter-spac
             <div class="row hi"><span class="n">Ortadoğu Anadolu</span><span class="v">%28,3</span><div class="tr"><i data-w="28.3"></i></div></div>
             <div class="row lo"><span class="n">İstanbul</span><span class="v">%12,8</span><div class="tr"><i data-w="12.8"></i></div></div>
           </div>
-          <p>Güneydoğu Anadolu'da <b>genç kadınların neredeyse yarısı (%40,6)</b> ne okulda ne işte.</p>
+          <p><b>Genç kadınlarda</b> bu oran daha da yüksek: <b>%40,6</b>.</p>
           <div class="src">Kaynak: BETAM, Araştırma Notu 282 (2025), TÜİK 2023 Hanehalkı İşgücü Anketi verileriyle</div>
         </div>
       </div>
@@ -336,15 +339,15 @@ h2{font-weight:800;font-size:clamp(34px,7.4vw,72px);line-height:1.03;letter-spac
 </div>
 
 <div class="mbar" id="mbar"><span>9 soru · 3 dakika · anonim</span><button class="btn sm" data-start><span data-label="Ankete başla">Ankete başla</span></button></div>
-<script src="anket.js?v=4"></script>
+<script src="anket.js?v=5"></script>
 <script>
 const $=s=>document.querySelector(s);
 const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} }),{rootMargin:'0px 0px -8% 0px'});
 document.querySelectorAll('.rv').forEach(el=>io.observe(el));
 
 const S=[
-  {y:0,  a:'Annesi üniversite mezunu.', b:'Annesi ilkokulu bitirememiş.', item:'okumuş bir anne', gap:4, gt:'yok gibi',
-   fact:'Annesi üniversiteli olanların %84,2\'si üniversiteyi bitiriyor. Annesi liseden önce bırakmış olanlarda bu oran %29,4.<small>TÜİK, Ulusal Eğitim İstatistikleri 2025</small>'},
+  {y:0,  a:'Evinde üniversite okumuş biri var.', b:'Evinde okulu bitirmiş kimse yok.', item:'okumuş bir aile', gap:4, gt:'yok gibi',
+   fact:'TÜİK\'e göre annesi üniversiteli olanların %84,2\'si üniversiteyi bitiriyor. Annesi liseden önce bırakmış olanlarda bu oran %29,4.<small>TÜİK, Ulusal Eğitim İstatistikleri 2025</small>'},
   {y:4,  a:'Ona her akşam kitap okunuyor.', b:'Ev kalabalık, kitap okuyacak kimse yok.', item:'okunan masallar', gap:12, gt:'küçük', fact:''},
   {y:7,  a:'Evde bir kitaplık var, ödevine bakan biri var.', b:'Evde ders kitabından başka kitap yok.', item:'evde kitaplık', gap:24, gt:'açılıyor', fact:''},
   {y:10, a:'Bir öğretmen fark ediyor: “Resmin çok iyi.”', b:'“Matematik sana göre değil.” Bir daha denemiyor.', item:'onu fark eden biri', gap:40, gt:'büyüyor', fact:''},
