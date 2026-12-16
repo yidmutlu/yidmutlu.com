@@ -74,7 +74,7 @@ function html(s){
   if(s.type==='consent') return `
     <h2>Başlamadan önce bilmen gerekenler</h2>
     <ul class="consent">
-      <li>${ICO.lock}<span><b>Cevapların anonim.</b> Adın, e-postan, konumun ya da IP adresin kaydedilmez.</span></li>
+      <li>${ICO.lock}<span><b>Cevapların anonim.</b></span></li>
       <li>${ICO.user}<span><b>18 yaş ve üstü</b> için. Çocukluğunu, bugünkü gözünle anlatıyorsun.</span></li>
       <li>${ICO.skip}<span><b>Her soruyu geçebilirsin.</b> Sayfayı kapatırsan, kaldığın yerden devam edersin.</span></li>
       <li>${ICO.chart}<span><b>Cevaplar toplu olarak incelenir</b> ve sadece bu araştırma için kullanılır.</span></li>
