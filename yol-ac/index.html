@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>yol aç - İkisinin de adı Elif</title>
-<meta name="description" content="Aynı gün doğan iki çocuk, iki farklı hayat. 18 yaş ve üstü için anonim, yaklaşık 7 dakikalık bir araştırma.">
+<meta name="description" content="Dezavantajlı bölgelerde eğitimde fırsat eşitsizliği üzerine bir araştırma. Aynı gün doğan iki çocuk, iki farklı hayat. 18 yaş ve üstü için anonim, yaklaşık 7 dakikalık bir araştırma.">
 <meta name="theme-color" content="#ffffff">
 <link rel="canonical" href="https://yidmutlu.com/yol-ac/">
 <meta property="og:type" content="website">
@@ -31,7 +31,7 @@
 .orgs img.yga{height:12px}.orgs img.ssv{height:17px}
 .orgs .sep{width:1px;height:12px;background:var(--line)}
 
-.hero{text-align:center;padding-top:clamp(40px,10vh,110px);padding-bottom:clamp(40px,8vh,80px)}
+.hero{text-align:center;padding-top:clamp(26px,5vh,56px);padding-bottom:clamp(30px,6vh,60px)}
 h1{font-weight:800;font-size:clamp(48px,11.5vw,116px);line-height:.96;letter-spacing:-.055em;margin:0}
 h1 span{display:block}
 h1 .a{color:var(--A)} h1 .b{color:var(--B)}
@@ -42,7 +42,7 @@ h1 .a{color:var(--A)} h1 .b{color:var(--B)}
 @keyframes dn{0%{transform:scaleY(.2);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}100%{transform:scaleY(.2);transform-origin:bottom}}
 
 /* YAN YANA */
-.life{height:760vh;position:relative}
+.life{height:440vh;position:relative}
 .life-in{position:sticky;top:58px;height:calc(100svh - 58px);display:flex;flex-direction:column;padding-top:clamp(14px,3vh,30px);padding-bottom:clamp(14px,3vh,26px)}
 .age{text-align:center;font-weight:800;letter-spacing:-.05em;line-height:1;font-size:clamp(44px,10vw,92px);font-variant-numeric:tabular-nums}
 .age small{font-size:.32em;letter-spacing:0;color:var(--muted);margin-left:4px}
@@ -159,7 +159,7 @@ h2{font-weight:800;font-size:clamp(34px,7.4vw,72px);line-height:1.03;letter-spac
 @keyframes fu{from{opacity:0;transform:translateY(8px)}}
 
 /* SÖNEN YOLLAR */
-.narrow{height:300vh;position:relative}
+.narrow{height:200vh;position:relative}
 .narrow-in{position:sticky;top:60px;height:calc(100svh - 60px);display:flex;flex-direction:column;justify-content:center;padding-top:10px;padding-bottom:20px}
 .narrow-in h2{font-size:clamp(28px,5.6vw,56px);max-width:none;transition:opacity .35s}
 .wall{margin:clamp(18px,4vh,34px) 0 0;font-weight:800;font-size:clamp(21px,4.4vw,44px);line-height:1.18;letter-spacing:-.04em;color:var(--navy)}
@@ -191,18 +191,56 @@ h2{font-weight:800;font-size:clamp(34px,7.4vw,72px);line-height:1.03;letter-spac
 .count b{color:var(--ink)}
 .logo{font-size:18px;font-weight:800;letter-spacing:-.03em}
 
+
+.org2{display:flex;justify-content:center;align-items:center;gap:12px}
+.org2 a{display:inline-flex;align-items:center;gap:7px;text-decoration:none;color:var(--ink);font-weight:700;font-size:15px}
+.org2 img.yga{height:18px;display:block}.org2 img.ssv{height:26px;display:block}
+.org2 .x{color:var(--muted);font-size:14px}
+.org2t{margin:10px auto 0;font-size:14px;line-height:1.45;color:var(--ink2);max-width:28em}
+.org2t b{color:var(--ink);font-weight:700}
+.hero h1{margin-top:clamp(36px,7vh,64px)}
+
+.hcta{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:26px}
+.btn.big{height:58px;padding:0 34px;font-size:17px}
+.hcta .meta{font-size:13.5px;font-weight:600;color:var(--muted)}
+.qprev{margin:20px auto 0;max-width:30em;font-size:15.5px;line-height:1.5;color:var(--ink2)}
+.qprev b{color:var(--ink);font-weight:600}
+.stepline{display:flex;flex-wrap:wrap;gap:8px 18px;margin:22px 0 0;font-weight:700;font-size:16px;color:var(--muted)}
+.stepline .on{color:var(--ink)}
+.stepline i{font-style:normal;font-size:12.5px;color:#fff;background:var(--gold);padding:3px 8px;border-radius:6px;margin-left:6px;vertical-align:2px}
+#sonuclar{padding-top:clamp(30px,6vh,60px)}
+.mbar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:30;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 9px 9px 16px;border-radius:16px;background:var(--ink);color:#fff;font-size:13.5px;font-weight:600;transform:translateY(160%);transition:transform .35s var(--ease);box-shadow:0 10px 30px -10px rgba(0,0,0,.4)}
+.mbar.on{transform:none}
+.mbar .btn{background:#fff;color:var(--ink)}
+@media(max-width:899px){.life-in{padding-bottom:78px !important}}
+@media(min-width:900px){.mbar{left:auto;right:24px;width:380px}}
+
+.org3{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 10px}
+.org3 a{display:inline-flex;align-items:center}
+.org3 img.yga{height:15px;display:block}.org3 img.ssv{height:22px;display:block}
+.org3 .x{color:var(--muted);font-size:13px}
+.org3 .bar{width:1px;height:16px;background:var(--line);margin:0 2px}
+.org3 .pg{font-size:13.5px;font-weight:600;color:var(--ink2)}
+@media(max-width:560px){.org3 .bar{display:none}.org3 .pg{flex-basis:100%;text-align:center}}
+.topic{margin:clamp(30px,5vh,46px) 0 0;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap"><a class="logo" href="./" aria-label="yol aç"><span data-logo><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="21.5" cy="9.5" r="4.6" style="fill:var(--gold)"/><path d="M2 16Q16 13.2 30 16" fill="none" style="stroke:var(--navy)" stroke-width="1.6" stroke-linecap="round"/><path d="M13 31.5l6-16.6h1.2L24 31.5z" style="fill:var(--navy)" opacity=".14"/><rect x="5.4" y="23.8" width="2.6" height="4.2" rx="1.1" style="fill:var(--navy)" opacity=".55"/><circle cx="9.7" cy="20.9" r="2.7" style="fill:var(--navy)"/><path d="M7.5 29.6v-3.9a2.2 2.2 0 014.4 0v3.9z" style="fill:var(--navy)"/><path d="M8.7 29.4v1.9M10.7 29.4v1.9" style="stroke:var(--navy)" stroke-width="1.3" stroke-linecap="round"/></svg></span>yol aç</a><button class="btn sm" data-start><span data-label="Ankete başla">Ankete başla</span></button></div></header>
 
 <div class="wrap">
-  <div class="orgs"><a href="https://yga.org.tr/" target="_blank" rel="noopener noreferrer"><img class="yga" src="img/yga.png" alt="YGA"></a><span>×</span><a href="https://www.instagram.com/sanisenervakfi/" target="_blank" rel="noopener noreferrer"><img class="ssv" src="img/ssv.png" alt="">Sani Şener Vakfı</a><span class="sep"></span><span>Vicdanlı Bilim Gönüllüleri Programı</span></div>
   <section class="hero">
+    <div class="org3"><a href="https://www.instagram.com/sanisenervakfi/" target="_blank" rel="noopener noreferrer" title="Sani Şener Vakfı"><img class="ssv" src="img/ssv.png" alt="Sani Şener Vakfı"></a><span class="x">×</span><a href="https://yga.org.tr/" target="_blank" rel="noopener noreferrer" title="YGA"><img class="yga" src="img/yga.png" alt="YGA"></a></div>
     <h1><span>İkisinin de</span><span>adı Elif.</span></h1>
-    <p class="sub">Aynı gün doğdular. <b>Biri büyük bir şehirde, diğeri dezavantajlı bir bölgede, bir köyde.</b> Aşağı kaydır, ikisi birlikte büyüsün.</p>
+    <p class="sub">Aynı gün doğdular. Biri şehirde, diğeri bir köyde.</p>
+    <div class="hcta" id="hcta"><button class="btn big" data-start><span data-label="Ankete başla">Ankete başla</span> →</button><span class="meta">3 dakika · anonim</span></div>
     <p class="count" id="count"></p>
-    <div class="down"><span>kaydır</span><i></i></div>
+    <div class="down"><i></i></div>
+  </section>
+  <section class="s" id="sonuclar" hidden>
+    <span class="eyebrow">Sizden gelenler</span>
+    <h2>Şu ana kadar gelen cevaplar</h2>
+    <div id="ozet"></div>
   </section>
 </div>
 
@@ -224,68 +262,34 @@ h2{font-weight:800;font-size:clamp(34px,7.4vw,72px);line-height:1.03;letter-spac
   </section>
   <section class="s" style="padding-top:clamp(60px,10vh,100px)">
     <div class="data">
-      <div class="data-head"><span class="eyebrow rv">Türkiye'de durum</span><h2 class="rv d1">Doğduğun yer neyi değiştiriyor?</h2></div>
+      <div class="data-head"><h2 class="rv d1">Doğduğun yer, okula erişimini belirliyor.</h2></div>
       <div class="cards">
         <div class="card rv" id="yrCard">
           <span class="lab">Okulda geçen ortalama süre, 25 yaş ve üstü</span>
-          <h3>En düşük ilde 7,6 yıl: ortaokul bile bitmiyor.</h3>
+          <h3>Ağrı'da 7,6 yıl: ortaokul bile bitmiyor.</h3>
           <div class="years">
-            <div class="yr" data-v="10.9"><span class="n">En yüksek il</span><div class="blocks"></div><span class="v">10,9 yıl</span></div>
+            <div class="yr" data-v="10.9"><span class="n">Ankara</span><div class="blocks"></div><span class="v">10,9 yıl</span></div>
             <div class="yr" data-v="9.6"><span class="n">Türkiye</span><div class="blocks"></div><span class="v">9,6 yıl</span></div>
-            <div class="yr low" data-v="7.6"><span class="n">En düşük il</span><div class="blocks"></div><span class="v">7,6 yıl</span></div>
+            <div class="yr low" data-v="7.6"><span class="n">Ağrı</span><div class="blocks"></div><span class="v">7,6 yıl</span></div>
           </div>
           <p>Her kare bir okul yılı.</p>
           <div class="src">Kaynak: TÜİK, Ulusal Eğitim İstatistikleri 2025</div>
         </div>
         <div class="card rv d1" id="rgCard">
           <span class="lab">Ne okulda ne işte olan gençler, bölgelere göre</span>
-          <h3>En dezavantajlı bölgede İstanbul'un 2,5 katı.</h3>
+          <h3>Güneydoğu Anadolu'da İstanbul'un 2,5 katı.</h3>
           <div class="rg">
-            <div class="row hi"><span class="n">En dezavantajlı bölge</span><span class="v">%31,5</span><div class="tr"><i data-w="31.5"></i></div></div>
-            <div class="row hi"><span class="n">İkinci en yüksek bölge</span><span class="v">%28,3</span><div class="tr"><i data-w="28.3"></i></div></div>
+            <div class="row hi"><span class="n">Güneydoğu Anadolu</span><span class="v">%31,5</span><div class="tr"><i data-w="31.5"></i></div></div>
+            <div class="row hi"><span class="n">Ortadoğu Anadolu</span><span class="v">%28,3</span><div class="tr"><i data-w="28.3"></i></div></div>
             <div class="row lo"><span class="n">İstanbul</span><span class="v">%12,8</span><div class="tr"><i data-w="12.8"></i></div></div>
           </div>
-          <p>Bu bölgede <b>genç kadınların neredeyse yarısı (%40,6)</b> ne okulda ne işte.</p>
+          <p>Güneydoğu Anadolu'da <b>genç kadınların neredeyse yarısı (%40,6)</b> ne okulda ne işte.</p>
           <div class="src">Kaynak: BETAM, Araştırma Notu 282 (2025), TÜİK 2023 Hanehalkı İşgücü Anketi verileriyle</div>
         </div>
-        <div class="card wide rv" id="momCard">
-          <span class="lab">Annenin eğitimi ve üniversite</span>
-          <h3>Annen okulu nereye kadar okudu?</h3>
-          <div class="seg" id="seg"><button>Liseden önce bıraktı</button><button>Lise</button><button>Üniversite</button></div>
-          <div class="rg" id="res">
-            <div class="row"><span class="n">Annesi liseden önce bırakanlar</span><span class="v">%29,4</span><div class="tr"><i data-w="29.4"></i></div></div>
-            <div class="row"><span class="n">Annesi lise mezunu olanlar</span><span class="v">%64,3</span><div class="tr"><i data-w="64.3"></i></div></div>
-            <div class="row"><span class="n">Annesi üniversite mezunu olanlar</span><span class="v">%84,2</span><div class="tr"><i data-w="84.2"></i></div></div>
-          </div>
-          <p class="say" id="say">Bir seçenek seç: annenin eğitimine göre Türkiye'de kaç kişinin üniversiteyi bitirebildiğini gör.</p>
-          <div class="src">25 yaş ve üstündekilerin yükseköğretim mezunu olma oranı. Kaynak: TÜİK, Ulusal Eğitim İstatistikleri 2025</div>
-        </div>
-      </div>
-      <div class="note rv">
-        <p>Bunlar ayrı ayrı rakamlar gibi görünüyor ama aynı zincirin halkaları: <b>doğduğun yer, evindeki imkânlar, sana yol gösteren biri olup olmaması.</b> Ne okulda ne işte olmak bu zincirin sadece en sonu.</p>
-        <small>Türkiye genelinde 15-24 yaştaki gençlerin %23,3'ü ne okulda ne işte, yaklaşık 2 milyon 684 bin genç (TÜİK, 2025).</small>
       </div>
     </div>
   </section>
 </div>
-  <section class="gap" id="gap">
-    <div class="gap-in wrap">
-      <div class="gap-head"><span class="eyebrow">Birikimli etki</span><h2 id="gapTitle">Aynı gün doğdular.</h2></div>
-      <div class="chart">
-        <svg viewBox="0 0 1000 420" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-          <g class="ax"><line x1="30" y1="400" x2="970" y2="400" stroke="rgba(23,23,28,.15)" stroke-width="1.5"/><g id="ticks"></g></g>
-          <path id="gapFill" style="fill:var(--navy-soft)"/>
-          <path id="pa" d="M30 230 C 300 228, 560 170, 970 40" fill="none" style="stroke:var(--navy)" stroke-width="6" stroke-linecap="round"/>
-          <path id="pb" d="M30 230 C 300 232, 560 280, 970 350" fill="none" style="stroke:var(--gold)" stroke-width="6" stroke-linecap="round"/>
-          <circle id="ca" r="11" style="fill:var(--navy)"/><circle id="cb" r="11" style="fill:var(--gold)"/>
-          <circle r="13" cx="30" cy="230" style="fill:var(--bg);stroke:var(--ink)" stroke-width="3"/>
-        </svg>
-      </div>
-      <div class="legend"><span><i style="background:var(--navy)"></i>Büyükşehirde doğan</span><span><i style="background:var(--gold)"></i>Bir köyde doğan</span></div>
-      <div class="cage" id="cage"></div>
-    </div>
-  </section>
-
   <section class="narrow" id="narrow">
     <div class="narrow-in wrap">
       <span class="eyebrow">Görmediğin yollar</span>
@@ -296,28 +300,12 @@ h2{font-weight:800;font-size:clamp(34px,7.4vw,72px);line-height:1.03;letter-spac
   </section>
 <div class="wrap">
 
-  <section class="s" id="sonuclar">
-    <span class="eyebrow rv">Sizden gelenler</span>
-    <h2 class="rv">Şu ana kadar gelen cevaplar</h2>
-    <div id="ozet" class="rv"><p class="res-wait">Cevaplar yükleniyor…</p></div>
-  </section>
   <section class="s">
     <span class="eb rv">Neden bunu yapıyorum?</span>
     <h3 class="big rv">Babam da ikinci Elif gibi büyüdü.</h3>
-    <p class="txt rv">Babam çocukken çobanlık yaparken, köye gelen at arabalarından aldığı kalem ve defterlerle bir ağacın altında kendi kendine okuma yazma öğrenmeye çalışmış. <b>Köyünde okul varmış, ama ona o okulda bir geleceği olabileceğini gösteren kimse çıkmamış.</b></p>
-    <p class="txt rv">Ben ailemde üniversiteye giden ilk kişi oldum. Yine de <b>matematikte gerçekten yeteneksiz miydim, yoksa bana bunu gösterecek biriyle hiç karşılaşmadım mı,</b> hâlâ bilmiyorum.</p>
-  </section>
-
-  <section class="s">
-    <span class="eb rv">Şu an ne yapıyorum</span>
-    <h3 class="big rv">Bu proje henüz kâğıt üzerinde. Önce dinliyorum.</h3>
-    <p class="txt rv">yol aç, ikinci Elif gibi büyüyen çocuklara erken yaşta yol gösterecek bir program fikri. Kurmadan önce aynı derdi paylaşıp paylaşmadığımızı soruyorum.</p>
-    <div class="steps rv">
-      <div><b>1</b><span><h4>Dinlemek <span>şu an</span></h4><p>18 yaş ve üstü gençlere çocukluklarını soruyorum. Çocuklardan veri toplamak veli izni gerektirdiği için önce yetişkinlere, kendi çevremden başlayarak.</p></span></div>
-      <div><b>2</b><span><h4>Denemek</h4><p>Sonuçlara göre küçük bir pilot: birkaç okul, eğitim almış ve denetlenen üniversiteli gönüllüler.</p></span></div>
-      <div><b>3</b><span><h4>Büyütmek</h4><p>İşe yaradığı ölçülürse, okullara ve üniversitelere yayılabilecek bir kamu politikası önerisi.</p></span></div>
-    </div>
-    <p class="txt rv" style="font-size:16.5px;color:var(--ink2)">Cevaplar anonim: adın, e-postan, konumun ya da IP adresin kaydedilmez. Toplu sonuçlar programa sunulacak ve bu sitede paylaşılacak.</p>
+    <p class="txt rv">Köyünde okul vardı, ama ona o okulda bir geleceği olabileceğini gösteren kimse çıkmadı. Okumayı bir ağacın altında, kendi kendine öğrenmeye çalıştı. <b>yol aç, ikinci Elif gibi büyüyen çocuklara erken yaşta yol gösterecek bir program fikri.</b> Kurmadan önce dinliyorum: aynı derdi paylaşıyor muyuz?</p>
+    <p class="stepline rv"><span class="on">1 · Dinlemek <i>şu an</i></span><span>2 · Denemek</span><span>3 · Büyütmek</span></p>
+    <p class="txt rv" style="font-size:15.5px;color:var(--ink2)">Cevaplar anonim: adın, e-postan, konumun ya da IP adresin kaydedilmez.</p>
   </section>
 
   <div class="final rv">
@@ -332,6 +320,7 @@ h2{font-weight:800;font-size:clamp(34px,7.4vw,72px);line-height:1.03;letter-spac
   </footer>
 </div>
 
+<div class="mbar" id="mbar"><span>8 soru · 3 dakika · anonim</span><button class="btn sm" data-start><span data-label="Ankete başla">Ankete başla</span></button></div>
 <script src="anket.js"></script>
 <script>
 const $=s=>document.querySelector(s);
@@ -380,55 +369,6 @@ const once=(el,fn,th=.4)=>{ const o=new IntersectionObserver(es=>{ if(es[0].isIn
 })();
 /* bölgeler */
 once($('#rgCard'),()=>document.querySelectorAll('#rgCard .tr i').forEach((i,k)=>setTimeout(()=>i.style.width=(+i.dataset.w*2.4)+'%',200+k*150)));
-/* anne */
-(()=>{
-  const res=$('#res'), rows=[...res.querySelectorAll('.row')], btns=[...document.querySelectorAll('#seg button')];
-  const SAY=[
-    'Annesi liseden önce okulu bırakmış olanların <b>yalnızca %29,4\'ü</b> üniversiteyi bitirebiliyor. Annesi üniversiteli olanlarda bu oran neredeyse üç kat.',
-    'Annesi lise mezunu olanların <b>%64,3\'ü</b> üniversiteyi bitirebiliyor. Annesi liseden önce bırakmış olanlarda bu oran %29,4.',
-    'Annesi üniversite mezunu olanların <b>%84,2\'si</b> üniversiteyi bitirebiliyor. Annesi liseden önce bırakmış olanlarda bu oran sadece %29,4.'
-  ];
-  const fill=()=>rows.forEach(r=>{ const i=r.querySelector('.tr i'); i.style.width=i.dataset.w+'%'; });
-  once(res,()=>setTimeout(fill,200),.35);
-  btns.forEach((b,k)=>b.onclick=()=>{ btns.forEach(x=>x.classList.toggle('on',x===b)); res.classList.add('pick'); rows.forEach((r,j)=>r.classList.toggle('on',j===k)); $('#say').innerHTML=SAY[k]; fill(); });
-})();
-
-/* BİRİKİMLİ ETKİ */
-(()=>{
-  const sec=$('#gap'), pa=$('#pa'), pb=$('#pb'), ca=$('#ca'), cb=$('#cb'), fill=$('#gapFill');
-  const La=pa.getTotalLength(), Lb=pb.getTotalLength();
-  [pa,pb].forEach((p,i)=>{ const L=i?Lb:La; p.style.strokeDasharray=L; p.style.strokeDashoffset=L; });
-  const AGES=[
-    {y:0,  t:'Aynı gün doğdular.', a:'Büyükşehirde, okumuş bir ailenin çocuğu.', b:'Bir köyde, annesi ilkokulu bitirememiş bir ailenin çocuğu.'},
-    {y:7,  t:'Evde başlıyor.', a:'Evde bir kitaplık var, ödevine bakan biri var.', b:'Evde ders kitabından başka kitap yok. Ödevini soracak kimse yok.'},
-    {y:10, t:'Biri fark ediliyor, diğeri edilmiyor.', a:'Bir öğretmen fark ediyor: “Resmin çok iyi.”', b:'“Matematik sana göre değil.” Bir daha denemiyor.'},
-    {y:14, t:'Fark açılıyor.', a:'Hafta sonları kursa gidiyor, ne sevdiğini biliyor.', b:'Kimse ona neyi sevdiğini sormuyor. Seçenekleri bilmiyor.'},
-    {y:18, t:'Seçim zamanı.', a:'İstediği bölümü yazıyor.', b:'Puanı neye yetiyorsa onu yazıyor ya da hiç yazmıyor.'},
-    {y:24, t:'Fark artık bir uçurum.', a:'Sevdiği bir işte çalışıyor.', b:'Sevmediği bir işte ya da ne okulda ne işte.'}
-  ];
-  const X=y=>30+940*(y/24), small=innerWidth<700;
-  $('#ticks').innerHTML=AGES.map(a=>`<line x1="${X(a.y)}" y1="392" x2="${X(a.y)}" y2="408" stroke="rgba(23,23,28,.25)" stroke-width="1.5"/><text class="${a.y==7||a.y==14?'mid':''}" x="${X(a.y)}" y="${small?446:432}" text-anchor="${a.y==0?'start':a.y==24?'end':'middle'}">${a.y} yaş</text>`).join('');
-  const age=$('#cage'); let cur=-1;
-  function setAge(i){
-    if(i===cur) return; cur=i; const a=AGES[i];
-    age.innerHTML=`<div class="y">${a.y}<small>yaş</small></div><p class="a">${a.a}</p><p class="b">${a.b}</p>`;
-    age.classList.remove('swap'); void age.offsetWidth; age.classList.add('swap');
-    const t=$('#gapTitle'); t.style.opacity=0; setTimeout(()=>{ t.textContent=a.t; t.style.opacity=1; },170);
-  }
-  function upd(){
-    const r=sec.getBoundingClientRect(), vh=sec.firstElementChild.offsetHeight+60, span=Math.max(1,r.height-vh);
-    const p=Math.min(1,Math.max(0,(-r.top)/(span*.92)));
-    pa.style.strokeDashoffset=La*(1-p); pb.style.strokeDashoffset=Lb*(1-p);
-    const A=pa.getPointAtLength(La*p), B=pb.getPointAtLength(Lb*p);
-    ca.setAttribute('cx',A.x); ca.setAttribute('cy',A.y); cb.setAttribute('cx',B.x); cb.setAttribute('cy',B.y);
-    const N=24, p1=[], p2=[];
-    for(let k=0;k<=N;k++){ const q=p*k/N, a=pa.getPointAtLength(La*q), b=pb.getPointAtLength(Lb*q); p1.push(a.x+' '+a.y); p2.unshift(b.x+' '+b.y); }
-    fill.setAttribute('d','M'+p1.join(' L')+' L'+p2.join(' L')+'Z');
-    const yrs=p*24; let i=0; AGES.forEach((a,k)=>{ if(yrs>=a.y-.6) i=k; }); setAge(i);
-  }
-  addEventListener('scroll',upd,{passive:true}); addEventListener('resize',upd); upd();
-})();
-
 /* SÖNEN YOLLAR */
 (()=>{
   const W=['mimar','öğretmen','pilot','avukat','hemşire','mühendis','çiftçi','yazılımcı','aşçı','marangoz','gazeteci','veteriner','müzisyen','bilim insanı','hâkim','eczacı','fotoğrafçı','arkeolog','girişimci','sporcu','tasarımcı','doktor','kaymakam','oyuncu','elektrikçi','psikolog','ressam','diplomat','astronom','ziraat mühendisi'];
@@ -465,7 +405,7 @@ function ozetHTML(o){
 function fillBars(el){ setTimeout(()=>el.querySelectorAll('.res-i .b i').forEach(i=>i.style.width=i.dataset.w+'%'),150); }
 (async()=>{
   const o=await (window.YOLAC_OZET?window.YOLAC_OZET():null);
-  const box=$('#ozet'); box.innerHTML=ozetHTML(o); once(box,()=>fillBars(box),.2);
+  const box=$('#ozet'); box.innerHTML=ozetHTML(o); $('#sonuclar').hidden=!(o&&o.n>=5); once(box,()=>fillBars(box),.2);
   if(o&&o.n>0) $('#count').innerHTML='Şu ana kadar <b>'+o.n+' kişi</b> çocukluğunu anlattı.';
 })();
 window.ANKET_END=async(rec,el)=>{
@@ -474,6 +414,11 @@ window.ANKET_END=async(rec,el)=>{
   fillBars(el);
 };
 
+
+/* alt çubuk: üstteki düğme ve en alttaki çağrı görünmüyorken çıkar */
+(()=>{ const mb=$('#mbar'); let a=true,b=false; const up=()=>mb.classList.toggle('on',!a&&!b);
+  new IntersectionObserver(es=>{ a=es[0].isIntersecting; up(); }).observe($('#hcta'));
+  new IntersectionObserver(es=>{ b=es[0].isIntersecting; up(); }).observe($('.final')); })();
 </script>
 </body>
 </html>
