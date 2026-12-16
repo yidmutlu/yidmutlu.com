@@ -14,17 +14,18 @@ const EGITIM=['Okuryazar değil','Okuryazar ama okul bitirmemiş','İlkokul','Or
 const yes=k=>a=>a[k]==='Evet';
 const STEPS=[
   {id:'onay', type:'consent'},
-  {id:'yer', where:'1 / 8', q:'10 yaşındayken nerede yaşıyordun?', type:'one', opts:['Köyde','İlçede ya da kasabada','İl merkezinde','Büyükşehirde']},
-  {id:'ebeveyn', where:'2 / 8', q:'Annen ve baban okulu nereye kadar okudu?', type:'pair', keys:['anne','baba'], labels:['Annen','Baban'], opts:['Okula gitmedi','İlkokul','Ortaokul','Lise','Üniversite','Bilmiyorum']},
-  {id:'rehber', where:'3 / 8', q:'Çocukken sana yol gösteren biri var mıydı?', type:'one', opts:['Evet','Hayır']},
-  {id:'ogretmen', where:'4 / 8', q:'Bir öğretmen sana bir dersi sevdirdi mi, yoksa soğuttu mu?', type:'one', opts:['Sevdirdi','Soğuttu','İkisi de','Hiçbiri']},
-  {id:'merak', where:'5 / 8', q:'Çocukken denemek isteyip imkânın olmadığı bir şey var mıydı?', type:'one', opts:['Evet','Hayır']},
-  {id:'merak_ne', where:'5 / 8', when:yes('merak'), q:'Neydi o?', hint:'Tek cümle yeter.', type:'text', ph:'Örneğin: gitar çalmak isterdim ama köyde öğretecek kimse yoktu.',
+  {id:'yer', where:'1 / 9', q:'10 yaşındayken nerede yaşıyordun?', type:'one', opts:['Köyde','İlçede ya da kasabada','İl merkezinde','Büyükşehirde']},
+  {id:'ebeveyn', where:'2 / 9', q:'Annen ve baban okulu nereye kadar okudu?', type:'pair', keys:['anne','baba'], labels:['Annen','Baban'], opts:['Okula gitmedi','İlkokul','Ortaokul','Lise','Üniversite','Bilmiyorum']},
+  {id:'rehber', where:'3 / 9', q:'Çocukken sana yol gösteren biri var mıydı?', type:'one', opts:['Evet','Hayır']},
+  {id:'ogretmen', where:'4 / 9', q:'Bir öğretmen sana bir dersi sevdirdi mi, yoksa soğuttu mu?', type:'one', opts:['Sevdirdi','Soğuttu','İkisi de','Hiçbiri']},
+  {id:'merak', where:'5 / 9', q:'Çocukken denemek isteyip imkânın olmadığı bir şey var mıydı?', type:'one', opts:['Evet','Hayır']},
+  {id:'merak_ne', where:'5 / 9', when:yes('merak'), q:'Neydi o?', hint:'Tek cümle yeter.', type:'text', ph:'Örneğin: gitar çalmak isterdim ama köyde öğretecek kimse yoktu.',
     tips:['Bir enstrüman, bir spor, bir kurs, bir meslek…','Seni ne durdurdu: para, uzaklık, kimsenin söylememesi?']},
-  {id:'erken', where:'6 / 8', q:'Kendini daha erken tanısaydın, bugün başka bir hayatın olur muydu?', type:'one', opts:['Evet','Hayır','Emin değilim']},
-  {id:'simdi', where:'7 / 8', q:'Şu an ne yapıyorsun?', type:'one', opts:['Okuyorum','Çalışıyorum','İkisi de','İkisi de değil']},
-  {id:'mektup', where:'8 / 8', q:'10 yaşındaki sana biri gelseydi, ne yapmasını isterdin?', type:'text', ph:'O kişi…', share:true,
-    tips:['Kimi gönderirdin: bir öğretmen, bir abla, bir usta?','Sana neyi göstermesini isterdin?']}
+  {id:'erken', where:'6 / 9', q:'Kendini daha erken tanısaydın, bugün başka bir hayatın olur muydu?', type:'one', opts:['Evet','Hayır','Emin değilim']},
+  {id:'simdi', where:'7 / 9', q:'Şu an ne yapıyorsun?', type:'one', opts:['Okuyorum','Çalışıyorum','İkisi de','İkisi de değil']},
+  {id:'secim', where:'8 / 9', q:'Bugünkü bölümünü ya da işini nasıl seçtin?', type:'one', opts:['İstediğim için','Puanım ona yetti','Başka seçeneğim yoktu','Hâlâ emin değilim']},
+  {id:'mektup', where:'9 / 9', q:'10 yaşındaki haline dönebilseydin, hayatında neyi farklı yapardın?', type:'text', ph:'Örneğin: daha çok soru sorardım.', share:true,
+    tips:['Okul, aile, arkadaşlar, bir karar…','Kimden yardım isterdin, neyi denerdin?']}
 ];
 
 let A={}, hist=[], cur=0, started=0;
