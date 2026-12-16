@@ -8,9 +8,10 @@
 <link rel="icon" type="image/png" sizes="48x48" href="/images/yigit-icon-48.png"><link rel="icon" type="image/png" sizes="96x96" href="/images/yigit-icon-96.png"><link rel="icon" type="image/png" sizes="192x192" href="/images/yigit-icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="/images/cat-icon-32.png"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png?v=3">
 <!-- keep climbing: şino ile mini oyun (taslak, 2026-12-08). Sola/sağa dokun → şino o yöndeki basamağa zıplar.
      Yanlış tarafa dokunursan düşer (2 basamak geri, "fell" sayısı artar) ama oyun bitmez. 45 saniye. En iyi skor telefonda saklanır. -->
-<link rel="stylesheet" href="/nav.css?v=20">
+<link rel="stylesheet" href="/nav.css?v=21">
 <style>
   /* oyun içi mesajlar: failures sayfasındaki "i caused it..." cümlesinin yazı tipi (Libre Baskerville Italic); EB Garamond düz "bayık ve tok" bulundu */
+  @font-face { font-family: MsgItalic; font-style: italic; font-weight: 400; font-display: swap; src: url(/fonts/DMSerifDisplay-Italic.woff2) format("woff2"); }   /* 2026-12-17: oyun mesajları DM Serif Display Italic */
   @font-face { font-family: QuoteItalic; font-style: italic; font-weight: 400; font-display: swap; src: url(/fonts/LibreBaskerville-Italic.woff2) format("woff2");
     unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
   @font-face { font-family: QuoteItalic; font-style: italic; font-weight: 400; font-display: swap; src: url(/fonts/LibreBaskerville-Italic-ext.woff2) format("woff2");
@@ -249,7 +250,7 @@
     }
   }
   function say(t) { msg = { t: t, a: 2.2 }; }
-  if (document.fonts && document.fonts.load) document.fonts.load('italic 20px QuoteItalic', 'şino çay');
+  if (document.fonts && document.fonts.load) document.fonts.load('italic 20px MsgItalic', 'şino çay');
 
   function freeTarget(e) { return e.target.closest && e.target.closest('a, button, .topnav, .tabbar, .to-top, .screen'); }
   document.addEventListener('touchstart', function (e) {
@@ -420,8 +421,8 @@
     if (msg) {
       msg.a -= dt; x.globalAlpha = Math.max(0, Math.min(1, msg.a));
       x.fillStyle = '#f4efe6'; x.textAlign = 'center';
-      var fs = Math.min(20, W / 19); x.font = 'italic 400 ' + fs + 'px QuoteItalic, Georgia, serif';
-      while (fs > 12 && x.measureText(msg.t).width > W - 24) { fs--; x.font = 'italic 400 ' + fs + 'px QuoteItalic, Georgia, serif'; }
+      var fs = Math.min(20, W / 19); x.font = 'italic 400 ' + fs + 'px MsgItalic, QuoteItalic, Georgia, serif';
+      while (fs > 12 && x.measureText(msg.t).width > W - 24) { fs--; x.font = 'italic 400 ' + fs + 'px MsgItalic, QuoteItalic, Georgia, serif'; }
       x.fillText(msg.t, W / 2, H * .3 - (1 - Math.min(1, msg.a)) * 8); x.globalAlpha = 1;
       if (msg.a <= 0) msg = null;
     }
@@ -429,7 +430,7 @@
   reset(); requestAnimationFrame(function (t) { last = t; draw(t); });
 })();
 </script>
-<script src="/site.js?v=19"></script>
+<script src="/site.js?v=20"></script>
 <script src="/hit.js?v=1" defer></script>
 </body>
 </html>

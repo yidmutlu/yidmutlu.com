@@ -20,7 +20,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebPage","name":"how many times i've failed so far","url":"https://yidmutlu.com/how-many-times-ive-failed-so-far/","isPartOf":{"@id":"https://yidmutlu.com/#website"},"author":{"@type":"Person","@id":"https://yidmutlu.com/#person","name":"Yiğit Mutlu","url":"https://yidmutlu.com/"}}
 </script>
-<link rel="stylesheet" href="../nav.css?v=20">
+<link rel="stylesheet" href="../nav.css?v=21">
 <style>
   * { box-sizing: border-box; margin: 0; }
   body {
@@ -45,24 +45,30 @@
 
   .chart-wrap { width: 100%; max-width: 900px; margin: 0 auto; padding-top: 48px; }
   #chart { display: block; width: 100%; overflow: visible; }
-  #chart .curve { fill: none; stroke: #e5e5e5; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  /* grafik tasarımı 2 (2026-12-17, kullanıcı: "grafik olsun ama tasarımı değişsin"): inen parçalar soluk mercan, çıkan parçalar krem;
+     düşüşler içi boş halka, çıkışlar kedi; yatay kesikli kılavuz çizgileri; sıcak krem dolgu. */
+  #chart .curve { fill: none; stroke: #4a4744; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+  #chart .seg { fill: none; stroke-width: 2.6; stroke-linecap: round; opacity: 0; animation: fade .5s ease forwards; }
+  #chart .seg.down { stroke: #d9897a; } #chart .seg.up { stroke: #efe3c8; }
+  #chart .grid { stroke: #262626; stroke-dasharray: 1 6; }
+  #chart .lvl { fill: #4b5563; font-size: 10px; letter-spacing: .08em; }
   #chart .curve.draw { animation: draw 2.4s cubic-bezier(.4,0,.2,1) forwards; }
   #chart .next { fill: none; stroke: #6b7280; stroke-width: 2; stroke-dasharray: 2 7; stroke-linecap: round; opacity: 0; animation: fade .8s ease forwards; }
   #chart .area { opacity: 0; animation: fade 1.2s ease forwards; }
-  #chart .axis { stroke: #333; }
-  #chart .year { fill: #6b7280; font-size: 12px; font-family: inherit; }
-  #chart .tick { stroke: #2b2b2b; stroke-dasharray: 2 4; }
+  #chart .axis { stroke: #2e2e2e; }
+  #chart .year { fill: #6b7280; font-size: 11px; letter-spacing: .12em; font-family: inherit; }
+  #chart .tick { stroke: #222; }
   #chart .mark { opacity: 0; animation: fade .4s ease forwards; cursor: pointer; }
   #chart .mark .dot { stroke: #1a1a1a; stroke-width: 3; transition: r .15s ease; }
-  #chart .mark.fell .dot { fill: #fff; }
+  #chart .mark.fell .dot { fill: #1a1a1a; stroke: #d9897a; stroke-width: 2.2; }
   #chart .mark.climbed .dot { fill: #4ade80; }
   #chart .mark:hover .dot, #chart .mark.sel .dot { r: 7; }
   #chart .mark .cat { transform-box: fill-box; transform-origin: center; transition: transform .15s ease; }
   #chart .mark:hover .cat, #chart .mark.sel .cat { transform: scale(1.35); }
 
   #chart .hit { fill: transparent; }
-  #chart .here-dot { fill: #fff; }
-  #chart .pulse { fill: none; stroke: #fff; animation: pulse 2s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+  #chart .here-dot { fill: #efe3c8; }
+  #chart .pulse { fill: none; stroke: #efe3c8; animation: pulse 2s ease-out infinite; transform-box: fill-box; transform-origin: center; }
   #chart .label { fill: #e5e7eb; font-size: 13px; font-style: italic; }
   #chart .label.dim { fill: #6b7280; }
   @media (prefers-reduced-motion: reduce) {
@@ -83,8 +89,10 @@
     unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
   @font-face { font-family: QuoteItalic; font-style: italic; font-weight: 400; font-display: swap; src: url(/fonts/LibreBaskerville-Italic-ext.woff2) format("woff2");
     unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-  .quote { margin-top: 56px; padding: 0 12px; text-align: center; font-family: QuoteItalic, Georgia, serif; font-style: italic; font-weight: 400;
-    font-size: clamp(21px, 4.6vw, 30px); line-height: 1.4; letter-spacing: -.005em; color: #f3f4f6; }
+  /* 2026-12-17 kullanıcı fontu değiştirmek istedi: DM Serif Display Italic (daha dolgun, yüksek kontrastlı) */
+  @font-face { font-family: QuoteItalic2; font-style: italic; font-weight: 400; font-display: swap; src: url(/fonts/DMSerifDisplay-Italic.woff2) format("woff2"); }
+  .quote { margin-top: 56px; padding: 0 12px; text-align: center; font-family: QuoteItalic2, QuoteItalic, Georgia, serif; font-style: italic; font-weight: 400;
+    font-size: clamp(23px, 5vw, 33px); line-height: 1.35; letter-spacing: .005em; color: #efe3c8; }
   .quote span { display: inline-block; }
 
   footer { margin-top: auto; padding-top: 56px; text-align: center; font-size: 12px; color: #6b7280; display: flex; flex-direction: column; align-items: center; gap: 14px; }
@@ -131,7 +139,7 @@
   <svg id="chart" role="img" aria-label="a line of ups and downs from 2023 to now"></svg>
   <div class="info">
     <span id="info">tap a dot.</span>
-    <span class="legend"><span><i style="background:#fff"></i>fell</span><span><img src="../images/cat-mark.png" alt="" style="width:16px;height:16px">climbed</span></span>
+    <span class="legend"><span><i style="background:#1a1a1a;box-shadow:0 0 0 2px #d9897a inset"></i>fell</span><span><img src="../images/cat-mark.png" alt="" style="width:16px;height:16px">climbed</span></span>
   </div>
 </section>
 
@@ -240,6 +248,7 @@
       el("line", { class: "tick", x1: x, x2: x, y1: padT - 10, y2: baseY });
       el("text", { class: "year", x: x, y: H - 8, "text-anchor": "middle" }).textContent = y;
     }
+    for (const v of [2.5, 5, 7.5, 10]) { const y = Y(v); el("line", { class: "grid", x1: 0, x2: W, y1: y, y2: y }); }
     el("line", { class: "axis", x1: 0, x2: W, y1: baseY, y2: baseY });
 
     const P = points.map(p => [X(p[0]), Y(p[1])]);
@@ -248,7 +257,7 @@
     // altındaki hafif dolgu
     const defs = el("defs", {});
     const g = el("linearGradient", { id: "fade", x1: 0, x2: 0, y1: 0, y2: 1 }, defs);
-    el("stop", { offset: "0%", "stop-color": "#ffffff", "stop-opacity": .10 }, g);
+    el("stop", { offset: "0%", "stop-color": "#efe3c8", "stop-opacity": .13 }, g);
     el("stop", { offset: "100%", "stop-color": "#ffffff", "stop-opacity": 0 }, g);
     el("path", { class: "area", d: d + " L" + P[P.length-1][0] + "," + baseY + " L" + P[0][0] + "," + baseY + " Z", fill: "url(#fade)", style: "animation-delay:" + (firstDraw ? 1.6 : 0) + "s" });
 
@@ -256,6 +265,12 @@
     const curve = el("path", { class: "curve", d });
     const len = curve.getTotalLength();
     if (firstDraw && !matchMedia("(prefers-reduced-motion: reduce)").matches) { curve.style.setProperty("--len", len); curve.style.strokeDasharray = len; curve.style.strokeDashoffset = len; curve.classList.add("draw"); }
+
+    // her parça yönüne göre renklenir (iniş mercan, çıkış krem), soldan sağa sırayla belirir
+    { const parts = d.split(" C").slice(1), tEndS = t(points[points.length - 1][0]);
+      parts.forEach((c, i) => { const up = P[i + 1][1] < P[i][1] - .5, flat = Math.abs(P[i + 1][1] - P[i][1]) <= .5;
+        const delay = firstDraw ? (t(points[i][0]) - t0) / (tEndS - t0) * 2.2 : 0;
+        el("path", { class: "seg " + (up || flat ? "up" : "down"), d: "M" + P[i][0] + "," + P[i][1] + " C" + c, style: "animation-delay:" + delay + "s" }); }); }
 
     // şu andan sonrası: kesik çizgi
     const here = P[P.length - 1], nx = X(next[0]), ny = Y(next[1]);
@@ -298,7 +313,7 @@
 </script>
 <footer class="sitefoot">© 2026 yiğit mutlu</footer>
 <script src="../presence.js?v=7"></script><script src="../notes.js?v=13"></script>
-<script src="../site.js?v=19"></script>
+<script src="../site.js?v=20"></script>
 <script src="/hit.js?v=1" defer></script>
 </body>
 </html>

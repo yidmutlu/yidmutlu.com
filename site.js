@@ -67,7 +67,7 @@
   // Kapatmak için bu bloğu sil (ve html'lerde site.js?v=N'yi artır).
   (function () {
     var p = location.pathname.replace(/index\.html$/, '');
-    if (p === '/') return;
+    if (p === '/' || p.indexOf('/play/') !== -1) return;   // oyunda kar yok (kullanıcı 2026-12-17)
     // Telefonu yormasın: sayfa yüklendikten (ve giriş ekranı bittikten) SONRA başlar; telefonda 1x çözünürlük,
     // saniyede 30 kare, en fazla 70 tane; her tane önceden çizilmiş tek bir resmin kopyası (çok ucuz).
     var mobile = matchMedia('(max-width: 820px), (pointer: coarse)').matches;

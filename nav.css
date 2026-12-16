@@ -113,12 +113,25 @@ main h1.font-fun { font-size: 34px !important; font-style: italic; }
   html.tb-show .to-top { display: none; }
   html.sn-open .tabbar { display: none; }
 }
-/* alt çubuk tasarımı: "şino işaretli" (kullanıcı 3 tasarım arasından seçti, 2026-12-09): bulunduğun sekmenin üstünde şino'nun minik kafası */
+/* alt çubuk tasarımı 2 (2026-12-17, kullanıcı: "tasarımını değiştir"): yüzen koyu kart, bulunduğun sayfa krem renkli yumuşak hap.
+   Telefonda ekranın altından biraz yukarıda, kenarlardan içeride; bilgisayarda aynı hap tasarımı alttaki kapsülde. */
 @media (max-width: 640px) {
-  .tabbar a { flex-direction: column; gap: 4px; min-height: 58px; padding-top: 6px; }
-  .tabbar a::after { content: ""; width: 4px; height: 4px; border-radius: 50%; background: transparent; order: -1; margin: 6px 0; }
-  .tabbar a.on::after { width: 16px; height: 16px; margin: 0; background: url(/images/cat-mark.png) center / contain no-repeat; }
-  .tabbar a.on::before { display: none; }
+  .tabbar { left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); padding: 5px; gap: 2px; border-radius: 18px;
+    background: rgba(28,28,30,.92); border: 1px solid rgba(255,255,255,.07); box-shadow: 0 8px 28px rgba(0,0,0,.55); }
+  .tabbar a { flex-direction: row; gap: 0; min-height: 42px; padding: 0 2px; border-radius: 13px; color: #8b919a; font-size: 12px; letter-spacing: .1px;
+    transition: background-color .2s ease, color .2s ease; }
+  .tabbar a::after, .tabbar a.on::after, .tabbar a.on::before { display: none; content: none; }
+  .tabbar a.on { background: #efe6d2; color: #1c1b1a; font-weight: 600; }
+  html.has-tabbar body { padding-bottom: calc(84px + env(safe-area-inset-bottom)) !important; }
+  html.has-tabbar .cozy-btn { bottom: calc(74px + env(safe-area-inset-bottom)) !important; }
+}
+@media (min-width: 641px) {
+  .tabbar { padding: 5px; gap: 2px; background: rgba(28,28,30,.92); border: 1px solid rgba(255,255,255,.07); }
+  .tabbar a, .tabbar .tb-top { flex-direction: row; gap: 0; min-height: 38px; padding: 0 16px; border-radius: 999px; transition: background-color .2s ease, color .2s ease; }
+  .tabbar a::after, .tabbar a.on::after, .tabbar .tb-top::before { display: none; content: none; }
+  .tabbar a:hover { background: rgba(255,255,255,.06); }
+  .tabbar a.on { background: #efe6d2; color: #1c1b1a; font-weight: 600; }
+  .tabbar .tb-top { margin-left: 2px; padding: 0 14px 0 16px; background: linear-gradient(#3a3a3a, #3a3a3a) left center / 1px 18px no-repeat; }
 }
 
 /* keep going: tek satırlık sade açıklama */
@@ -342,3 +355,14 @@ html.intro::after { content: ""; position: fixed; inset: -25vh 0;
    giriş bitince yumuşakça belirir. Sadece animasyonla gizlenir: animasyon hiç çalışmazsa sayfa yine görünür (asla boş kalmaz). */
 html.intro body { animation: intro-page .35s ease 1.15s both; }
 @keyframes intro-page { from { opacity: 0; } to { opacity: 1; } }
+
+/* keep going: sosyal hesaplar daha belirgin (2026-12-17, kullanıcı: "siteye giren bu kişinin şu sosyalleri de varmış desin, ama göze batmasın").
+   Açıklamanın hemen altında adlı küçük kapsüller; sadece keep going'de. */
+.kg-social { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 16px 0 0; }
+.kg-social .kg-also { font: 13px/1 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #6b7280; margin-right: 2px; }
+.kg-social a { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px 7px 10px; border: 1px solid #2f3134; border-radius: 999px;
+  color: #b4bac3; text-decoration: none !important; font: 13px/1 "Helvetica Neue", Helvetica, Arial, sans-serif; background: rgba(255,255,255,.025);
+  transition: color .15s, border-color .15s, background-color .15s; }
+.kg-social a:hover { color: #fff; border-color: #4a4d52; background: rgba(255,255,255,.05); }
+.kg-social a svg { width: 15px; height: 15px; flex: none; }
+@media (max-width: 640px) { .kg-social { gap: 7px; margin: 14px 0 0; } .kg-social a { padding: 7px 11px 7px 9px; font-size: 12.5px; } }
