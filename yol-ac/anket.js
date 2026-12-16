@@ -24,7 +24,7 @@ const STEPS=[
   {id:'erken', where:'6 / 9', q:'Kendini daha erken tanısaydın, bugün başka bir hayatın olur muydu?', type:'one', opts:['Evet','Hayır','Emin değilim']},
   {id:'simdi', where:'7 / 9', q:'Şu an ne yapıyorsun?', type:'one', opts:['Okuyorum','Çalışıyorum','İkisi de','İkisi de değil']},
   {id:'secim2', where:'8 / 9', q:'Bugün okuduğun bölümü ya da yaptığın işi, seçmeden önce biliyor muydun?', type:'one', opts:['Adını bile duymamıştım','Duymuştum ama ne olduğunu bilmiyordum','Biliyordum ama bana göre değil sanıyordum','Biliyordum, hedefimdi']},
-  {id:'mektup', where:'9 / 9', q:'10 yaşındaki haline dönebilseydin, hayatında neyi farklı yapardın?', type:'text', ph:'Örneğin: daha çok soru sorardım.', share:true,
+  {id:'mektup', where:'9 / 9', q:'10 yaşındaki hâline dönebilseydin, hayatında neyi farklı yapardın?', type:'text', ph:'Örneğin: daha çok soru sorardım.', share:true,
     tips:['Okul, aile, arkadaşlar, bir karar…','Kimden yardım isterdin, neyi denerdin?']}
 ];
 
@@ -80,7 +80,7 @@ function html(s){
       <li>${ICO.skip}<span><b>Her soruyu geçebilirsin.</b> Sayfayı kapatırsan, kaldığın yerden devam edersin.</span></li>
       <li>${ICO.chart}<span><b>Cevaplar toplu olarak incelenir</b> ve sadece bu araştırma için kullanılır.</span></li>
     </ul>
-    <p class="disc">Bu araştırma, Sani Şener Vakfı ve YGA iş birliğiyle yürütülen Vicdanlı Bilim Gönüllüleri Programı kapsamında Yiğit Mutlu tarafından hazırlanmıştır. Kurumların resmî görüşünü yansıtmaz. Soru ve görüşlerin için: contact@yidmutlu.com</p>
+    <p class="disc">Bu araştırma, Sani Şener Vakfı ve YGA iş birliğiyle yürütülen Vicdanlı Bilim Gönüllüsü Programı kapsamında Yiğit Mutlu tarafından hazırlanmıştır. Kurumların resmî görüşünü yansıtmaz. Soru ve görüşlerin için: contact@yidmutlu.com</p>
     <label class="check"><input type="checkbox" id="aOk" ${A.onay?'checked':''}> <span>18 yaşından büyüğüm ve gönüllü olarak katılıyorum.</span></label>
     <div class="actions"><button class="btn" id="aGo" ${A.onay?'':'disabled'}>Sorulara geç ${ARROW}</button></div>`;
   if(s.type==='one'){
