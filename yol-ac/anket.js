@@ -14,7 +14,7 @@ const EGITIM=['Okuryazar değil','Okuryazar ama okul bitirmemiş','İlkokul','Or
 const yes=k=>a=>a[k]==='Evet';
 const STEPS=[
   {id:'onay', type:'consent'},
-  {id:'yer', where:'1 / 9', q:'10 yaşındayken nerede yaşıyordun?', type:'one', opts:['Köyde','İlçede ya da kasabada','İl merkezinde','Büyükşehirde']},
+  {id:'yer', where:'1 / 9', q:'Çocukluğunun çoğunu nerede geçirdin?', type:'one', opts:['Köyde','İlçede ya da kasabada','İl merkezinde','Büyükşehirde']},
   {id:'aile', where:'2 / 9', q:'Seni büyütenlerden en çok okuyan, okulu nereye kadar okudu?', hint:'Annen, baban, ninen, teyzen… seni kim büyüttüyse.', type:'one', opts:['Okula gitmedi','İlkokul','Ortaokul','Lise','Üniversite','Bilmiyorum']},
   {id:'rehber', where:'3 / 9', q:'Çocukken sana yol gösteren biri var mıydı?', type:'one', opts:['Evet','Hayır']},
   {id:'ogretmen', where:'4 / 9', q:'Bir öğretmen sana bir dersi sevdirdi mi, yoksa soğuttu mu?', type:'one', opts:['Sevdirdi','Soğuttu','İkisi de','Hiçbiri']},
