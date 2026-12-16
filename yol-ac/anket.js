@@ -23,7 +23,7 @@ const STEPS=[
     tips:['Bir enstrüman, bir spor, bir kurs, bir meslek…','Seni ne durdurdu: para, uzaklık, kimsenin söylememesi?']},
   {id:'erken', where:'6 / 9', q:'Kendini daha erken tanısaydın, bugün başka bir hayatın olur muydu?', type:'one', opts:['Evet','Hayır','Emin değilim']},
   {id:'simdi', where:'7 / 9', q:'Şu an ne yapıyorsun?', type:'one', opts:['Okuyorum','Çalışıyorum','İkisi de','İkisi de değil']},
-  {id:'secim2', where:'8 / 9', q:'Bugün okuduğun bölümü ya da yaptığın işi 15 yaşındayken biliyor muydun?', type:'one', opts:['Adını bile duymamıştım','Duymuştum ama ne olduğunu bilmiyordum','Biliyordum ama bana göre değil sanıyordum','Biliyordum, hedefimdi']},
+  {id:'secim2', where:'8 / 9', q:'Bugün okuduğun bölümü ya da yaptığın işi, seçmeden önce biliyor muydun?', type:'one', opts:['Adını bile duymamıştım','Duymuştum ama ne olduğunu bilmiyordum','Biliyordum ama bana göre değil sanıyordum','Biliyordum, hedefimdi']},
   {id:'mektup', where:'9 / 9', q:'10 yaşındaki haline dönebilseydin, hayatında neyi farklı yapardın?', type:'text', ph:'Örneğin: daha çok soru sorardım.', share:true,
     tips:['Okul, aile, arkadaşlar, bir karar…','Kimden yardım isterdin, neyi denerdin?']}
 ];
