@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="anket.css">
+<link rel="stylesheet" href="anket.css?v=2">
 <style>
 :root{--gold-light:#f3b79e;--navy-soft:rgba(31,42,102,.06);--bg:#ffffff;--bg2:#f5f4f0;--card:#f2f1ec;--card2:#e8e6df;--paper:#fff;--ink:#141414;--ink2:rgba(20,20,20,.74);--muted:rgba(20,20,20,.48);--line:rgba(20,20,20,.12);
   --navy:#1f2a66;--navy2:#2b3884;--gold:#b4532f;--gold-text:#9a4423;--gold-soft:rgba(180,83,47,.1);--A:#1f2a66;--B:#b4532f}
@@ -336,7 +336,7 @@ h2{font-weight:800;font-size:clamp(34px,7.4vw,72px);line-height:1.03;letter-spac
 </div>
 
 <div class="mbar" id="mbar"><span>9 soru · 3 dakika · anonim</span><button class="btn sm" data-start><span data-label="Ankete başla">Ankete başla</span></button></div>
-<script src="anket.js?v=2"></script>
+<script src="anket.js?v=3"></script>
 <script>
 const $=s=>document.querySelector(s);
 const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} }),{rootMargin:'0px 0px -8% 0px'});

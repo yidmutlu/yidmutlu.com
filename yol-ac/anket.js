@@ -23,7 +23,7 @@ const STEPS=[
     tips:['Bir enstrüman, bir spor, bir kurs, bir meslek…','Seni ne durdurdu: para, uzaklık, kimsenin söylememesi?']},
   {id:'erken', where:'6 / 9', q:'Kendini daha erken tanısaydın, bugün başka bir hayatın olur muydu?', type:'one', opts:['Evet','Hayır','Emin değilim']},
   {id:'simdi', where:'7 / 9', q:'Şu an ne yapıyorsun?', type:'one', opts:['Okuyorum','Çalışıyorum','İkisi de','İkisi de değil']},
-  {id:'secim', where:'8 / 9', q:'Bugünkü bölümünü ya da işini nasıl seçtin?', type:'one', opts:['İstediğim için','Puanım ona yetti','Başka seçeneğim yoktu','Hâlâ emin değilim']},
+  {id:'secim2', where:'8 / 9', q:'Bugün okuduğun bölümü ya da yaptığın işi 15 yaşındayken biliyor muydun?', type:'one', opts:['Adını bile duymamıştım','Duymuştum ama ne olduğunu bilmiyordum','Biliyordum ama bana göre değil sanıyordum','Biliyordum, hedefimdi']},
   {id:'mektup', where:'9 / 9', q:'10 yaşındaki haline dönebilseydin, hayatında neyi farklı yapardın?', type:'text', ph:'Örneğin: daha çok soru sorardım.', share:true,
     tips:['Okul, aile, arkadaşlar, bir karar…','Kimden yardım isterdin, neyi denerdin?']}
 ];
@@ -125,6 +125,7 @@ const SB_URL='https://woimoagfimtsfguiqtyp.supabase.co', SB_KEY='eyJhbGciOiJIUzI
 async function sbSend(rec){ try{ const r=await fetch(SB_URL+'/rest/v1/yolac_cevaplar',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({v:4,cevap:rec.cevap,paylas:!!rec.cevap.izin})}); return r.ok; }catch(e){ return false; } }
 async function sbOzet(){ try{ const r=await fetch(SB_URL+'/rest/v1/rpc/yolac_ozet',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:'{}'}); return r.ok? await r.json():null; }catch(e){ return null; } }
 window.YOLAC_OZET=sbOzet;
+const SHARE_TXT='Çocukluğunda sana kim yol gösterdi? 3 dakikalık, anonim bir araştırma.', SHARE_URL='https://yidmutlu.com/yol-ac/';
 function finish(){
   const rec={v:3, gun:new Date().toISOString().slice(0,10), sure_sn:Math.round((Date.now()-started)/1000), cevap:JSON.parse(JSON.stringify(A))};
   try{ localStorage.removeItem(KEY); }catch(e){}
@@ -140,9 +141,10 @@ function finish(){
         <p>Bu proje henüz ilk adımında. Senin anlattıkların, Türkiye'de bir çocuğun doğduğu yerin geleceğini bu kadar belirlememesi için nasıl bir program kurulması gerektiğini gösterecek.</p>
         <p>Sonuçlar toplu hâlde bu sitede paylaşılacak.</p>
       </div>
-      <div class="actions"><button class="btn" id="aShare">Bir arkadaşına gönder ${ARROW}</button><button class="skip" id="aHome">Ana sayfaya dön</button></div>`;
+      <div class="actions"><button class="btn" id="aShare">Bir arkadaşına gönder ${ARROW}</button><a class="skip" id="aWa" target="_blank" rel="noopener">WhatsApp'tan gönder</a><button class="skip" id="aHome">Ana sayfaya dön</button></div>`;
+    $('#aWa').href='https://wa.me/?text='+encodeURIComponent(SHARE_TXT+' '+SHARE_URL);
     $('#aShare').onclick=async()=>{
-      const d={title:'yol aç',text:'Çocukluğunda sana kim yol gösterdi? 3 dakikalık, anonim bir araştırma.',url:location.href.split('#')[0]};
+      const d={title:'yol aç',text:SHARE_TXT,url:SHARE_URL};
       try{ if(navigator.share) await navigator.share(d); else { await navigator.clipboard.writeText(d.url); toast('Bağlantı kopyalandı'); } }catch(e){}
     };
     $('#aHome').onclick=()=>{ document.body.classList.remove('in'); scrollTo(0,0); };

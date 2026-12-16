@@ -78,7 +78,7 @@ textarea::placeholder{color:var(--muted);font-weight:400}
 .check input:checked{background:var(--navy);box-shadow:none}
 .check input:checked:after{content:"";width:12px;height:7px;border-left:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:translateY(-2px) rotate(-45deg)}
 .actions{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:26px}
-.skip{background:none;border:0;padding:8px 4px;color:var(--muted);font-weight:600;font-size:15px}
+.skip{text-decoration:none;cursor:pointer;background:none;border:0;padding:8px 4px;color:var(--muted);font-weight:600;font-size:15px}
 .skip:hover{color:var(--ink)}
 .chars{margin-left:auto;color:var(--muted);font-size:13px;font-weight:600}
 .end h2{font-size:clamp(40px,10vw,80px);letter-spacing:-.05em;line-height:1}

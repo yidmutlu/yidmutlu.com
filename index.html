@@ -135,6 +135,16 @@
   .items .links .ext { margin-top: 0; }
   .items .links .sep { color: #4b5563; }
   .items .ext.main { color: #e5e7eb; border-color: #6b7280; }
+  .items .proj { display: flex; align-items: center; gap: 18px; margin-top: 18px; padding: 10px; max-width: 520px; border: 1px solid #2e2e2e; border-radius: 10px; text-decoration: none; transition: border-color .2s, background .2s; }
+  .items .proj:hover { border-color: #555; background: #202020; }
+  .items .proj img { width: 168px; height: auto; aspect-ratio: 1200/630; object-fit: cover; border-radius: 6px; flex: none; display: block; }
+  .items .proj-t { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .items .proj-n { font-family: SiteSerif, Georgia, serif; font-size: 20px; color: #fff; line-height: 1.1; }
+  .items .proj-d { font-size: 13px; color: #9ca3af; line-height: 1.4; }
+  .items .proj-u { font-size: 12px; color: #d1d5db; margin-top: 2px; }
+  .items .proj + .links { margin-top: 12px; }
+  .items .proj + .links .ext { font-size: 12px; color: #7b828d; border-color: #333; }
+  @media (max-width: 520px) { .items .proj { flex-direction: column; align-items: stretch; gap: 12px; } .items .proj img { width: 100%; } .items .proj-t { padding: 0 4px 4px; } }
 
   /* ---- iletişim ---- */
   .contact { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; padding: 88px 0 40px; }
@@ -223,8 +233,9 @@
           <h3 class="serif">vicdanlı bilim gönüllüsü scholar</h3>
           <p class="meta-line"><span class="org"><a class="org-a yga" href="https://yga.org.tr/" target="_blank" rel="noopener noreferrer" title="yga"><img src="./images/yga-white.png" alt="yga" width="61" height="21"></a><span class="x">×</span><a class="org-a ssv" href="https://www.instagram.com/sanisenervakfi/" target="_blank" rel="noopener noreferrer" title="sani şener vakfı on instagram"><img src="./images/ssv-bird.png" alt="" width="40" height="27"><span>sani şener vakfı</span></a></span><span class="now">working on it</span></p>
           <p class="what">working on <strong>equal access to education</strong> for children in disadvantaged regions of türkiye, and building a <strong>mentorship programme</strong> that connects them with first-generation university students, to be scaled nationwide.</p>
-          <p class="what">the first step is listening. i built <strong>yol aç</strong>, a small site about <strong>unequal access to education</strong> in disadvantaged regions of türkiye, and it asks adults about their own childhood. anonymous, 3 minutes, in turkish.</p>
-          <p class="links"><a class="ext main" href="/yol-ac/">see the project →</a><span class="sep"> · </span><a class="ext" href="https://bilimgonullusussv.yga.org.tr/" target="_blank" rel="noopener noreferrer">programme website ↗</a></p>
+          <p class="what">the first step is listening. i built <strong>yol aç</strong>, a small site about <strong>unequal access to education</strong> in disadvantaged regions of türkiye, and it asks adults about their own childhood.</p>
+          <a class="proj" href="/yol-ac/"><img src="./images/og-yolac.jpg" alt="yol aç: ikisinin de adı elif" width="1200" height="630" loading="lazy"><span class="proj-t"><span class="proj-n">yol aç</span><span class="proj-d">take the survey · 3 minutes, anonymous, in turkish</span><span class="proj-u">yidmutlu.com/yol-ac →</span></span></a>
+          <p class="links"><a class="ext" href="https://bilimgonullusussv.yga.org.tr/" target="_blank" rel="noopener noreferrer">about the programme ↗</a></p>
         </div>
       </li>
     </ul>
