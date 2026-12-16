@@ -366,3 +366,11 @@ html.intro body { animation: intro-page .35s ease 1.15s both; }
 .kg-social a:hover { color: #fff; border-color: #4a4d52; background: rgba(255,255,255,.05); }
 .kg-social a svg { width: 15px; height: 15px; flex: none; }
 @media (max-width: 640px) { .kg-social { gap: 7px; margin: 14px 0 0; } .kg-social a { padding: 7px 11px 7px 9px; font-size: 12.5px; } }
+
+/* alt çubuk + şino (2026-12-17 b): bulunduğun sayfanın hapında şino'nun kafası, hafifçe sallanır */
+.tabbar a.on { gap: 6px; }
+.tabbar a.on::before { content: ""; display: inline-block !important; position: static !important; width: 16px !important; height: 16px !important; flex: none;
+  background: url(/images/cat-mark.png) center / contain no-repeat !important; border-radius: 0 !important; animation: tb-sino 2.4s ease-in-out infinite, tb-in .45s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes tb-sino { 0%, 100% { transform: rotate(-8deg) translateY(0); } 25% { transform: rotate(0) translateY(-2px); } 50% { transform: rotate(8deg) translateY(0); } 75% { transform: rotate(0) translateY(-2px); } }
+@keyframes tb-in { from { opacity: 0; translate: -14px 0; } to { opacity: 1; translate: 0 0; } }
+@media (max-width: 640px) { .tabbar a.on { flex-direction: row; } .tabbar a.on::before { width: 14px !important; height: 14px !important; } }
