@@ -34,8 +34,10 @@
 
   // En üst satırda (adres + sayaç + ikonlar) "leave şino a note" kapsülü: notlar sayfanın altında, buradan tek dokunuşla gidilir.
   (function () {
+    // keep going'de üst ikonlar yok (2026-12-17): o zaman kapsül adres satırının sonuna eklenir
     var follow = document.querySelector('.has-follow .follow');
-    if (!follow) return;
+    var row = follow ? follow.parentNode : document.querySelector('.has-follow');
+    if (!row) return;
     var kfg = location.pathname.indexOf('/keep-fucking-going/') === 0;
     var a = document.createElement('a');
     a.className = 'sn-chip';
@@ -43,7 +45,7 @@
     // "şino konuşuyor" tasarımı (kullanıcı 3 seçenekten seçti, 2026-12-09): solda şino, yanında küçük krem konuşma balonu
     a.setAttribute('aria-label', 'leave şino a note');
     a.innerHTML = '<img src="/images/cat-mark.png" alt="" width="30" height="30"><span class="sn-bub">leave me a note<small>i&#39;ll carry it</small></span>';
-    follow.parentNode.insertBefore(a, follow);
+    if (follow) row.insertBefore(a, follow); else row.appendChild(a);
   })();
 
   // Şino davet satırı: notların olmadığı her sayfanın altında (imzanın üstünde) küçük bir satır, failures'daki notlara götürür.
