@@ -17,7 +17,8 @@
     var dev = /iPhone/.test(ua) ? 'iphone' : /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'ipad'
       : /Android/.test(ua) ? (/Mobile/.test(ua) ? 'android telefon' : 'android tablet') : /Windows/.test(ua) ? 'windows pc' : /Macintosh/.test(ua) ? 'mac' : /Linux/.test(ua) ? 'linux' : 'diğer';
     var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
-    var place = tz === 'Europe/Istanbul' ? 'türkiye' : tz ? tz.split('/').pop().replace(/_/g, ' ').toLowerCase() : '';
+    if (tz !== 'Europe/Istanbul' && tz !== 'Asia/Istanbul') return;   // 2026-12-18: türkiye dışı ziyaretler kaydedilmez (kullanıcı isteği)
+    var place = tz === 'Europe/Istanbul' || tz === 'Asia/Istanbul' ? 'türkiye' : tz ? tz.split('/').pop().replace(/_/g, ' ').toLowerCase() : '';
     var K = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndvaW1vYWdmaW10c2ZndWlxdHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2Nzg4MjgsImV4cCI6MjExMjI1NDgyOH0.Nc0BhOh-bMpAJ0qLhe7Bbhcjrw43CfxqdTW5w9efUhM';
     fetch('https://woimoagfimtsfguiqtyp.supabase.co/rest/v1/hits', { method: 'POST', keepalive: true,
       headers: { apikey: K, Authorization: 'Bearer ' + K, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
