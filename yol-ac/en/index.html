@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>yol aç - Both of them are named Elif</title>
+<meta name="description" content="A student project on unequal access to education in disadvantaged regions of Türkiye. Two children born on the same day, two different lives. Share your childhood in 3 minutes.">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="https://yidmutlu.com/yol-ac/en/">
+<link rel="alternate" hreflang="tr" href="https://yidmutlu.com/yol-ac/">
+<link rel="alternate" hreflang="en" href="https://yidmutlu.com/yol-ac/en/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="yol aç - Both of them are named Elif">
+<meta property="og:description" content="Two children born on the same day, two different lives. Share your childhood in 3 minutes, anonymously.">
+<meta property="og:url" content="https://yidmutlu.com/yol-ac/en/">
+<meta property="og:image" content="https://yidmutlu.com/images/og-yolac.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="https://yidmutlu.com/images/og-yolac.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32" href="/images/cat-icon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../anket.css?v=2">
+<style>
+:root{--gold-light:#f3b79e;--navy-soft:rgba(31,42,102,.06);--bg:#ffffff;--bg2:#f5f4f0;--card:#f2f1ec;--card2:#e8e6df;--paper:#fff;--ink:#141414;--ink2:rgba(20,20,20,.74);--muted:rgba(20,20,20,.48);--line:rgba(20,20,20,.12);
+  --navy:#1f2a66;--navy2:#2b3884;--gold:#b4532f;--gold-text:#9a4423;--gold-soft:rgba(180,83,47,.1);--A:#1f2a66;--B:#b4532f}
+.rv{opacity:0;transform:translateY(20px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.rv.in{opacity:1;transform:none}
+.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:58px}
+.word{font-weight:800;font-size:18px;letter-spacing:-.03em;text-decoration:none;color:var(--ink)}
+.orgs{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;font-size:12.5px;color:var(--muted);padding-top:26px}
+.orgs a{display:inline-flex;align-items:center;gap:5px;text-decoration:none;color:var(--ink2);font-weight:600}
+.orgs img.yga{height:12px}.orgs img.ssv{height:17px}
+.orgs .sep{width:1px;height:12px;background:var(--line)}
+
+.hero{text-align:center;padding-top:clamp(26px,5vh,56px);padding-bottom:clamp(30px,6vh,60px)}
+h1{font-weight:800;font-size:clamp(48px,11.5vw,116px);line-height:.96;letter-spacing:-.055em;margin:0}
+h1 span{display:block}
+h1 .a{color:var(--A)} h1 .b{color:var(--B)}
+.hero .sub{font-size:clamp(18px,2.4vw,22px);color:var(--ink2);max-width:27em;margin:22px auto 0;line-height:1.5}
+.hero .sub b{color:var(--ink)}
+.down{display:inline-flex;flex-direction:column;align-items:center;gap:6px;margin-top:34px;font-size:13.5px;font-weight:700;color:var(--muted)}
+.down i{width:2px;height:34px;background:linear-gradient(var(--ink),transparent);animation:dn 1.6s infinite}
+@keyframes dn{0%{transform:scaleY(.2);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}100%{transform:scaleY(.2);transform-origin:bottom}}
+
+/* YAN YANA */
+.life{height:440vh;position:relative}
+.life-in{position:sticky;top:58px;height:calc(100svh - 58px);display:flex;flex-direction:column;padding-top:clamp(14px,3vh,30px);padding-bottom:clamp(14px,3vh,26px)}
+.age{text-align:center;font-weight:800;letter-spacing:-.05em;line-height:1;font-size:clamp(44px,10vw,92px);font-variant-numeric:tabular-nums}
+.age small{font-size:.32em;letter-spacing:0;color:var(--muted);margin-left:4px}
+.cols{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:clamp(12px,2.4vh,24px);min-height:0}
+.col{padding:0 clamp(10px,3vw,40px);display:flex;flex-direction:column;min-height:0}
+.col+.col{border-left:2px solid var(--ink)}
+.who{font-size:clamp(13px,1.8vw,15px);font-weight:700;color:var(--muted)}
+.who b{display:block;font-size:clamp(22px,4.4vw,40px);letter-spacing:-.04em;line-height:1.05}
+.A .who b{color:var(--A)} .B .who b{color:var(--B)}
+.now{margin:clamp(10px,2vh,18px) 0 0;font-size:clamp(15.5px,2.3vw,22px);line-height:1.38;font-weight:600;min-height:4.2em;transition:opacity .25s}
+.now.fade{opacity:0}
+.bag{list-style:none;padding:0;margin:auto 0 0;display:grid;gap:clamp(5px,1vh,8px)}
+.bag li{font-size:clamp(13px,1.9vw,16px);font-weight:700;line-height:1.25;padding:clamp(7px,1.2vh,10px) clamp(8px,1.4vw,12px);border-radius:10px;animation:pop .5s var(--ease) both}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.97)}}
+.A .bag li{background:rgba(31,42,102,.08);color:var(--A)}
+.A .bag li:before{content:"+ ";}
+.B .bag li{color:rgba(20,20,20,.38);text-decoration:line-through;text-decoration-color:var(--B);text-decoration-thickness:2px;box-shadow:inset 0 0 0 1.5px rgba(20,20,20,.12)}
+.gapm{margin-top:clamp(12px,2.4vh,22px)}
+.gapm .lab{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--muted)}
+.gapm .tr{height:10px;border-radius:99px;background:var(--card);margin-top:6px;position:relative;overflow:hidden}
+.gapm .tr i{position:absolute;inset:0;width:0;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,var(--A),var(--B));border-radius:99px;transition:width .7s var(--ease)}
+.fact{margin-top:10px;font-size:clamp(13.5px,1.9vw,15.5px);line-height:1.45;color:var(--ink);min-height:2.9em;text-align:center;transition:opacity .3s}
+.fact small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+
+/* SONRASI */
+section.s{padding-top:clamp(90px,15vh,150px)}
+.eb{font-size:13.5px;font-weight:700;color:var(--gold-text)}
+h3.big{font-weight:800;font-size:clamp(32px,6.8vw,66px);line-height:1.03;letter-spacing:-.05em;margin:10px 0 0;max-width:16ch}
+.txt{font-size:clamp(18px,2.4vw,21px);line-height:1.65;max-width:34em;margin:20px 0 0}
+.txt b{font-weight:700}
+.end1{text-align:center;padding-top:clamp(60px,12vh,120px)}
+.end1 h3{margin:0 auto;max-width:14ch}
+.end1 p{margin:18px auto 0}
+.end1 .endp{max-width:34em;margin-top:22px;font-size:clamp(17px,2.2vw,20px);line-height:1.55;color:var(--ink2)}
+.steps{margin-top:26px;border-top:2px solid var(--ink)}
+.steps div{display:grid;grid-template-columns:2.4em 1fr;gap:10px;padding:16px 0;border-bottom:1px solid var(--line)}
+.steps b{font-weight:800;font-size:20px}
+.steps h4{margin:0;font-size:19px;font-weight:800}
+.steps h4 span{font-size:13px;font-weight:700;color:#fff;background:var(--B);padding:3px 8px;border-radius:6px;margin-left:8px;vertical-align:3px}
+.steps p{margin:4px 0 0;color:var(--ink2);font-size:16.5px;line-height:1.5}
+.final{margin-top:clamp(90px,15vh,150px);text-align:center}
+.final h3{font-weight:800;font-size:clamp(30px,6.4vw,54px);letter-spacing:-.05em;line-height:1.04;margin:0 auto;max-width:15ch}
+.fcards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:560px;margin:30px auto 0}
+.fk{border-radius:18px;padding:18px 10px 16px;background:var(--card);text-align:center;border:0;font:inherit;color:var(--ink)}
+.fk svg{width:44px;height:44px;display:block;margin:0 auto 10px}
+.fk b{display:block;font-size:15px;letter-spacing:-.02em}
+.fk i{display:block;font-style:normal;font-size:12.5px;color:var(--muted);margin-top:3px;font-weight:600}
+.fk.sen{background:var(--navy);color:#fff;cursor:pointer;transition:transform .2s,background .2s}
+.fk.sen:hover{background:var(--navy2);transform:translateY(-2px)}
+.fk.sen i{color:rgba(255,255,255,.75)}
+.fk.sen .q{width:44px;height:44px;margin:0 auto 10px;border-radius:50%;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:24px;font-weight:800}
+.final small{display:block;margin-top:16px;color:var(--muted);font-size:13.5px;font-weight:600}
+footer{padding:30px 0 48px;font-size:14px;color:var(--muted);line-height:1.6;display:grid;gap:8px}
+footer a{font-weight:600;color:var(--ink2);text-decoration:none}
+/* VERİLER */
+.data{margin-top:clamp(70px,12vh,120px);text-align:left}
+.data-head h2{max-width:16ch}
+.cards{display:grid;gap:12px;margin-top:30px}
+@media(min-width:900px){.cards{grid-template-columns:1fr 1fr}}
+.card{border-radius:22px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);padding:24px 22px 20px;display:flex;flex-direction:column}
+.card .lab{font-size:13.5px;font-weight:700;color:var(--muted)}
+.card h3{margin:8px 0 0;font-weight:800;font-size:clamp(22px,4vw,28px);letter-spacing:-.035em;line-height:1.15}
+.card p{margin:14px 0 0;font-size:16.5px;line-height:1.55;color:var(--ink2)}
+.card p b{color:var(--ink)}
+.card .src{margin-top:auto;padding-top:16px;font-size:12.5px;color:var(--muted);line-height:1.5}
+.years{display:grid;gap:12px;margin-top:20px}
+.yr{display:grid;grid-template-columns:5.2em 1fr auto;align-items:center;gap:10px}
+.yr .n{font-size:14.5px;font-weight:700}
+.yr .v{font-weight:800;font-size:17px;letter-spacing:-.02em;font-variant-numeric:tabular-nums;min-width:3.6em;text-align:right}
+.blocks{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;position:relative}
+.blocks i{height:22px;border-radius:4px;background:var(--card);position:relative;overflow:hidden}
+.blocks i b{position:absolute;inset:0 auto 0 0;width:0;background:var(--navy);transition:width .35s linear}
+.yr.low .blocks i b{background:var(--gold)}
+.yr.low .n,.yr.low .v{color:var(--gold-text)}
+.mark{display:grid;grid-template-columns:5.2em 1fr auto;gap:10px;font-size:12px;font-weight:600;color:var(--muted)}
+.mark div{display:grid;grid-template-columns:repeat(12,1fr);gap:3px}
+.mark span{grid-column:8/span 5;border-left:1.5px solid var(--ink);padding-left:6px;margin-left:calc(100% + 1.5px);white-space:nowrap}
+.rg{display:grid;gap:12px;margin-top:20px}
+.rg .row{display:grid;grid-template-columns:1fr auto;gap:5px 12px;align-items:center}
+.rg .row .n{font-size:14.5px;font-weight:600;color:var(--ink2)}
+.rg .row .v{font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}
+.rg .tr{grid-column:1/-1;height:12px;border-radius:99px;background:var(--card);overflow:hidden}
+.rg .tr i{display:block;height:100%;width:0;border-radius:99px;background:var(--navy);transition:width 1.1s var(--ease)}
+.rg .row.hi .tr i{background:var(--gold)} .rg .row.hi .v{color:var(--gold-text)}
+.rg .row.lo .tr i{background:rgba(23,23,28,.25)}
+.wide{grid-column:1/-1}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:18px;background:var(--bg2);padding:5px;border-radius:14px}
+.seg button{border:0;background:transparent;border-radius:10px;min-height:46px;font-weight:700;font-size:14.5px;color:var(--ink2);padding:6px 4px;line-height:1.2;transition:.2s}
+.seg button.on{background:var(--navy);color:#fff}
+.rg.pick .row:not(.on){opacity:.45}
+.rg .row{transition:opacity .3s}
+.rg .row.on .tr i{background:var(--gold)} .rg .row.on .v{color:var(--gold-text)}
+.say{margin:18px 0 0;font-size:17px;line-height:1.5;color:var(--ink)}
+.say b{color:var(--gold-text)}
+.note{margin-top:12px;border-radius:22px;background:var(--navy);color:#fff;padding:26px 24px}
+.note p{margin:0;font-size:clamp(19px,2.8vw,24px);line-height:1.45;font-weight:600;letter-spacing:-.015em;max-width:36em}
+.note p b{color:var(--gold-light);font-weight:700}
+.note small{display:block;margin-top:12px;font-size:12.5px;color:rgba(255,255,255,.6)}
+
+.eyebrow{font-size:13.5px;font-weight:700;color:var(--gold-text)}
+h2{font-weight:800;font-size:clamp(34px,7.4vw,72px);line-height:1.03;letter-spacing:-.05em;margin:12px 0 0;max-width:15ch}
+.lead{font-size:clamp(18px,2.4vw,22px);line-height:1.6;color:var(--ink2);max-width:32em;margin:20px 0 0}
+/* BİRİKİMLİ ETKİ */
+.gap{height:420vh;position:relative;margin-top:clamp(40px,8vh,80px)}
+.gap-in{position:sticky;top:60px;height:calc(100svh - 60px);display:flex;flex-direction:column;justify-content:center;padding-top:10px;padding-bottom:20px}
+.gap-head h2{font-size:clamp(30px,6.4vw,62px);max-width:none;min-height:1.1em;transition:opacity .35s}
+.chart{margin-top:clamp(16px,3vh,30px)}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .ax text{font:600 13px var(--sans);fill:rgba(23,23,28,.5)}
+@media(max-width:700px){.chart .ax text{font-size:34px}.chart .ax text.mid{display:none}}
+.legend{display:flex;gap:18px;font-size:13.5px;font-weight:600;color:var(--ink2);margin-top:22px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend i{width:16px;height:4px;border-radius:4px}
+.cage{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin-top:clamp(14px,3vh,26px);min-height:7.4em;align-items:start}
+.cage .y{grid-row:span 2;font-weight:800;font-size:clamp(34px,7vw,54px);letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums;min-width:2.2ch}
+.cage .y small{font-size:.34em;letter-spacing:0;font-weight:700;color:var(--muted);margin-left:3px}
+.cage p{margin:0;font-size:clamp(16px,2.3vw,19px);line-height:1.4}
+.cage p:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:9px;vertical-align:1px}
+.cage .a:before{background:var(--gold)} .cage .b:before{background:var(--navy)}
+.cage.swap{animation:fu .45s var(--ease)}
+@keyframes fu{from{opacity:0;transform:translateY(8px)}}
+
+/* SÖNEN YOLLAR */
+.narrow{height:200vh;position:relative}
+.narrow-in{position:sticky;top:60px;height:calc(100svh - 60px);display:flex;flex-direction:column;justify-content:center;padding-top:10px;padding-bottom:20px}
+.narrow-in h2{font-size:clamp(28px,5.6vw,56px);max-width:none;transition:opacity .35s}
+.wall{margin:clamp(18px,4vh,34px) 0 0;font-weight:800;font-size:clamp(21px,4.4vw,44px);line-height:1.18;letter-spacing:-.04em;color:var(--navy)}
+.wall span{transition:opacity .6s}
+.wall span.off{opacity:.1}
+.wall i{font-style:normal;color:var(--muted);opacity:.4;font-weight:500;margin:0 .18em}
+.narrow-end{margin:clamp(18px,4vh,30px) 0 0;font-size:clamp(18px,2.6vw,24px);line-height:1.45;max-width:30em;opacity:0;transform:translateY(10px);transition:.6s var(--ease)}
+.narrow-end.on{opacity:1;transform:none}
+.narrow-end b{color:var(--navy)}
+
+/* kartlar: lacivert = şehir, kiremit = köy */
+.cage .a:before{background:var(--navy)} .cage .b:before{background:var(--gold)}
+/* SİZDEN GELENLER */
+.res-n{margin-top:18px;font-weight:800;font-size:clamp(56px,13vw,110px);letter-spacing:-.06em;line-height:.95;font-variant-numeric:tabular-nums}
+.res-n small{display:block;font-size:15px;letter-spacing:0;font-weight:600;color:var(--muted);margin-top:6px}
+.res-g{display:grid;gap:10px;margin-top:22px}
+@media(min-width:760px){.res-g{grid-template-columns:1fr 1fr}}
+.res-i{border-radius:18px;background:var(--bg2);padding:18px 18px 16px}
+.res-i .p{font-weight:800;font-size:clamp(34px,6vw,46px);letter-spacing:-.05em;line-height:1;color:var(--gold);font-variant-numeric:tabular-nums}
+.res-i .t{margin:6px 0 10px;font-size:15.5px;line-height:1.4;font-weight:600}
+.res-i .b{height:8px;border-radius:9px;background:var(--card2);overflow:hidden}
+.res-i .b i{display:block;height:100%;width:0;background:var(--gold);border-radius:9px;transition:width 1s var(--ease)}
+.quotes{margin-top:26px;display:grid;gap:10px}
+.quotes blockquote{margin:0;padding:16px 18px;border-left:3px solid var(--gold);background:#fff;box-shadow:inset 0 0 0 1px var(--line);border-radius:0 14px 14px 0;font-size:17px;line-height:1.5;font-weight:500}
+.quotes cite{display:block;margin-top:6px;font-style:normal;font-size:12.5px;font-weight:600;color:var(--muted)}
+.res-wait{margin-top:18px;padding:18px;border-radius:16px;background:var(--bg2);font-size:16px;line-height:1.5;color:var(--ink2)}
+.res-note{margin-top:12px;font-size:12.5px;color:var(--muted)}
+.count{margin-top:18px;font-size:14px;font-weight:700;color:var(--muted)}
+.count b{color:var(--ink)}
+.logo{font-size:18px;font-weight:800;letter-spacing:-.03em}
+
+
+.org2{display:flex;justify-content:center;align-items:center;gap:12px}
+.org2 a{display:inline-flex;align-items:center;gap:7px;text-decoration:none;color:var(--ink);font-weight:700;font-size:15px}
+.org2 img.yga{height:18px;display:block}.org2 img.ssv{height:26px;display:block}
+.org2 .x{color:var(--muted);font-size:14px}
+.org2t{margin:10px auto 0;font-size:14px;line-height:1.45;color:var(--ink2);max-width:28em}
+.org2t b{color:var(--ink);font-weight:700}
+.hero h1{margin-top:clamp(36px,7vh,64px)}
+
+.hcta{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:26px}
+.btn.big{height:58px;padding:0 34px;font-size:17px}
+.hcta .meta{font-size:13.5px;font-weight:600;color:var(--muted)}
+.qprev{margin:20px auto 0;max-width:30em;font-size:15.5px;line-height:1.5;color:var(--ink2)}
+.qprev b{color:var(--ink);font-weight:600}
+.stepline{display:flex;flex-wrap:wrap;gap:8px 18px;margin:22px 0 0;font-weight:700;font-size:16px;color:var(--muted)}
+.stepline .on{color:var(--ink)}
+.stepline i{font-style:normal;font-size:12.5px;color:#fff;background:var(--gold);padding:3px 8px;border-radius:6px;margin-left:6px;vertical-align:2px}
+#sonuclar{padding-top:clamp(30px,6vh,60px)}
+.mbar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:30;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 9px 9px 16px;border-radius:16px;background:var(--ink);color:#fff;font-size:13.5px;font-weight:600;transform:translateY(160%);transition:transform .35s var(--ease);box-shadow:0 10px 30px -10px rgba(0,0,0,.4)}
+.mbar.on{transform:none}
+.mbar .btn{background:#fff;color:var(--ink)}
+@media(max-width:899px){.life-in{padding-bottom:78px !important}}
+@media(min-width:900px){.mbar{left:auto;right:24px;width:380px}}
+
+.org3{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 10px}
+.org3 a{display:inline-flex;align-items:center}
+.org3 img.yga{height:15px;display:block}.org3 img.ssv{height:22px;display:block}
+.org3 .x{color:var(--muted);font-size:13px}
+.org-pg{margin:7px 0 0;font-size:11.5px;font-weight:500;letter-spacing:.01em;color:var(--muted);opacity:.85}
+.ym{display:inline-flex;align-items:center;gap:.28em;font-weight:800;letter-spacing:-.03em;color:var(--ink);white-space:nowrap}
+.ym svg{width:1.25em;height:1.25em;flex:none;transform:translateY(-.06em)}
+.org3 .bar{width:1px;height:16px;background:var(--line);margin:0 2px}
+.org3 .pg{font-size:13.5px;font-weight:600;color:var(--ink2)}
+@media(max-width:560px){.org3 .bar{display:none}.org3 .pg{flex-basis:100%;text-align:center}}
+.topic{margin:clamp(30px,5vh,46px) 0 0;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.topr{display:flex;align-items:center;gap:16px}
+.home{font-size:13.5px;font-weight:600;color:var(--muted);text-decoration:none}
+.home:hover{color:var(--ink)}
+.lang{font-size:11.5px;font-weight:700;letter-spacing:.04em;color:var(--ink2);text-decoration:none;border:1px solid var(--line);border-radius:7px;padding:3px 7px;line-height:1}
+.lang:hover{color:var(--ink);border-color:var(--ink)}
+@media(max-width:380px){.topr{gap:10px}.home{font-size:12.5px}}
+@media(max-width:520px){.home{display:none}.logo,.top .btn{white-space:nowrap}}
+.neet{margin-top:clamp(40px,7vh,70px);max-width:40em}
+.neet .nb{margin:0;font-weight:800;font-size:clamp(28px,5.6vw,48px);line-height:1.08;letter-spacing:-.04em}
+.neet .nt{margin:16px 0 0;font-size:clamp(17px,2.2vw,20px);line-height:1.55;color:var(--ink2)}
+.neet .ns{margin:12px 0 0;font-size:13px;font-weight:600;color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="logo" href="./" aria-label="yol aç"><span data-logo><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="21.5" cy="9.5" r="4.6" style="fill:var(--gold)"/><path d="M2 16Q16 13.2 30 16" fill="none" style="stroke:var(--navy)" stroke-width="1.6" stroke-linecap="round"/><path d="M13 31.5l6-16.6h1.2L24 31.5z" style="fill:var(--navy)" opacity=".14"/><rect x="5.4" y="23.8" width="2.6" height="4.2" rx="1.1" style="fill:var(--navy)" opacity=".55"/><circle cx="9.7" cy="20.9" r="2.7" style="fill:var(--navy)"/><path d="M7.5 29.6v-3.9a2.2 2.2 0 014.4 0v3.9z" style="fill:var(--navy)"/><path d="M8.7 29.4v1.9M10.7 29.4v1.9" style="stroke:var(--navy)" stroke-width="1.3" stroke-linecap="round"/></svg></span>yol aç</a><div class="topr"><a class="lang" href="../" hreflang="tr" lang="tr" title="Türkçe oku">TR</a><a class="home" href="https://yidmutlu.com/">yidmutlu.com</a><button class="btn sm" data-start><span data-label="Take the survey">Take the survey</span></button></div></div></header>
+
+<div class="wrap">
+  <section class="hero">
+    <div class="org3"><a href="https://www.instagram.com/sanisenervakfi/" target="_blank" rel="noopener noreferrer" title="Sani Şener Vakfı"><img class="ssv" src="../img/ssv.png" alt="Sani Şener Vakfı"></a><span class="x">×</span><a href="https://yga.org.tr/" target="_blank" rel="noopener noreferrer" title="YGA"><img class="yga" src="../img/yga.png" alt="YGA"></a></div>
+    <p class="org-pg">Vicdanlı Bilim Gönüllüsü (Conscientious Science Volunteers) Programme</p>
+    <h1><span>Both of them</span><span>are named Elif.</span></h1>
+    <p class="sub">Born on the same day. One in a big city, the other in a village.</p>
+    <div class="hcta" id="hcta"><button class="btn big" data-start><span data-label="Take the survey">Take the survey</span> →</button><span class="meta">3 minutes · anonymous</span></div>
+    <p class="count" id="count"></p>
+    <div class="down"><i></i></div>
+  </section>
+  <section class="s" id="sonuclar" hidden>
+    <span class="eyebrow">From you</span>
+    <h2>Answers so far</h2>
+    <div id="ozet"></div>
+  </section>
+</div>
+
+<section class="life" id="life">
+  <div class="life-in wrap">
+    <div class="age" id="age">0<small>years old</small></div>
+    <div class="cols">
+      <div class="col A"><div class="who">Big city<b>Elif</b></div><p class="now" id="nA"></p><ul class="bag" id="bA"></ul></div>
+      <div class="col B"><div class="who">A village<b>Elif</b></div><p class="now" id="nB"></p><ul class="bag" id="bB"></ul></div>
+    </div>
+    <div class="gapm"><div class="lab"><span>the gap</span><span id="gapTxt">none</span></div><div class="tr"><i id="gapBar"></i></div></div>
+    <p class="fact" id="fact"></p>
+  </div>
+</section>
+
+<div class="wrap">
+  <section class="end1">
+    <h3 class="big rv">What is this site?</h3>
+    <p class="endp rv d1">The two Elifs were born with the same talent. One had good opportunities in front of her, the other did not.</p>
+    <p class="endp rv d1"><span class="ym"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="21.5" cy="9.5" r="4.6" style="fill:var(--gold)"/><path d="M2 16Q16 13.2 30 16" fill="none" style="stroke:var(--navy)" stroke-width="1.6" stroke-linecap="round"/><path d="M13 31.5l6-16.6h1.2L24 31.5z" style="fill:var(--navy)" opacity=".14"/><rect x="5.4" y="23.8" width="2.6" height="4.2" rx="1.1" style="fill:var(--navy)" opacity=".55"/><circle cx="9.7" cy="20.9" r="2.7" style="fill:var(--navy)"/><path d="M7.5 29.6v-3.9a2.2 2.2 0 014.4 0v3.9z" style="fill:var(--navy)"/><path d="M8.7 29.4v1.9M10.7 29.4v1.9" style="stroke:var(--navy)" stroke-width="1.3" stroke-linecap="round"/></svg>yol aç</span> (Turkish for “open the way”) is an idea for a programme that gives early guidance to children growing up in rural and disadvantaged regions of Türkiye. In this survey I ask adults about their own childhood. The answers will shape how the programme is built.</p>
+  </section>
+  <section class="s" style="padding-top:clamp(60px,10vh,100px)">
+    <div class="data">
+      <div class="data-head"><h2 class="rv d1">Elif’s story is in Türkiye’s numbers too.</h2></div>
+      <div class="cards">
+        <div class="card rv" id="yrCard">
+          <span class="lab">Average years of schooling, age 25 and over</span>
+          <h3>Ağrı: 7.6 years. Not even middle school.</h3>
+          <div class="years">
+            <div class="yr" data-v="10.9"><span class="n">Ankara</span><div class="blocks"></div><span class="v">10.9 yrs</span></div>
+            <div class="yr" data-v="9.6"><span class="n">Türkiye</span><div class="blocks"></div><span class="v">9.6 yrs</span></div>
+            <div class="yr low" data-v="7.6"><span class="n">Ağrı</span><div class="blocks"></div><span class="v">7.6 yrs</span></div>
+          </div>
+          <p>Each square is one school year.</p>
+          <div class="src">Source: TÜİK (Turkish Statistical Institute), National Education Statistics 2025</div>
+        </div>
+        <div class="card rv d1" id="rgCard">
+          <span class="lab">Young people not in education or work (NEET)</span>
+          <h3>In disadvantaged regions, more than twice the rate in Istanbul.</h3>
+          <div class="rg">
+            <div class="row hi"><span class="n">Southeastern Anatolia</span><span class="v">31.5%</span><div class="tr"><i data-w="31.5"></i></div></div>
+            <div class="row hi"><span class="n">Central East Anatolia</span><span class="v">28.3%</span><div class="tr"><i data-w="28.3"></i></div></div>
+            <div class="row lo"><span class="n">Istanbul</span><span class="v">12.8%</span><div class="tr"><i data-w="12.8"></i></div></div>
+          </div>
+          <p><b>Among young women</b> the rate is even higher: <b>40.6%</b>.</p>
+          <div class="src">Source: BETAM, Research Note 282 (2025), based on the TÜİK 2023 Household Labour Force Survey</div>
+        </div>
+      </div>
+      <div class="neet rv">
+        <p class="nb">In Türkiye, one in four young people is neither in school nor in work.</p>
+        <p class="nt">The places where unequal access to education is felt most are also the places with the most young people out of school and work. Where school is hardest to reach, the most young people are left behind.</p>
+        <p class="ns">2,684,000 young people · TÜİK, 2025</p>
+      </div>
+    </div>
+  </section>
+</div>
+  <section class="narrow" id="narrow">
+    <div class="narrow-in wrap">
+      <span class="eyebrow">Paths you never saw</span>
+      <h2 id="nTitle">This many paths lie ahead of a child.</h2>
+      <p class="wall" id="wall"></p>
+      <p class="narrow-end" id="nEnd">A child growing up in rural Türkiye may never meet anyone who does most of these jobs. She can’t know what she wants, <b>because she doesn’t know what is within her reach.</b></p>
+    </div>
+  </section>
+<div class="wrap">
+
+  <section class="s">
+    <span class="eb rv">Why am I doing this?</span>
+    <h3 class="big rv">My father grew up like the second Elif.</h3>
+    <p class="txt rv">There was a school in his village, but no one ever showed him that he could have a future through it. He tried to teach himself to read under a tree. <b><span class="ym"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="21.5" cy="9.5" r="4.6" style="fill:var(--gold)"/><path d="M2 16Q16 13.2 30 16" fill="none" style="stroke:var(--navy)" stroke-width="1.6" stroke-linecap="round"/><path d="M13 31.5l6-16.6h1.2L24 31.5z" style="fill:var(--navy)" opacity=".14"/><rect x="5.4" y="23.8" width="2.6" height="4.2" rx="1.1" style="fill:var(--navy)" opacity=".55"/><circle cx="9.7" cy="20.9" r="2.7" style="fill:var(--navy)"/><path d="M7.5 29.6v-3.9a2.2 2.2 0 014.4 0v3.9z" style="fill:var(--navy)"/><path d="M8.7 29.4v1.9M10.7 29.4v1.9" style="stroke:var(--navy)" stroke-width="1.3" stroke-linecap="round"/></svg>yol aç</span> is an idea for a programme that gives early guidance to children who grow up like the second Elif.</b> Before building it, I want to hear from people: do others see the same problem?</p>
+    <p class="stepline rv"><span class="on">1 · Listening <i>now</i></span><span>2 · Piloting</span><span>3 · Scaling</span></p>
+  </section>
+
+  <div class="final rv">
+    <h3>You’ve met the two Elifs. Now it’s your turn.</h3>
+    <div class="fcards">
+      <div class="fk"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="15" r="8" fill="#1f2a66"/><path d="M8 42c1-10 7-15 14-15s13 5 14 15z" fill="#1f2a66"/></svg><b>Elif</b><i>big city</i></div>
+      <div class="fk"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="15" r="8" fill="#b4532f"/><path d="M8 42c1-10 7-15 14-15s13 5 14 15z" fill="#b4532f"/></svg><b>Elif</b><i>a village</i></div>
+      <button class="fk sen" data-start aria-label="Take the survey"><span class="q">?</span><b>You</b><i>tell us →</i></button>
+    </div>
+    <small>9 short questions · about 3 minutes · anonymous · 18 and over</small>
+  </div>
+  <footer>
+    <div>yol aç is a student project by Yiğit Mutlu, created within the Vicdanlı Bilim Gönüllüsü (Conscientious Science Volunteers) Programme run by the Sani Şener Foundation and YGA. It does not represent the official views of these institutions. The two Elifs are fictional, written to bring sociological observations about Türkiye to life; the figures come from TÜİK and BETAM.</div>
+    <div>© 2026 Yiğit Mutlu · <a href="https://yidmutlu.com">yidmutlu.com</a> · <a href="mailto:contact@yidmutlu.com">contact@yidmutlu.com</a> · <a href="../" hreflang="tr">Türkçe</a></div>
+  </footer>
+</div>
+
+<div class="mbar" id="mbar"><span>9 questions · 3 minutes · anonymous</span><button class="btn sm" data-start><span data-label="Take the survey">Take the survey</span></button></div>
+<script src="anket.js?v=1"></script>
+<script>
+const $=s=>document.querySelector(s);
+const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} }),{rootMargin:'0px 0px -8% 0px'});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+
+const S=[
+  {y:0,  a:'Someone at home went to university.', b:'No one at home finished school.', item:'an educated family', gap:4, gt:'barely any',
+   fact:'According to TÜİK, 84.2% of people whose mother went to university finish university themselves. When the mother left school before high school, it is 29.4%.<small>TÜİK, National Education Statistics 2025</small>'},
+  {y:4,  a:'Someone reads to her every night.', b:'The house is crowded; no one has time to read to her.', item:'bedtime stories', gap:12, gt:'small', fact:''},
+  {y:7,  a:'There is a bookshelf at home, and someone checks her homework.', b:'There are no books at home except schoolbooks.', item:'a bookshelf at home', gap:24, gt:'opening up', fact:''},
+  {y:10, a:'A teacher notices: “Your drawing is really good.”', b:'“Maths isn’t for you.” She never tries again.', item:'someone who notices her', gap:40, gt:'growing', fact:''},
+  {y:14, a:'She goes to an art class at weekends.', b:'No one asks her what she enjoys.', item:'a class, a hobby', gap:58, gt:'growing', fact:''},
+  {y:18, a:'She applies for the degree she wants.', b:'She applies for whatever her score allows, or not at all.', item:'a degree she chose', gap:78, gt:'deep',
+   fact:'University graduates: 29% in the highest province, 9.3% in the lowest. A threefold gap within one country.<small>TÜİK, Educational attainment by province 2025</small>'},
+  {y:24, a:'She works in a job she loves.', b:'Neither in school nor in work.', item:'a job she loves', gap:100, gt:'a chasm',
+   fact:'Young people neither in school nor in work: 31.5% in the most disadvantaged region, 12.8% in Istanbul.<small>BETAM Research Note 282 (2025), with TÜİK 2023 data</small>'}
+];
+let cur=-1;
+function set(i){
+  if(i===cur) return; const up=i>cur; cur=i; const s=S[i];
+  $('#age').innerHTML=`${s.y}<small>years old</small>`;
+  ['nA','nB'].forEach(id=>{ const el=$('#'+id); el.classList.add('fade'); setTimeout(()=>{ el.textContent=id==='nA'?s.a:s.b; el.classList.remove('fade'); },160); });
+  const items=S.slice(0,i+1).map(x=>x.item);
+  const draw=(ul,cls)=>{ const now=ul.children.length; if(now>items.length){ while(ul.children.length>items.length) ul.lastChild.remove(); } else for(let k=now;k<items.length;k++) ul.insertAdjacentHTML('beforeend',`<li>${items[k]}</li>`); };
+  draw($('#bA')); draw($('#bB'));
+  $('#gapBar').style.width=s.gap+'%'; $('#gapTxt').textContent=s.gt;
+  const f=$('#fact'); f.style.opacity=0; setTimeout(()=>{ f.innerHTML=s.fact; f.style.opacity=1; },180);
+}
+const sec=$('#life');
+function upd(){
+  const r=sec.getBoundingClientRect(), vh=sec.firstElementChild.offsetHeight+58, span=Math.max(1,r.height-vh);
+  const p=Math.min(.9999,Math.max(0,(-r.top)/span));
+  set(Math.floor(p*S.length));
+}
+addEventListener('scroll',upd,{passive:true}); addEventListener('resize',upd); upd();
+const once=(el,fn,th=.4)=>{ const o=new IntersectionObserver(es=>{ if(es[0].isIntersecting){ o.disconnect(); fn(); } },{threshold:th}); o.observe(el); };
+/* okul yılları: kareler tek tek dolar */
+(()=>{
+  const yrs=[...document.querySelectorAll('.yr')];
+  yrs.forEach(y=>{ y.querySelector('.blocks').innerHTML='<i><b></b></i>'.repeat(12); });
+  once($('#yrCard'),()=>yrs.forEach((y,r)=>{
+    const v=+y.dataset.v, bs=[...y.querySelectorAll('.blocks b')];
+    bs.forEach((b,k)=>setTimeout(()=>{ b.style.width=Math.max(0,Math.min(1,v-k))*100+'%'; },250+r*200+k*110));
+  }));
+})();
+/* bölgeler */
+once($('#rgCard'),()=>document.querySelectorAll('#rgCard .tr i').forEach((i,k)=>setTimeout(()=>i.style.width=(+i.dataset.w*2.4)+'%',200+k*150)));
+/* SÖNEN YOLLAR */
+(()=>{
+  const W=['architect','teacher','pilot','lawyer','nurse','engineer','farmer','software developer','chef','carpenter','journalist','vet','musician','scientist','judge','pharmacist','photographer','archaeologist','entrepreneur','athlete','designer','doctor','district governor','actor','electrician','psychologist','painter','diplomat','astronomer','agricultural engineer'];
+  let seed=11; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  $('#wall').innerHTML=W.map(w=>`<span data-t="${(.08+rnd()*.72).toFixed(3)}">${w}</span>`).join(' <i>·</i> ');
+  const sp=[...document.querySelectorAll('#wall span')], sec=$('#narrow'), tl=$('#nTitle'), end=$('#nEnd');
+  const T=['This many paths lie ahead of a child.','If no one shows them, the paths disappear one by one.','Not much is left.'];
+  let ti=0;
+  function upd(){
+    const r=sec.getBoundingClientRect(), vh=sec.firstElementChild.offsetHeight+60, span=Math.max(1,r.height-vh);
+    const p=Math.min(1,Math.max(0,(-r.top)/(span*.9)));
+    sp.forEach(s=>s.classList.toggle('off',p>+s.dataset.t));
+    const k=p<.12?0:p<.82?1:2;
+    if(k!==ti){ ti=k; tl.style.opacity=0; setTimeout(()=>{ tl.textContent=T[k]; tl.style.opacity=1; },170); }
+    end.classList.toggle('on',p>.84);
+  }
+  addEventListener('scroll',upd,{passive:true}); upd();
+})();
+/* SİZDEN GELENLER */
+const pc=(a,b)=>b?Math.round(a/b*100):0;
+const escH=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function ozetHTML(o){
+  if(!o) return '<p class="res-wait">Results are not available right now.</p>';
+  if(o.n<5) return '<p class="res-wait">The first answers are being collected. Results will appear here after the first 5 people'+(o.n?' (so far: '+o.n+').':'.')+'</p>';
+  const it=(p,t)=>'<div class="res-i"><div class="p">'+p+'%</div><p class="t">'+t+'</p><div class="b"><i data-w="'+p+'"></i></div></div>';
+  let h='<div class="res-n">'+o.n+'<small>people answered · grew up in a village or small town: '+pc(o.kirsal,o.n)+'%</small></div><div class="res-g">'+
+    it(pc(o.rehber_yok,o.rehber_n),'said no one guided them as a child')+
+    it(pc(o.merak_evet,o.merak_n),'said there was something they wanted to try but never had the chance')+
+    it(pc(o.ogretmen_sogut,o.ogretmen_n),'said a teacher put them off a subject')+
+    it(pc(o.erken_evet,o.erken_n),'think their life would be different if they had known themselves earlier')+'</div>';
+  if(false&&o.sozler&&o.sozler.length) h+='<div class="quotes">'+o.sozler.map(q=>'<blockquote>“'+escH(q.s)+'”<cite>'+(q.yer?escH(q.yer).toLowerCase()+' büyüyen biri':'anonim')+'</cite></blockquote>').join('')+'</div>';
+  return h+'<p class="res-note">Figures are calculated automatically from anonymous answers, in Turkish and English.</p>';
+}
+function fillBars(el){ setTimeout(()=>el.querySelectorAll('.res-i .b i').forEach(i=>i.style.width=i.dataset.w+'%'),150); }
+(async()=>{
+  const o=await (window.YOLAC_OZET?window.YOLAC_OZET():null);
+  const box=$('#ozet'); box.innerHTML=ozetHTML(o); $('#sonuclar').hidden=!(o&&o.n>=5); once(box,()=>fillBars(box),.2);
+  if(o&&o.n>0) $('#count').innerHTML='So far <b>'+o.n+' '+(o.n===1?'person has':'people have')+'</b> shared their childhood.';
+})();
+window.ANKET_END=async(rec,el)=>{
+  const o=await window.YOLAC_OZET(); if(!o) return;
+  el.querySelector('.box').insertAdjacentHTML('afterend','<div style="margin-top:30px"><span class="eyebrow">From you</span><h3 style="font-weight:800;font-size:28px;letter-spacing:-.03em;margin:6px 0 0">What did others say?</h3>'+ozetHTML(o)+'</div>');
+  fillBars(el);
+};
+
+
+/* alt çubuk: üstteki düğme ve en alttaki çağrı görünmüyorken çıkar */
+(()=>{ const mb=$('#mbar'); let a=true,b=false; const up=()=>mb.classList.toggle('on',!a&&!b);
+  new IntersectionObserver(es=>{ a=es[0].isIntersecting; up(); }).observe($('#hcta'));
+  new IntersectionObserver(es=>{ b=es[0].isIntersecting; up(); }).observe($('.final')); })();
+</script>
+</body>
+</html>
