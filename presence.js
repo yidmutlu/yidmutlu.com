@@ -17,8 +17,9 @@ var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYm
   if ((!SUPABASE_URL || !SUPABASE_ANON_KEY)) return;
 
   // yer: sosyal ikonların hemen solu (alt sayfalarda .follow var; about'ta yok → sayaç da yok)
+  // keep going'de üstteki ikonlar kalktı (2026-12-17): .follow yoksa sayaç adres satırının sonuna oturur
   var follow = document.querySelector('.has-follow .follow');
-  var row = follow && follow.parentNode;
+  var row = follow ? follow.parentNode : document.querySelector('.has-follow');
   if (!row) return;
 
   var pill = document.createElement('button');
@@ -28,7 +29,7 @@ var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYm
   pill.setAttribute('aria-label', 'visitors');
   pill.innerHTML = '<i></i><b>1</b><span class="verb">keeps going right now</span>' +
     '<em class="live-tip" role="tooltip"><b class="n24">…</b> <span class="w24">people have</span> kept going so far</em>';
-  row.insertBefore(pill, follow);
+  if (follow) row.insertBefore(pill, follow); else row.appendChild(pill);
   var num = pill.querySelector('b'), n24 = pill.querySelector('.n24');
 
   // telefonda dokununca ipucu açılsın/kapansın
