@@ -87,3 +87,7 @@ article .refs h2 { margin-top: 0; font-family: SiteSerif, Georgia, serif; font-w
 article .refs ul { margin-top: .8em; font-size: 14px; line-height: 1.7; color: #9ca3af; }
 article .refs li + li { margin-top: .6em; }
 article .refs a { overflow-wrap: anywhere; }
+
+/* makaledeki telefon ekran görüntüleri (iphone çerçeveli, şeffaf arka plan) */
+article .body figure.phone { margin: 30px auto; max-width: 340px; }
+article .body figure.phone img { box-shadow: none; border-radius: 0; }
