@@ -438,6 +438,8 @@ once($('#rgCard'),()=>document.querySelectorAll('#rgCard .tr i').forEach((i,k)=>
 /* SİZDEN GELENLER */
 const pc=(a,b)=>b?Math.round(a/b*100):0;
 const escH=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* sitede sadece seçilmiş 3 cevap görünür (yazının başına göre eşleşir; değiştirmek için listeyi düzenle) */
+const VITRIN=['Sanırım ne olursa olsun istediğim bölümü okur','Keman çalmayı öğrenirdim','Daha çok deneyime katılır'];
 function ozetHTML(o){
   if(!o) return '<p class="res-wait">Sonuçlara şu an ulaşılamıyor.</p>';
   if(o.n<5) return '<p class="res-wait">İlk cevaplar toplanıyor. İlk 5 kişiden sonra sonuçlar burada görünecek'+(o.n?' (şu an '+o.n+' kişi).':'.')+'</p>';
@@ -447,7 +449,8 @@ function ozetHTML(o){
     it(pc(o.merak_evet,o.merak_n),'denemek isteyip imkânı olmayan bir şey olduğunu söyledi')+
     it(pc(o.ogretmen_sogut,o.ogretmen_n),'bir öğretmen yüzünden bir dersten soğuduğunu söyledi')+
     it(pc(o.erken_evet,o.erken_n),'kendini daha erken tanısaydı hayatının farklı olacağını düşünüyor')+'</div>';
-  if(o.sozler&&o.sozler.length) h+='<div class="quotes">'+o.sozler.map(q=>'<blockquote>“'+escH(q.s)+'”<cite>'+(q.yer?escH(q.yer).toLowerCase()+' büyüyen biri':'anonim')+'</cite></blockquote>').join('')+'</div>';
+  const vq=VITRIN.map(v=>(o.sozler||[]).find(q=>String(q.s||'').startsWith(v))).filter(Boolean);
+  if(vq.length) h+='<div class="quotes">'+vq.map(q=>'<blockquote>“'+escH(q.s)+'”<cite>'+(q.yer?escH(q.yer).toLocaleLowerCase('tr')+' büyüyen biri':'anonim')+'</cite></blockquote>').join('')+'</div>';
   return h+'<p class="res-note">Sayılar anonim cevaplardan otomatik hesaplanıyor. Cümleler, yazanın izin verdikleri arasından seçiliyor.</p>';
 }
 function fillBars(el){ setTimeout(()=>el.querySelectorAll('.res-i .b i').forEach(i=>i.style.width=i.dataset.w+'%'),150); }
