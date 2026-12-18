@@ -23,6 +23,7 @@
   li .s.ig { color: #ff9ccc; } li .s { color: #cfd3d9; }
   .row { display: flex; gap: 10px; align-items: center; justify-content: space-between; margin-top: 24px; color: #8b929c; font-size: 13px; }
   button { background: #262626; color: #e5e7eb; border: 0; border-radius: 999px; padding: 7px 13px; font: inherit; cursor: pointer; }
+  button.danger { background: #3a2222; color: #f0b0b0; } button.danger.sure { background: #b03a3a; color: #fff; }
   .err { color: #f0a0a0; } input { background: #222; border: 1px solid #333; color: #fff; border-radius: 8px; padding: 9px 11px; font: inherit; width: 100%; box-sizing: border-box; margin-top: 8px; }
   @media (max-width: 520px) { .cards { grid-template-columns: repeat(3, 1fr); gap: 7px; } .card b { font-size: 24px; } li .t { width: 74px; } li { flex-wrap: wrap; } li .m { width: 100%; text-align: left; padding-left: 84px; margin-top: -4px; } }
 </style>
@@ -33,6 +34,7 @@
   <p class="sub">yidmutlu.com'a son girenler · isimsiz (ip, isim, konum yok) · 30 saniyede bir yenilenir</p>
   <div id="app"><p class="sub">yükleniyor…</p></div>
   <div class="row"><span id="me"></span><button id="meBtn" type="button"></button></div>
+  <div class="row"><span>bütün kayıtları siler, sayaçlar sıfırdan başlar. geri alınamaz.</span><button id="clrBtn" type="button" class="danger">tüm veriyi temizle</button></div>
   <div class="row"><span id="net">bağlı olduğun wifi'den (aynı ağdaki her cihaz) girenleri de sayma. modem yeniden başlarsa adres değişebilir; o zaman tekrar bas.</span><button id="netBtn" type="button">bu ağı sayma</button></div>
 </main>
 <script>
@@ -47,7 +49,7 @@
     var d = new Date(iso); return d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }); }
   var NAMES = { '/': 'about (ana sayfa)', '/keep-going/': 'keep going', '/how-many-times-ive-failed-so-far/': 'failures', '/pages-that-stayed-with-me/': 'pages', '/articles/': 'my articles', '/articles/the-exit-mentality/': 'makale', '/play/': 'play', '/404.html': '404' };
   function nm(p) { return NAMES[p] || p; }
-  function askKey(msg) { app.innerHTML = '<p class="sub ' + (msg ? 'err' : '') + '">' + (msg || 'şifreyi yaz.') + '</p><input id="k" placeholder="şifre" type="password" autocomplete="off">';
+  function askKey(msg) { app.innerHTML = '<p class="sub ' + (msg ? 'err' : '') + '">' + (msg || 'şifreyi yaz.') + '</p><input id="k" placeholder="şifre" type="password" autocomplete="off"><p class="sub" style="margin-top:8px">ipucu: "şifre" ve bir sayı</p>';
     document.getElementById('k').onchange = function (e) { try { localStorage.setItem('ym-stat-k', e.target.value.trim()); } catch (x) {} key = e.target.value.trim(); load(); }; }
   function load() { if (!key) return askKey();
     fetch(URL0, { method: 'POST', headers: { apikey: K, Authorization: 'Bearer ' + K, 'Content-Type': 'application/json' }, body: JSON.stringify({ k: key }) })
@@ -67,6 +69,16 @@
   document.getElementById('netBtn').onclick = function () { var b = this; b.disabled = true;
     fetch(URL0.replace('hits_stats', 'hits_skip_here'), { method: 'POST', headers: { apikey: K, Authorization: 'Bearer ' + K, 'Content-Type': 'application/json' }, body: JSON.stringify({ k: key }) })
       .then(function (r) { return r.json(); }).then(function (d) { b.textContent = d === 'ok' ? 'bu ağ sayılmıyor ✓' : 'olmadı'; }).catch(function () { b.textContent = 'olmadı'; b.disabled = false; }); };
+  var clr = document.getElementById('clrBtn'), clrT = 0;
+  clr.onclick = function () {
+    if (!clr.classList.contains('sure')) { clr.classList.add('sure'); clr.textContent = 'emin misin? tekrar bas';
+      clearTimeout(clrT); clrT = setTimeout(function () { clr.classList.remove('sure'); clr.textContent = 'tüm veriyi temizle'; }, 4000); return; }
+    clearTimeout(clrT); clr.disabled = true; clr.textContent = 'temizleniyor…';
+    fetch(URL0.replace('hits_stats', 'hits_clear'), { method: 'POST', headers: { apikey: K, Authorization: 'Bearer ' + K, 'Content-Type': 'application/json' }, body: JSON.stringify({ k: key }) })
+      .then(function (r) { return r.json(); }).then(function (n) {
+        clr.classList.remove('sure'); clr.disabled = false;
+        clr.textContent = typeof n === 'number' ? 'temizlendi ✓ (' + n + ' kayıt)' : 'olmadı (şifre?)'; load(); })
+      .catch(function () { clr.classList.remove('sure'); clr.disabled = false; clr.textContent = 'olmadı, tekrar dene'; }); };
   meUI(); load(); setInterval(load, 30000);
 })();
 </script>
