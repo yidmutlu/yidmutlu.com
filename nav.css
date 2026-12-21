@@ -1,4 +1,4 @@
-/* Üst menü: keep going · failed · my articles + sosyal ikonlar. Tüm sayfalarda aynı. */
+/* keep going · about me · failures */
 .topnav {
   display: flex; justify-content: space-between; align-items: center; gap: 16px;
   margin-bottom: 22px; padding-bottom: 14px; border-bottom: 1px solid #262626;
@@ -374,3 +374,26 @@ html.intro body { animation: intro-page .35s ease 1.15s both; }
 @keyframes tb-sino { 0%, 100% { transform: rotate(-8deg) translateY(0); } 25% { transform: rotate(0) translateY(-2px); } 50% { transform: rotate(8deg) translateY(0); } 75% { transform: rotate(0) translateY(-2px); } }
 @keyframes tb-in { from { opacity: 0; translate: -14px 0; } to { opacity: 1; translate: 0 0; } }
 @media (max-width: 640px) { .tabbar a.on { flex-direction: row; } .tabbar a.on::before { width: 14px !important; height: 14px !important; } }
+
+.more-links {
+  display: flex; align-items: center; gap: 32px; padding: 8px 0;
+  border-bottom: 1px solid #303030;
+}
+.more-links a {
+  display: inline-flex; align-items: center; gap: 9px; min-height: 44px;
+  color: #e3e3e3; font: 15px "Helvetica Neue", Helvetica, Arial, sans-serif; text-decoration: none;
+}
+.more-links a::after { content: "↗"; font: 16px Arial, sans-serif; color: #a4a4a4; }
+.more-links a:hover, .more-links a:focus-visible { color: white; text-decoration: underline; text-underline-offset: 4px; }
+.more-links + section.row { padding-top: 54px; }
+.more-links.game-link { justify-content: center; border: none; margin-top: 20px; }
+@media (max-width: 640px) {
+  .three-tabs .topnav { display: none; }
+  .three-tabs .tabbar a { flex: 1 1 0; font-size: 14px; }
+
+  .three-tabs .wrap > .hero img { max-height: clamp(240px, 100svh - 340px, 55svh); }
+  .three-tabs .wrap > .hero { margin-top: -28px; }
+  @media (max-width: 360px) { .three-tabs .tabbar a { font-size: 12px; } }
+  .more-links { justify-content: space-between; margin-top: 12px; }
+  .more-links + section.row { padding-top: 36px; }
+}

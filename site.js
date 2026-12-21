@@ -166,10 +166,10 @@
   (function () {
     var tabs = document.querySelectorAll('.topnav .tabs a'); if (!tabs.length) return;
     var bar = document.createElement('nav'); bar.className = 'tabbar'; bar.setAttribute('aria-label', 'pages');
-    var SHORT = { 'about me': 'about', 'my essays': 'essays' };
+
     Array.prototype.forEach.call(tabs, function (t) {
       var a = document.createElement('a'); a.href = t.getAttribute('href');
-      var txt = t.textContent.trim(); a.textContent = SHORT[txt] || txt;
+      var txt = t.textContent.trim(); a.textContent = txt;
       if (t.classList.contains('on')) { a.className = 'on'; a.setAttribute('aria-current', 'page'); }
       bar.appendChild(a);
     });
@@ -180,6 +180,7 @@
     bar.appendChild(up);
     document.body.appendChild(bar);
     var root = document.documentElement; root.classList.add('has-tabbar');
+    if (tabs.length === 3) root.classList.add('three-tabs');
     // bilgisayarda: üstteki menü görünürken alttaki çubuk gizli; menü yukarıda kaybolunca alttan belirir (ikisi aynı anda görünmez)
     var nav = document.querySelector('.topnav');
     if (nav && 'IntersectionObserver' in window) {
