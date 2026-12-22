@@ -135,16 +135,20 @@
   .items .links .ext { margin-top: 0; }
   .items .links .sep { color: #4b5563; }
   .items .ext.main { color: #e5e7eb; border-color: #6b7280; }
-  .items .proj { display: flex; align-items: center; gap: 18px; margin-top: 18px; padding: 10px; max-width: 520px; border: 1px solid #2e2e2e; border-radius: 10px; text-decoration: none; transition: border-color .2s, background .2s; }
-  .items .proj:hover { border-color: #555; background: #202020; }
-  .items .proj img { width: 168px; height: auto; aspect-ratio: 1200/630; object-fit: cover; border-radius: 6px; flex: none; display: block; }
-  .items .proj-t { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-  .items .proj-n { font-family: SiteSerif, Georgia, serif; font-size: 20px; color: #fff; line-height: 1.1; }
-  .items .proj-d { font-size: 13px; color: #9ca3af; line-height: 1.4; }
-  .items .proj-u { font-size: 12px; color: #d1d5db; margin-top: 2px; }
+  .items .proj { --navy:#1f2a66; --gold:#b4532f; display:block; max-width:520px; margin-top:20px; overflow:hidden; border-radius:10px; container-type:inline-size; background:#fffdf8; color:var(--navy); text-decoration:none; font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; }
+  .proj .ybrand, .proj .ycta { display:flex; align-items:center; }
+  .proj .ybrand { gap:5px; font-size:clamp(16px,4.6cqw,22px); font-weight:600; padding:5% 6% 0; letter-spacing:-.04em; }
+  .proj .ybrand svg { width:1.22em; height:1.22em; margin:0; }
+  .proj .ytitle, .proj .ystory { display:block; margin:4% 6% 0; }
+  .proj .ytitle { font-size:clamp(21px,8.7cqw,46px); font-weight:700; letter-spacing:-.06em; line-height:1.05; color:#151a2c; }
+  .proj .ystory { font-size:clamp(13px,3.9cqw,18px); margin-top:2%; line-height:1.4; color:#454659; letter-spacing:-.018em; text-wrap:balance; }
+  .items .proj .roads { width:100%; height:auto; display:block; margin:1% 0 0; }
+  .proj .ycta { justify-content:space-between; color:white; background:var(--navy); padding:14px 6%; font-weight:600; min-height:48px; font-size:clamp(13px,4cqw,17px); gap:6px; flex-wrap:wrap; }
+  .proj .ycta small { font-size:clamp(11px,3.15cqw,14px); font-weight:400; }
+  .proj:is(:hover,:focus-visible) .ycta>span { text-decoration:underline; text-underline-offset:4px; }
+  @media (max-width:520px) { .items .proj { margin-left:-52px; } }
   .items .proj + .links { margin-top: 12px; }
   .items .proj + .links .ext { font-size: 12px; color: #7b828d; border-color: #333; }
-  @media (max-width: 520px) { .items .proj { flex-direction: column; align-items: stretch; gap: 12px; } .items .proj img { width: 100%; } .items .proj-t { padding: 0 4px 4px; } }
 
   /* ---- iletişim ---- */
   .contact { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; padding: 88px 0 40px; }
@@ -236,7 +240,24 @@
           <p class="meta-line"><span class="org"><a class="org-a yga" href="https://yga.org.tr/" target="_blank" rel="noopener noreferrer" title="yga"><img src="./images/yga-white.png" alt="yga" width="61" height="21"></a><span class="x">×</span><a class="org-a ssv" href="https://www.instagram.com/sanisenervakfi/" target="_blank" rel="noopener noreferrer" title="sani şener vakfı on instagram"><img src="./images/ssv-bird.png" alt="" width="40" height="27"><span>sani şener vakfı</span></a></span><span class="now">working on it</span></p>
           <p class="what">working on <strong>equal access to education</strong> for children in disadvantaged regions of türkiye, and building a <strong>mentorship programme</strong> that connects them with first-generation university students, to be scaled nationwide.</p>
           <p class="what">the first step is listening. i built <strong>yol aç</strong>, a small site about <strong>unequal access to education</strong> in disadvantaged regions of türkiye, and it asks adults about their own childhood.</p>
-          <a class="proj" href="/yol-ac/"><img src="./images/og-yolac.jpg" alt="yol aç: ikisinin de adı elif" width="1200" height="630" loading="lazy"><span class="proj-t"><span class="proj-n">yol aç</span><span class="proj-d">take the survey · 3 minutes, anonymous, in turkish</span><span class="proj-u">yidmutlu.com/yol-ac →</span></span></a>
+          <a id="yol-ac" href="/yol-ac/" class="proj" lang="tr" aria-label="yol aç sitesine git, 3 dakikalık anonim anket">
+            <span class="ybrand"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="21.5" cy="9.5" r="4.6" style="fill:var(--gold)"/><path d="M2 16Q16 13.2 30 16" fill="none" style="stroke:var(--navy)" stroke-width="1.6" stroke-linecap="round"/><path d="M13 31.5l6-16.6h1.2L24 31.5z" style="fill:var(--navy)" opacity=".14"/><rect x="5.4" y="23.8" width="2.6" height="4.2" rx="1.1" style="fill:var(--navy)" opacity=".55"/><circle cx="9.7" cy="20.9" r="2.7" style="fill:var(--navy)"/><path d="M7.5 29.6v-3.9a2.2 2.2 0 014.4 0v3.9z" style="fill:var(--navy)"/><path d="M8.7 29.4v1.9M10.7 29.4v1.9" style="stroke:var(--navy)" stroke-width="1.3" stroke-linecap="round"/></svg>yol aç</span>
+            <span class="ytitle">İkisinin de adı Elif.</span>
+            <span class="ystory">Aynı gün doğdular. Biri şehirde, diğeri bir köyde.</span>
+            <svg class="roads" viewBox="0 0 400 118" aria-hidden="true" fill="none" stroke-linejoin="round" stroke-linecap="round">
+            <circle cx="287" cy="39" r="16" fill="#e7a182"/>
+            <path d="M0 72Q70 54 138 69T254 57Q283 35 304 44T400 35V118H0Z" fill="#e5e6ec"/>
+            <path d="M162 77Q222 64 259 71T330 60 400 45V118H0V82Z" fill="#f1d9cd"/>
+            <g fill="#26316a"><path d="M0 72V32h16v26h7V43h13V21h22v32h6V39h13v18h6V33h20v36l22 2v4z"/><path d="M46 23V10m44 25v-7" stroke="#26316a" stroke-width="2"/></g>
+            <path d="M6 40h4m-4 8h4m32-19h3m5 0h2m-10 7h3m5 0h2m-10 7h3m5 0h2m37-1h3m4 0h1m-8 7h3m4 0h1m-28-2h2" stroke="#f9f8f3" stroke-width="3" stroke-linecap="butt"/>
+            <path d="M0 66Q64 54 133 73T265 81Q343 51 400 63V118H0Z" fill="#fffdf8"/>
+            <g fill="#ad4728"><path d="M301 65V55l12-9 12 9v8m22-2V47l15-11 14 11v13"/><path d="M337 62v-8m-5 0q5-44 10 0zM382 61v-9m-4 0q5-34 9 0z" stroke="#ad4728" stroke-width="2"/></g>
+            <path d="M311 65v-7m48 4v-9m7-3h3" stroke="#fffdf8" stroke-width="4"/>
+            <path d="M0 68q49-15 120 3t85 53h-23Q179 99 112 78T0 68Z" fill="#1f2a66"/>
+            <path d="M400 63q-58-13-126 9t-79 52h24q0-29 69-50t112-11Z" fill="#b4532f"/>
+            <g fill="#1f2a66"><circle cx="152" cy="65" r="5"/><path d="M146 80v-5a6 6 0 0112 0v5z"/><path d="M150 78v7m5-7v9" stroke="#1f2a66" stroke-width="3"/></g>
+            <g fill="#b4532f"><circle cx="245" cy="65" r="5"/><path d="M239 80v-5a6 6 0 0112 0v5z"/><path d="M243 78v9m5-9v7" stroke="#b4532f" stroke-width="3"/></g></svg>
+            <span class="ycta"><span>yol aç sitesine git ↗</span><small>3 dakika · anonim</small></span></a>
           <p class="links"><a class="ext" href="https://bilimgonullusussv.yga.org.tr/" target="_blank" rel="noopener noreferrer">about the programme ↗</a></p>
         </div>
       </li>
