@@ -18,7 +18,7 @@
 
 
 
-<link rel="stylesheet" href="/nav.css?v=25">
+<link rel="stylesheet" href="/nav.css?v=26">
 <style>
   * { box-sizing: border-box; margin: 0; }
   body {
@@ -38,8 +38,8 @@
 
   .hero { text-align: center; padding: 56px 0 0; }
   .count { font-family: SiteSerif, Georgia, serif; font-size: clamp(120px, 28vw, 200px); line-height: .9; color: #fff; }
-  .line { margin-top: 16px; font-size: 18px; color: #d1d5db; }
-  .last { margin-top: 8px; font-size: 13px; color: #6b7280; font-style: italic; }
+  .line { margin-top: 16px; font-size: 18px; font-weight: 400; color: #d1d5db; }
+  .last { margin-top: 8px; font-size: 13px; color: #8b929e; font-style: italic; }
 
   .chart-wrap { width: 100%; max-width: 900px; margin: 0 auto; padding-top: 48px; }
   #chart { display: block; width: 100%; overflow: visible; }
@@ -49,12 +49,12 @@
   #chart .seg { fill: none; stroke-width: 2; stroke-linecap: round; opacity: 0; animation: fade .5s ease forwards; }
   #chart .seg.down { stroke: #9ca3af; } #chart .seg.up { stroke: #f3f4f6; }   /* 2026-12-17 b: tek renk, site teması (renkli hâli beğenilmedi) */
   #chart .grid { stroke: #262626; stroke-dasharray: 1 6; }
-  #chart .lvl { fill: #4b5563; font-size: 10px; letter-spacing: .08em; }
+  #chart .lvl { fill: #7f8692; font-size: 10px; letter-spacing: .08em; }
   #chart .curve.draw { animation: draw 2.4s cubic-bezier(.4,0,.2,1) forwards; }
   #chart .next { fill: none; stroke: #6b7280; stroke-width: 2; stroke-dasharray: 2 7; stroke-linecap: round; opacity: 0; animation: fade .8s ease forwards; }
   #chart .area { opacity: 0; animation: fade 1.2s ease forwards; }
   #chart .axis { stroke: #2e2e2e; }
-  #chart .year { fill: #6b7280; font-size: 11px; letter-spacing: .12em; font-family: inherit; }
+  #chart .year { fill: #8b929e; font-size: 11px; letter-spacing: .12em; font-family: inherit; }
   #chart .tick { stroke: #222; }
   #chart .mark { opacity: 0; animation: fade .4s ease forwards; cursor: pointer; }
   #chart .mark .dot { stroke: #1a1a1a; stroke-width: 3; transition: r .15s ease; }
@@ -68,7 +68,7 @@
   #chart .here-dot { fill: #fff; }
   #chart .pulse { fill: none; stroke: #fff; animation: pulse 2s ease-out infinite; transform-box: fill-box; transform-origin: center; }
   #chart .label { fill: #e5e7eb; font-size: 13px; font-style: italic; }
-  #chart .label.dim { fill: #6b7280; }
+  #chart .label.dim { fill: #8b929e; }
   @media (prefers-reduced-motion: reduce) {
     #chart *, #chart .mark, #chart .area, #chart .next { animation: none !important; opacity: 1 !important; }
   }
@@ -76,7 +76,7 @@
   @keyframes fade { to { opacity: 1; } }
   @keyframes pulse { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(3.2); opacity: 0; } }
 
-  .info { margin-top: 18px; display: flex; justify-content: space-between; gap: 12px; font-size: 12px; color: #6b7280; }
+  .info { margin-top: 18px; display: flex; justify-content: space-between; gap: 12px; font-size: 12px; color: #8b929e; }
   .info b { color: #e5e7eb; font-weight: normal; }
   .legend { display: flex; gap: 14px; }
   .legend span { display: inline-flex; align-items: center; gap: 6px; }
@@ -93,7 +93,7 @@
     font-size: clamp(20px, 4.4vw, 27px); line-height: 1.4; letter-spacing: 0; color: #d1d5db; }
   .quote span { display: inline-block; }
 
-  footer { margin-top: auto; padding-top: 56px; text-align: center; font-size: 12px; color: #6b7280; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  footer { margin-top: auto; padding-top: 56px; text-align: center; font-size: 12px; color: #8b929e; display: flex; flex-direction: column; align-items: center; gap: 14px; }
   .links { display: flex; gap: 12px; color: #9ca3af; font-size: 14px; }
   .links a:hover { color: #e5e7eb; }
   .ig {
@@ -104,7 +104,7 @@
   .ig img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; }
   .ig svg { width: 16px; height: 16px; }
   .note { font-style: italic; }
-  .social { display: inline-flex; align-items: center; gap: 10px; color: #6b7280; font-size: 13px; }
+  .social { display: inline-flex; align-items: center; gap: 10px; color: #8b929e; font-size: 13px; }
   .social img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; opacity: .9; }
   .social a { display: inline-flex; color: #9ca3af; padding: 4px; border-radius: 6px; transition: color .15s ease, background .15s ease; }
   .social a:hover { color: #fff; background: #262626; }
@@ -129,7 +129,7 @@
 
 <section class="hero">
   <div class="count" id="count">0</div>
-  <p class="line">times i've failed so far. still going.</p>
+  <h1 class="line">times i've failed so far. still going.</h1>
   <p class="last" id="last"></p>
 </section>
 

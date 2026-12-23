@@ -6,7 +6,7 @@
 }
 .topnav .tabs { display: flex; gap: 20px; }
 .topnav .tabs a {
-  position: relative; padding: 4px 0; color: #6b7280; text-decoration: none;
+  position: relative; padding: 4px 0; color: #8b929e; text-decoration: none;
   white-space: nowrap; transition: color .15s ease;
 }
 .topnav .tabs a:hover { color: #e5e7eb; }
@@ -47,7 +47,7 @@ main h1.font-fun { font-size: 34px !important; font-style: italic; }
 /* keep going: sayfanın üstündeki kısa açıklama */
 .kg-intro { margin: -6px 0 30px; max-width: 640px; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
 .kg-intro h1 { font-family: SiteSerif, Georgia, serif; font-style: italic; font-weight: 400; font-size: 40px; line-height: 1; color: #fff; }
-.kg-intro p { margin-top: 12px; font-size: 14px; line-height: 1.65; color: #6b7280; }
+.kg-intro p { margin-top: 12px; font-size: 14px; line-height: 1.65; color: #8b929e; }
 .kg-intro span { color: #d1d5db; }
 .kg-intro a { color: #9ca3af; text-decoration: underline; text-underline-offset: 3px; }
 .kg-intro a:hover { color: #e5e7eb; }
@@ -135,14 +135,14 @@ main h1.font-fun { font-size: 34px !important; font-style: italic; }
 }
 
 /* keep going: tek satırlık sade açıklama */
-.kg-line { margin: -14px 0 26px; font: 14px/1.6 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #6b7280; }
+.kg-line { margin: -14px 0 26px; font: 14px/1.6 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #8b929e; }
 .kg-line span { color: #d1d5db; }
 .kg-long .kg-key { color: #a9b0bb; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: #6b7280; }
 
 /* keep going: sayfanın en altındaki uzun açıklama */
 .kg-about { max-width: 56rem; margin: 64px auto 24px; text-align: center; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
 .kg-about h2 { font-family: SiteSerif, Georgia, serif; font-style: italic; font-weight: 400; font-size: 30px; color: #fff; line-height: 1; }
-.kg-about p { margin-top: 12px; font-size: 12.75px; line-height: 1.7; color: #6b7280; }
+.kg-about p { margin-top: 12px; font-size: 12.75px; line-height: 1.7; color: #8b929e; }
 .kg-about span { color: #d1d5db; }
 .kg-about a { color: #9ca3af; text-decoration: underline; text-underline-offset: 3px; }
 .kg-about a:hover { color: #e5e7eb; }
@@ -150,17 +150,17 @@ main h1.font-fun { font-size: 34px !important; font-style: italic; }
 /* keep going: üstte tek satır + altında uzun açıklama */
 .kg-top { margin: -14px 0 28px; max-width: 680px; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
 .kg-top .kg-line { margin: 0; }
-.kg-long { margin-top: 8px; font-size: 12.5px; line-height: 1.7; color: #4b5563; }
+.kg-long { margin-top: 8px; font-size: 12.5px; line-height: 1.7; color: #7f8692; }
 .kg-long a { color: #a9b0bb; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: #6b7280; }
 .kg-long a:hover { color: #d1d5db; }
 /* keep going üstünde: şino'nun notlarına inen satır (notlar sayfanın en altında, gözden kaçmasın) */
-.kg-note { display: flex; align-items: center; gap: 7px; margin-top: 12px; font-size: 12.5px; line-height: 1.5; color: #6b7280; }
+.kg-note { display: flex; align-items: center; gap: 7px; margin-top: 12px; font-size: 12.5px; line-height: 1.5; color: #8b929e; }
 .kg-note img { width: 16px; height: 16px; flex: none; }
 .kg-note a { color: #a9b0bb; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: #6b7280; }
 .kg-note a:hover { color: #d1d5db; }
 html { scroll-behavior: smooth; }
 #sino-notes { scroll-margin-top: 24px; }
-.sino-invite { display: flex; align-items: center; justify-content: center; gap: 7px; margin: 56px auto 0; padding: 0 16px; font: 12.5px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #6b7280; text-align: center; }
+.sino-invite { display: flex; align-items: center; justify-content: center; gap: 7px; margin: 56px auto 0; padding: 0 16px; font: 12.5px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #8b929e; text-align: center; }
 .sino-invite img { width: 16px; height: 16px; flex: none; }
 .sino-invite a { color: #a9b0bb; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: #6b7280; }
 .sino-invite a:hover { color: #d1d5db; }
@@ -169,7 +169,7 @@ html { scroll-behavior: smooth; }
    about'ta YOK, bilerek. Telefonda adres satırının altına iner. */
 .has-follow { flex-wrap: wrap; row-gap: 12px; }
 .follow { margin-left: auto; display: flex; align-items: center; gap: 4px; }
-.has-follow .follow a { width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; color: #6b7280; text-decoration: none !important; border-radius: 50%; transition: color .15s; }
+.has-follow .follow a { width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; color: #8b929e; text-decoration: none !important; border-radius: 50%; transition: color .15s; }
 .has-follow .follow a:hover { color: #fff; }
 .has-follow .follow a svg { width: 16px; height: 16px; }
 @media (max-width: 640px) {
@@ -205,8 +205,8 @@ html { scroll-behavior: smooth; }
 }
 
 /* Her alt sayfanın en altında küçük imza */
-.sitefoot { padding: 64px 0 8px; text-align: center; font: 12px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #4b5563; letter-spacing: .02em; }
-@media (max-width: 640px) { .sitefoot { padding-top: 48px; font-size: 11px; color: #3f4651; } }
+.sitefoot { padding: 64px 0 8px; text-align: center; font: 12px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #7f8692; letter-spacing: .02em; }
+@media (max-width: 640px) { .sitefoot { padding-top: 48px; font-size: 11px; color: #7f8692; } }
 
 /* Canlı sayaç (presence.js): "● 1 keeping going right now", üzerine gelince/dokununca son 24 saat.
    Alt sayfalarda sosyal ikonların solunda. Yeşil sitenin yumuşak yeşili (achievements'taki "ongoing" ile aynı). */
@@ -261,22 +261,22 @@ html { scroll-behavior: smooth; }
 .sn-write textarea { flex: 1; min-width: 0; resize: none; height: 48px; box-sizing: border-box; background: #171717; border: 1px solid #2f2f2f; border-radius: 14px;
   color: #fff; font: 15px/1.45 "Helvetica Neue", Helvetica, Arial, sans-serif; padding: 13px 14px; outline: 0; overflow: hidden; transition: height .15s, border-color .15s; }
 .sn-write textarea:focus { border-color: #5b616b; height: 88px; overflow: auto; }
-.sn-write textarea::placeholder { color: #5b616b; }
+.sn-write textarea::placeholder { color: #7f8692; }
 .sn-write button { flex: none; height: 48px; padding: 0 16px; border: 0; border-radius: 14px; background: #e5e7eb; color: #111;
   font: 600 14px "Helvetica Neue", Helvetica, Arial, sans-serif; cursor: pointer; }
 .sn-write button:hover { background: #fff; }
 .sn-write button:disabled { opacity: .5; }
-.sn-fine { margin-top: 8px; font-size: 11.5px; line-height: 1.5; color: #4b5563; }
+.sn-fine { margin-top: 8px; font-size: 11.5px; line-height: 1.5; color: #7f8692; }
 .sn-msg { margin-top: 8px; min-height: 1.2em; font-size: 13.5px; color: #9ca3af; }
 .sn-msg.ok { color: #a8c3ad; } .sn-msg.no { color: #d9a3a3; }
-.sn-head { display: flex; align-items: center; gap: 8px; margin: 22px 0 12px; font-size: 12px; letter-spacing: .06em; color: #6b7280; }
+.sn-head { display: flex; align-items: center; gap: 8px; margin: 22px 0 12px; font-size: 12px; letter-spacing: .06em; color: #8b929e; }
 .sn-head[hidden] { display: none; }
 .sn-count { color: #9ca3af; }
 .sn-list { display: grid; gap: 10px; }
 .sn-card { background: #1f1f1f; border: 1px solid #2a2a2a; border-radius: 14px; padding: 13px 15px 11px; }
 .sn-card.fresh { border-color: #4f6b55; }
 .sn-card p { margin: 0 0 9px; font-size: 15px; line-height: 1.5; color: #e5e7eb; overflow-wrap: anywhere; white-space: pre-line; }
-.sn-by { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 6px; font-size: 11.5px; line-height: 1.5; color: #6b7280; }
+.sn-by { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 6px; font-size: 11.5px; line-height: 1.5; color: #8b929e; }
 .sn-by b { font-weight: 400; color: #a8b0b9; font-style: italic; }
 /* ziyaretçi notunun başındaki küçük harf rozeti (takma adın baş harfi); şino'nun kafası sadece "delivered by şino" yanında */
 .sn-ini { flex: none; width: 17px; height: 17px; border-radius: 50%; border: 1px solid #3a3f47; display: inline-flex; align-items: center;
@@ -359,7 +359,7 @@ html.intro body { animation: intro-page .35s ease 1.15s both; }
 /* keep going: sosyal hesaplar daha belirgin (2026-12-17, kullanıcı: "siteye giren bu kişinin şu sosyalleri de varmış desin, ama göze batmasın").
    Açıklamanın hemen altında adlı küçük kapsüller; sadece keep going'de. */
 .kg-social { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 16px 0 0; }
-.kg-social .kg-also { font: 13px/1 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #6b7280; margin-right: 2px; }
+.kg-social .kg-also { font: 13px/1 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #8b929e; margin-right: 2px; }
 .kg-social a { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px 7px 10px; border: 1px solid #2f3134; border-radius: 999px;
   color: #b4bac3; text-decoration: none !important; font: 13px/1 "Helvetica Neue", Helvetica, Arial, sans-serif; background: rgba(255,255,255,.025);
   transition: color .15s, border-color .15s, background-color .15s; }

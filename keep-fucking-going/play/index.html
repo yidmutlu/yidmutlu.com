@@ -5,10 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>keep climbing</title><meta name="robots" content="noindex, nofollow"><meta property="og:title" content="keep fucking going"><meta property="og:description" content="pictures that kept me going, how many times i've failed so far, and pages that stayed with me."><meta property="og:image" content="https://yidmutlu.com/images/og-kfg.jpg"><meta name="twitter:card" content="summary_large_image">
 
+
+
+
+
+
+
+
+
+
 <link rel="icon" type="image/png" sizes="48x48" href="/images/yigit-icon-48.png"><link rel="icon" type="image/png" sizes="96x96" href="/images/yigit-icon-96.png"><link rel="icon" type="image/png" sizes="192x192" href="/images/yigit-icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="/images/cat-icon-32.png"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png?v=3">
 <!-- keep climbing: şino ile mini oyun (taslak, 2026-12-08). Sola/sağa dokun → şino o yöndeki basamağa zıplar.
      Yanlış tarafa dokunursan düşer (2 basamak geri, "fell" sayısı artar) ama oyun bitmez. 45 saniye. En iyi skor telefonda saklanır. -->
-<link rel="stylesheet" href="/nav.css?v=25">
+<link rel="stylesheet" href="/nav.css?v=26">
 <style>
   /* oyun içi mesajlar: failures sayfasındaki "i caused it..." cümlesinin yazı tipi (Libre Baskerville Italic); EB Garamond düz "bayık ve tok" bulundu */
   @font-face { font-family: MsgItalic; font-style: italic; font-weight: 400; font-display: swap; src: url(/fonts/DMSerifDisplay-Italic.woff2) format("woff2"); }   /* 2026-12-17: oyun mesajları DM Serif Display Italic */
@@ -83,24 +92,24 @@
   .screen p { margin-top: 10px; font-size: 14px; line-height: 1.6; color: #9ca3af; max-width: 290px; }
   .screen button { margin-top: 22px; font: inherit; font-size: 15px; padding: 11px 28px; border-radius: 999px; border: 0;
     background: #f4efe6; color: #1a1a1a; cursor: pointer; }
-  .screen .best { margin-top: 12px; font-size: 12px; color: #6b7280; }
+  .screen .best { margin-top: 12px; font-size: 12px; color: #8b929e; }
   /* skor tablosu: sade, tek liste (sıra · ad · basamak) */
   .lb { width: 100%; max-width: 300px; margin-top: 30px; text-align: left; }
   .lb h2 { font-family: SiteSerif, Georgia, serif; font-weight: 400; font-size: 20px; color: #e5e7eb; margin-bottom: 6px; }
   .lb ol { list-style: none; padding: 0; margin: 0; }
   .lb li { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid #262626; font-size: 13.5px; color: #9ca3af; }
   .lb h2 small { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 11px; color: #5f6670; margin-left: 6px; }
-  .lb li .n { width: 24px; color: #4b5563; font-size: 12px; }
+  .lb li .n { width: 24px; color: #7f8692; font-size: 12px; }
   .lb li .who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   .lb li .who span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .lb li .who small { font-size: 11px; color: #5f6670; }
   .lb li .s { font-family: SiteSerif, Georgia, serif; font-size: 18px; color: #fff; }
   .lb li.mine .who { color: #f4efe6; }
-  .lb .empty { font-size: 13px; color: #6b7280; }
+  .lb .empty { font-size: 13px; color: #8b929e; }
   .screen .snd { margin: 0; border-radius: 0; position: absolute; right: 6px; bottom: 10px; font-size: 12px;
-    color: #6b7280; background: none; border: 0; padding: 8px; cursor: pointer; }
+    color: #8b929e; background: none; border: 0; padding: 8px; cursor: pointer; }
   .hint { position: absolute; bottom: 18px; left: 0; right: 0; display: flex; justify-content: space-between; padding: 0 10px;
-    font-size: 12px; color: #6b7280; pointer-events: none; transition: opacity .6s; }
+    font-size: 12px; color: #8b929e; pointer-events: none; transition: opacity .6s; }
 </style>
 </head>
 <body>
