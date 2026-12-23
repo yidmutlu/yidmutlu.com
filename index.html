@@ -71,7 +71,7 @@
   ]
 }
 </script>
-<script>(function(d){d.classList.add('js');var on;try{if(/[?&]hareket/.test(location.search))localStorage.setItem('ym-motion','on');on=localStorage.getItem('ym-motion')==='on'}catch(e){}if(!on&&matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('still');try{if(sessionStorage.getItem('ym-theme')==='light')d.dataset.theme='light'}catch(e){}})(document.documentElement)</script>
+<script>(function(d){d.classList.add('js');var t;try{t=sessionStorage.getItem('ym-theme')}catch(e){}d.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');var on;try{if(/[?&]hareket/.test(location.search))localStorage.setItem('ym-motion','on');on=localStorage.getItem('ym-motion')==='on'}catch(e){}if(!on&&matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('still');try{}catch(e){}})(document.documentElement)</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400..600&display=swap">
 <style>
@@ -146,7 +146,7 @@ h2 { font-size: clamp(30px, 3.7vw, 58px); font-weight: 500; letter-spacing: -.03
 /* hareketi azalt ayarı açıksa html.still olur (head'deki betik) */
 html.still { scroll-behavior: auto; } .still *, .still *::before { animation: none !important; transition: none !important; } .still .up, .still .graph .cat { opacity: 1 !important; transform: none !important; } .still .graph .l { clip-path: none !important; } .still .belt { overflow-x: auto; }
 </style>
-<link rel="stylesheet" href="/tema.css?v=2">
+<link rel="stylesheet" href="/tema.css?v=3">
 </head>
 <body>
 <header class="top">
@@ -209,7 +209,7 @@ html.still { scroll-behavior: auto; } .still *, .still *::before { animation: no
 </main>
 <section class="bye"><p class="soft">don't hesitate to connect</p><a class="mail" href="mailto:contact@yidmutlu.com"><span>contact@yidmutlu.com</span></a>
   <footer><nav aria-label="social"><a href="https://www.linkedin.com/in/yigitmutlu/" target="_blank" rel="noopener noreferrer">linkedin</a><a href="https://www.instagram.com/yidmutlu/" target="_blank" rel="noopener noreferrer">instagram</a><a href="https://vsco.co/yidm/gallery" target="_blank" rel="noopener noreferrer">vsco</a><a href="https://open.spotify.com/user/11175524008" target="_blank" rel="noopener noreferrer">spotify</a></nav><span class="soft">ankara &amp; diyarbakır, türkiye</span><span class="soft">© 2026 yiğit mutlu</span></footer></section>
-<script src="/tema.js?v=2"></script>
+<script src="/tema.js?v=3"></script>
 <script>
 (() => {
   const root = document.documentElement, $ = s => document.querySelector(s), still = root.classList.contains('still');

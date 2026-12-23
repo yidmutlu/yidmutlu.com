@@ -3,6 +3,8 @@
   const root = document.documentElement, btn = document.getElementById('theme'), bar = document.querySelector('meta[name=theme-color]'), still = root.classList.contains('still');
   const paint = () => { const d = root.dataset.theme === 'dark'; if (btn) btn.setAttribute('aria-pressed', d); if (bar) bar.content = d ? '#1a1a1a' : '#ffffff'; };
   paint();
+  // telefonun/bilgisayarın teması değişirse site de değişir; düğmeyle seçildiyse o ziyaret boyunca seçim geçerli
+  if (btn && !root.classList.contains('game')) matchMedia('(prefers-color-scheme: light)').addEventListener('change', e => { try { if (sessionStorage.getItem('ym-theme')) return; } catch (x) {} root.dataset.theme = e.matches ? 'light' : 'dark'; paint(); });
   if (btn) btn.addEventListener('click', () => {
     const go = () => { root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'; try { sessionStorage.setItem('ym-theme', root.dataset.theme); } catch (e) {} paint(); };
     if (!document.startViewTransition || still) return go();
