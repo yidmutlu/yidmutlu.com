@@ -104,13 +104,14 @@ h2 { font-size: clamp(30px, 3.7vw, 58px); font-weight: 500; letter-spacing: -.03
 .say .two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px clamp(32px, 5vw, 80px); margin-top: clamp(40px, 5vw, 80px); max-width: 1120px; }
 
 /* yol aç */
-.yol { --navy: #1f2a66; display: grid; grid-template-columns: 5fr 7fr; align-items: end; margin: var(--gap) var(--pad) 0; background: #f4f1ea; color: var(--navy); border-radius: 14px; text-decoration: none; overflow: hidden; }
-.yol div { padding: clamp(24px, 3.500vw, 56px); padding-right: 0; } .yol b { font-weight: 600; font-size: 19px; letter-spacing: -.02em; } .yol strong { display: block; font-weight: 600; font-size: clamp(36px, 4.800vw, 76px); line-height: .98; letter-spacing: -.055em; margin: clamp(24px, 5vw, 80px) 0 14px; } .yol p { color: #454659; max-width: 26ch; }
-.yol em { display: inline-block; font-style: normal; font-weight: 500; margin-top: 24px; padding: 12px 20px; border-radius: 99px; background: var(--navy); color: #fff; transition: transform .4s var(--ease); } .yol:hover em { transform: translateX(6px); } .yol em small { font-size: 14px; opacity: .8; margin-left: 6px; }
-.yol .roads { width: 100%; height: auto; transform-origin: 50% 100%; transition: transform 1s var(--ease); } .yol:hover .roads { transform: scale(1.035); }
-.scholar { display: grid; grid-template-columns: 5fr 7fr; gap: 24px 0; padding: clamp(36px, 4vw, 64px) var(--pad) 0; scroll-margin-top: 80px; }
-.scholar h2 { font-size: clamp(24px, 2.300vw, 36px); padding-right: 24px; } .scholar .body { max-width: 60ch; } .scholar p + p { margin-top: 1em; }
-.org { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 18px; } .org a { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; } .org a:hover span { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; } .org img { width: auto; filter: brightness(0); } [data-theme=dark] .org img { filter: none; } .org .yga img { height: 16px; } .org .ssv img { height: 24px; }
+.project { scroll-margin-top: 80px; } .yol { --navy: #1f2a66; margin: var(--gap) var(--pad) 0; background: #f4f1ea; color: var(--navy); border-radius: 14px; overflow: hidden; } .yt { display: grid; grid-template-columns: 5fr 7fr; align-items: end; color: inherit; text-decoration: none; }
+.yt div { padding: clamp(24px, 3.500vw, 56px); padding-right: 0; } .yt b { font-weight: 600; font-size: 19px; letter-spacing: -.02em; } .yt strong { display: block; font-weight: 600; font-size: clamp(36px, 4.800vw, 76px); line-height: .98; letter-spacing: -.055em; margin: clamp(24px, 5vw, 80px) 0 14px; } .yt p { color: #454659; max-width: 26ch; }
+.yt em { display: inline-block; font-style: normal; font-weight: 500; margin-top: 24px; padding: 12px 20px; border-radius: 99px; background: var(--navy); color: #fff; transition: transform .4s var(--ease); } .yt:hover em { transform: translateX(6px); } .yt em small { font-size: 14px; opacity: .8; margin-left: 6px; }
+.yol .roads { width: 100%; height: auto; transform-origin: 50% 100%; transition: transform 1s var(--ease); } .yt:hover .roads { transform: scale(1.035); }
+/* imza şeridi: yol aç, hangi bursun projesi (2026-12-24, Yiğit 6 örnekten seçti) */
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px; padding: 22px clamp(24px, 3.500vw, 56px); background: var(--navy); color: #fff; } .bar h2 { font-size: clamp(19px, 1.700vw, 26px); letter-spacing: -.025em; line-height: 1.2; }
+.un { display: grid; grid-template-columns: 1fr 1fr; gap: 18px clamp(32px, 5vw, 80px); max-width: 1120px; padding: 28px var(--pad) 0; } .un .st { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 18px; }
+.org { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; } .org a { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; } .org a:hover span { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; } .org img { width: auto; } .org .yga img { height: 16px; } .org .ssv img { height: 24px; }
 .now::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #4f8a5f; margin-right: 8px; vertical-align: .1em; }
 
 .belt { position: relative; } .cover { position: absolute; inset: 0; z-index: 1; }
@@ -118,6 +119,8 @@ h2 { font-size: clamp(30px, 3.7vw, 58px); font-weight: 500; letter-spacing: -.03
 .why { padding: var(--gap) var(--pad) 0; } .why .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 26px); margin-top: clamp(24px, 3vw, 44px); } .why .cards a { text-decoration: none; } .why .pic { display: block; border-radius: 6px; overflow: hidden; } .why .pic svg { width: 100%; height: auto; aspect-ratio: 1; transition: transform .9s var(--ease); } .why .cards a:hover svg { transform: scale(1.03); }
 .why b { display: block; margin-top: 16px; font-size: clamp(21px, 1.9vw, 29px); font-weight: 500; line-height: 1.1; letter-spacing: -.03em; } .why .cards a > span:last-child { display: block; margin-top: 6px; max-width: 26em; color: var(--soft); }
 @media (max-width: 760px) { .why .cards { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: calc(-1 * var(--pad)); padding-inline: var(--pad); scroll-padding-inline: var(--pad); scrollbar-width: none; } .why .cards::-webkit-scrollbar { display: none; } .why .cards a { flex: 0 0 74%; scroll-snap-align: start; } }
+@media (max-width: 760px) { .bar { padding: 20px 24px; } }
+.yt em { white-space: nowrap; } @media (max-width: 1000px) { .yt em { padding-inline: 17px; font-size: 16px; } .yt em small { font-size: 13px; } } @media (max-width: 350px) { .yt em small { font-size: 12px; margin-left: 4px; } }
 /* yazılar */
 .essays { padding: var(--gap) var(--pad) 0; } .essays ul { list-style: none; padding: 0; margin-top: clamp(24px, 3vw, 48px); } .essays li { border-top: 1px solid var(--rule); } .essays li:last-child { border-bottom: 1px solid var(--rule); }
 .essays li a { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 24px; padding: clamp(20px, 2.200vw, 34px) 0; text-decoration: none; font-size: clamp(21px, 2.100vw, 33px); line-height: 1.140; letter-spacing: -.03em; text-wrap: balance; transition: padding .5s var(--ease); } .essays li a:hover { padding-left: 18px; } .essays time { font-size: 16px; letter-spacing: 0; color: var(--soft); white-space: nowrap; }
@@ -142,7 +145,7 @@ h2 { font-size: clamp(30px, 3.7vw, 58px); font-weight: 500; letter-spacing: -.03
 
 @media (max-width: 760px) {
   .hero { padding-top: 22px; } .shot { width: 100%; margin-top: -2.9vw; aspect-ratio: 1.05; } .intro { position: static; width: auto; margin-top: 22px; font-size: 19px; }
-  .say .two, .yol, .scholar, .facts dl { grid-template-columns: minmax(0, 1fr); } .yol { margin-inline: 12px; } .yol div { padding-right: 24px; padding-bottom: 6px; }
+  .say .two, .yt, .un, .facts dl { grid-template-columns: minmax(0, 1fr); } .yol { margin-inline: 12px; } .yt div { padding-right: 24px; padding-bottom: 6px; }
   .essays li a { grid-template-columns: 1fr; gap: 8px; }
 }
 /* hareketi azalt ayarı açıksa html.still olur (head'deki betik) */
@@ -170,7 +173,8 @@ html.still { scroll-behavior: auto; } .still *, .still *::before { animation: no
     </div>
   </section>
 
-  <a id="yol-ac" class="yol up" href="/yol-ac/" lang="tr"><div><b>yol aç</b><strong>İkisinin de adı Elif.</strong><p>Aynı gün doğdular. Biri şehirde, diğeri bir köyde.</p><em>yol aç sitesine git <small>3 dakika, anonim</small></em></div><svg class="roads" viewBox="0 0 400 118" aria-hidden="true" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <section class="project up" id="achievements">
+    <div class="yol"><a id="yol-ac" class="yt" href="/yol-ac/" lang="tr"><div><b>yol aç</b><strong>İkisinin de adı Elif.</strong><p>Aynı gün doğdular. Biri şehirde, diğeri bir köyde.</p><em>yol aç sitesine git <small>3 dakika, anonim</small></em></div><svg class="roads" viewBox="0 0 400 118" aria-hidden="true" fill="none" stroke-linejoin="round" stroke-linecap="round">
             <circle cx="287" cy="39" r="16" fill="#e7a182"/>
             <path d="M0 72Q70 54 138 69T254 57Q283 35 304 44T400 35V118H0Z" fill="#e5e6ec"/>
             <path d="M162 77Q222 64 259 71T330 60 400 45V118H0V82Z" fill="#f1d9cd"/>
@@ -183,12 +187,8 @@ html.still { scroll-behavior: auto; } .still *, .still *::before { animation: no
             <path d="M400 63q-58-13-126 9t-79 52h24q0-29 69-50t112-11Z" fill="#b4532f"/>
             <g fill="#1f2a66"><circle cx="152" cy="65" r="5"/><path d="M146 80v-5a6 6 0 0112 0v5z"/><path d="M150 78v7m5-7v9" stroke="#1f2a66" stroke-width="3"/></g>
             <g fill="#b4532f"><circle cx="245" cy="65" r="5"/><path d="M239 80v-5a6 6 0 0112 0v5z"/><path d="M243 78v9m5-9v7" stroke="#b4532f" stroke-width="3"/></g></svg></a>
-  <section class="scholar up" id="achievements">
-    <div><p class="soft" style="margin-bottom:8px">things that matter to me</p><h2>vicdanlı bilim gönüllüsü scholar</h2>
-      <p class="org"><a class="yga" href="https://yga.org.tr/" target="_blank" rel="noopener noreferrer"><img src="/images/yga-white.png" alt="yga" width="47" height="16"></a><span class="soft">×</span><a class="ssv" href="https://www.instagram.com/sanisenervakfi/" target="_blank" rel="noopener noreferrer"><img src="/images/ssv-bird.png" alt="" width="36" height="24"><span>sani şener vakfı</span></a></p><p class="now soft" style="margin-top:12px">working on it</p></div>
-    <div class="body"><p>working on equal access to education for children in disadvantaged regions of türkiye, and building a mentorship programme that connects them with first-generation university students, to be scaled nationwide.</p>
-      <p>the first step is listening. i built yol aç, a small site about unequal access to education in disadvantaged regions of türkiye, and it asks adults about their own childhood.</p>
-      <p><a href="https://bilimgonullusussv.yga.org.tr/" target="_blank" rel="noopener noreferrer">about the programme</a></p></div>
+      <div class="bar"><h2>my project as a <span lang="tr">vicdanlı bilim gönüllüsü</span> scholar</h2><p class="org"><a class="yga" href="https://yga.org.tr/" target="_blank" rel="noopener noreferrer"><img src="/images/yga-white.png" alt="yga" width="47" height="16"></a><span>×</span><a class="ssv" href="https://www.instagram.com/sanisenervakfi/" target="_blank" rel="noopener noreferrer"><img src="/images/ssv-bird.png" alt="" width="36" height="24"><span>sani şener vakfı</span></a></p></div></div>
+    <div class="un"><p>working on equal access to education for children in disadvantaged regions of türkiye, and building a mentorship programme that connects them with first-generation university students, to be scaled nationwide.</p><div><p>the first step is listening. i built yol aç, a small site about unequal access to education in disadvantaged regions of türkiye, and it asks adults about their own childhood.</p><p class="st"><span class="now soft">working on it</span><a href="https://bilimgonullusussv.yga.org.tr/" target="_blank" rel="noopener noreferrer">about the programme</a></p></div></div>
   </section>
 
   <section class="facts up"><dl>
