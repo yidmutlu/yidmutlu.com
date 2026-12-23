@@ -403,3 +403,4 @@ html.intro body { animation: intro-page .35s ease 1.15s both; }
   @media (max-width: 360px) { .three-tabs .tabbar a { font-size: 12px; } }
   .more-links + section.row { padding-top: 24px; }
 }
+@media (max-width: 640px) { .more-links.game-link { flex-direction: column; gap: 2px; } }
