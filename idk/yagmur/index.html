@@ -29,6 +29,7 @@ button,#zone,#stick{touch-action:none;-webkit-tap-highlight-color:transparent;-w
 .t #hp{bottom:auto;top:calc(24px + env(safe-area-inset-top));width:min(260px,46vw)}.t #ask{bottom:calc(215px + env(safe-area-inset-bottom));padding:12px 26px}.t #ask kbd{display:none}.t #log{bottom:auto;top:26%}
 @media(max-width:600px){#start h1{font-size:9.4vw;letter-spacing:.07em}#ban h2{font-size:8vw}.win h2{padding:13px 16px 9px;font-size:22px}.body{padding:12px 14px}.opt{font-size:16px;gap:10px;flex-wrap:wrap}.opt span{flex:1 1 40%}input[type=range]{width:42vw}.tabs{flex-wrap:wrap}.tabs button{flex:1}}
 @media(max-height:480px){#start{gap:8px}#start h1{font-size:34px;margin:0}#start button{padding:7px 26px;font-size:18px}.t #ask{bottom:26px}.t #hp{top:14px}}
+#bigm{cursor:crosshair}.yerler{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 2px}#btns .rb[data-p=sit].on{opacity:1;border-color:#ffd98a}#tr,#touch .b,#hp{transition:opacity .9s}#hud.chill .rb:not([data-p=sit]),#hud.chill #hp{opacity:0}.t #hp{left:calc(14px + env(safe-area-inset-left));transform:none;width:min(260px,calc(100vw - 190px))}#hud.chill #stick{opacity:.15}#hud.chill .b{opacity:0;pointer-events:none}#hud.chill .rb:hover{opacity:1}
 </style>
 </head>
 <body><canvas id="c"></canvas><canvas id="ov"></canvas>
@@ -36,4 +37,4 @@ button,#zone,#stick{touch-action:none;-webkit-tap-highlight-color:transparent;-w
 <div id="boss"><span id="bn"></span><div class="bar"><i id="bb"></i></div></div><div id="ban"></div><div id="log"></div><div id="ask"><kbd>E</kbd><span id="askt"></span></div>
 <div id="touch"><div id="zone"></div><div id="stick"><i></i></div><button class="b" id="bA" aria-label="Vur"></button><button class="b" id="bG" aria-label="Savuştur"></button><button class="b" id="bD" aria-label="Kaçın"></button></div></div>
 <div id="veil"></div><div id="panel"></div><div id="start"><h1>YAĞMUR KIYISI</h1><button id="cont" hidden>Devam et</button><button id="go" disabled>Yükleniyor</button><button id="sopt">Ayarlar</button><p id="ipucu"></p><a class="geri" id="geri" href="/idk/" hidden>‹ kasabaya dön</a></div>
-<script type="module" src="./oyun.js?v=1"></script></body></html>
+<script type="module" src="./oyun.js?v=2"></script></body></html>
