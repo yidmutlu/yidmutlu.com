@@ -37,11 +37,20 @@
     },
     {
       "@type": "ProfilePage",
-      "dateModified": "2026-12-24",
+      "dateModified": "2026-12-25",
       "@id": "https://yidmutlu.com/#profile",
       "url": "https://yidmutlu.com/",
       "name": "yiğit mutlu",
       "isPartOf": { "@id": "https://yidmutlu.com/#website" },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "@id": "https://yidmutlu.com/#photo",
+        "url": "https://yidmutlu.com/images/yigit-mutlu-siyah-beyaz.jpg",
+        "contentUrl": "https://yidmutlu.com/images/yigit-mutlu-siyah-beyaz.jpg",
+        "width": 1600,
+        "height": 1098,
+        "caption": "yiğit mutlu"
+      },
       "mainEntity": { "@id": "https://yidmutlu.com/#person" }
     },
     {
@@ -52,7 +61,7 @@
       "givenName": "Yiğit",
       "familyName": "Mutlu",
       "url": "https://yidmutlu.com/",
-      "image": "https://yidmutlu.com/images/yigit-mutlu.jpg",
+      "image": { "@id": "https://yidmutlu.com/#photo" },
       "jobTitle": "Political Science Student at Ankara Bilim University; Scholar at Sani Şener Foundation",
       "description": "Political science student, mainly focusing on local district governorship in Türkiye.",
       "affiliation": [{ "@type": "CollegeOrUniversity", "name": "Ankara Bilim University", "alternateName": "Ankara Bilim Üniversitesi" }, { "@type": "Organization", "name": "Sani Şener Vakfı", "alternateName": "Sani Şener Foundation" }],
@@ -92,7 +101,10 @@ h2 { font-size: clamp(30px, 3.7vw, 58px); font-weight: 500; letter-spacing: -.03
 .hero h1 span { display: inline-block; }
 .shot { position: relative; z-index: 1; width: 53.6vw; margin: -11.800vw 0 0 auto; aspect-ratio: 1.38; overflow: hidden; border-radius: 6px; }
 .shot::after { content: ""; position: absolute; inset: 0 0 auto; height: 36%; background: linear-gradient(#000d 30%, #0000); pointer-events: none; transition: opacity .6s; }
-.shot img { width: 100%; height: 100%; object-fit: cover; object-position: 62% 40%; filter: grayscale(1) brightness(1.85) contrast(1.04); transition: filter .6s; } .shot:hover img { filter: none; }
+.shot img { width: 100%; height: 100%; object-fit: cover; object-position: 62% 40%; }
+/* img gerçek siyah beyaz dosya (Google onu göstersin), renkli hali üzerine gelince açılır */
+.shot::before { content: ""; position: absolute; inset: 0; background: 62% 40% / cover no-repeat; opacity: 0; transition: opacity .6s; } .shot:hover::before { background-image: url(/images/ayna-renkli.jpg); opacity: 1; }
+@media (hover: hover) { .shot::before { background-image: url(/images/ayna-renkli.jpg); } }
 .intro { position: absolute; left: var(--pad); bottom: 0; width: min(33vw, 460px); font-size: clamp(18px, 1.600vw, 24px); line-height: 1.38; letter-spacing: -.012em; }
 .js .hero h1 span { animation: rise 1s var(--ease) both; } .js .hero h1 span + span { animation-delay: .09s; } @keyframes rise { from { transform: translateY(.35em); opacity: 0; } }
 .js .shot { animation: open 1.200s var(--ease) .12s both; } @keyframes open { from { clip-path: inset(100% 0 0 0 round 6px); } to { clip-path: inset(0 round 6px); } }
@@ -162,7 +174,7 @@ html.still { scroll-behavior: auto; } .still *, .still *::before { animation: no
 <main>
   <section class="hero">
     <h1 aria-label="yiğit mutlu"><span>yiğit</span> <span>mutlu</span></h1>
-    <div class="shot"><img src="/images/yigit-mutlu.jpg" alt="yiğit mutlu in the side mirror of a car" width="1600" height="1098" fetchpriority="high"></div>
+    <div class="shot"><img src="/images/yigit-mutlu-siyah-beyaz.jpg" alt="yiğit mutlu in the side mirror of a car, black and white" width="1600" height="1098" fetchpriority="high"></div>
     <p class="intro">political science student at ankara bilim university.</p>
   </section>
 

@@ -14,6 +14,8 @@
 
 
 
+
+
 <link rel="icon" type="image/png" sizes="48x48" href="/images/yigit-icon-48.png"><link rel="icon" type="image/png" sizes="96x96" href="/images/yigit-icon-96.png"><link rel="icon" type="image/png" sizes="192x192" href="/images/yigit-icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="/images/cat-icon-32.png"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png?v=3">
 <!-- keep climbing: şino ile mini oyun (taslak, 2026-12-08). Sola/sağa dokun → şino o yöndeki basamağa zıplar.
      Yanlış tarafa dokunursan düşer (2 basamak geri, "fell" sayısı artar) ama oyun bitmez. 45 saniye. En iyi skor telefonda saklanır. -->
@@ -88,7 +90,7 @@
     text-align: center; padding: 64px 20px 30px; background: rgba(26,26,26,.82); overflow-y: auto; touch-action: pan-y; }
   .screen[hidden] { display: none; }
   .screen img { width: 64px; height: auto; margin-bottom: 12px; }
-  .screen h1 { font-family: SiteSerif, Georgia, serif; font-weight: 400; font-size: 42px; line-height: 1; color: #fff; }
+  .screen h1, .screen h2 { font-family: SiteSerif, Georgia, serif; font-weight: 400; font-size: 42px; line-height: 1; color: #fff; }
   .screen p { margin-top: 10px; font-size: 14px; line-height: 1.6; color: #9ca3af; max-width: 290px; }
   .screen button { margin-top: 22px; font: inherit; font-size: 15px; padding: 11px 28px; border-radius: 999px; border: 0;
     background: #f4efe6; color: #1a1a1a; cursor: pointer; }
@@ -138,7 +140,7 @@
 
   <div class="screen" id="end" hidden>
     <img src="/images/cat-mark.png" alt="" width="64" height="64">
-    <h1 id="sum"></h1>
+    <h2 id="sum"></h2>
     <p id="sub"></p>
     <div class="new" id="newBest" hidden>new personal best!</div>
     <button type="button" id="again">play again</button>
