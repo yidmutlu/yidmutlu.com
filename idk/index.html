@@ -1540,7 +1540,7 @@ function weatherTick(dt, t) { const w = WXS[WX.cur]; WX.b = Math.min(1, WX.b + d
 // ---------- SOHBET + ÇEVRİMİÇİ: gerçek oyuncular (supabase realtime). vatandaş sözleri ayrı: küçük krem balon, listeye girmez ----------
 const SB_URL = 'https://woimoagfimtsfguiqtyp.supabase.co', SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndvaW1vYWdmaW10c2ZndWlxdHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2Nzg4MjgsImV4cCI6MjExMjI1NDgyOH0.Nc0BhOh-bMpAJ0qLhe7Bbhcjrw43CfxqdTW5w9efUhM';
 const myId = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3);   // her açılışta yeni (aynı tarayıcıda iki sekme karışmasın)
-const VER = 33;   // yayınlarken artır, ver.js içindeki sayıyı da aynı yap → oyundaki herkes kendiliğinden yenilenir
+const VER = 34;   // yayınlarken artır, ver.js içindeki sayıyı da aynı yap → oyundaki herkes kendiliğinden yenilenir
 let verBusy = false;
 async function checkVer() { if (verBusy) return; verBusy = true;
   try { const r = await fetch('/idk/ver.js?n=' + Date.now(), { cache: 'no-store' }); const v = parseInt(await r.text(), 10);
@@ -1929,7 +1929,7 @@ function savTick(dt) { for (const o of VEH) { if (!(o.kt > 0 || o.kq > .01)) con
 function moglandi(k) { MOG.p = 0; MOG.son = k; MOG.n[k]++; MOG.bek = 12; MOG.yol = 0; MOG.dur = 0; KON.mog = 10; KON.cars.forEach((c) => { c.kt = 0; c.zp = 1; }); try { localStorage.setItem('kt-mog', JSON.stringify(MOG.n)); } catch (e) {} const el = $('mogd'); el.textContent = 'MOGLANDI'; const q = document.createElement('small'); q.textContent = 'audi ' + MOG.n.audi + ' · bmw ' + MOG.n.bmw; el.append(q); el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 3200);
   logLine('', (k === 'audi' ? 'audi' : 'bmw') + ' maybach\'ı mogladı.', true); [0, 4, 7, 12].forEach((n, i) => tone('square', 0, i === 3 ? .6 : .16, .035, (f, a) => f.setValueAtTime(392 * 2 ** (n / 12), a), ['lowpass', 2200], i * .13)); for (const g of KP) g.t = .3;
   setTimeout(() => sayMe(pick(k === 'audi' ? ['kaymakam geldi, kenara.', 'makam böyle olur.', 'bayrakları toplayın.'] : ['göz açıp kapayana kadar.', 'arkada kaldınız.', 'beş yirmi d, hatırlayın.'])), 900); setTimeout(() => say(CAR.v ? CAR.v.g : sino, 'şino: ' + pick(['maybach mı? pöh.', 'bizimki daha iyi.', 'mırr, moglandılar.']), 4.6, 2600, 'cat'), 3000); if (DN.k > .5) fisek(5, KON.may.g.position.x, KON.may.g.position.z + 14); }
-function mogTick(dt, t) { const v = CAR.driving ? CAR.v : null, k = v && (v.id === 'audi' || v.id === 'bmw') ? v.id : null, m = KON.may, box = $('mog'); MOG.bek -= dt; MOG.yol -= dt; MOG.dur -= dt; MOG.mk = !!k; let ac = false, d = 1e9;
+function mogTick(dt, t) { const v = CAR.driving ? CAR.v : null, k = makamMi(v) ? v.id : null, m = KON.may, box = $('mog'); MOG.bek -= dt; MOG.yol -= dt; MOG.dur -= dt; MOG.mk = !!k; let ac = false, d = 1e9;
   if (v) { const p = v.g.position, q = m.g.position, [fx, fz] = fwd(m.g.rotation.y), [ax, az] = fwd(v.g.rotation.y), dx = p.x - q.x, dz = p.z - q.z, on = dx * fx + dz * fz, yon = ax * fx + az * fz; d = Math.hypot(dx, dz);
     if (k) { const vur = (o, L, W) => { const a = o.position, [gx, gz] = fwd(v.g.rotation.y), ux = a.x - p.x, uz = a.z - p.z, f = ux * gx + uz * gz, l = -ux * gz + uz * gx; return AX(f) < (L + v.L) / 2 - .5 && AX(l) < (W + v.W) / 2 + .1 ? (l >= 0 ? 1 : -1) : 0; }, sp = AX(CAR.speed);
       if (sp > 5) for (const c of KON.cars) { if (c.kt > 0 || KON.mog > 0) continue; const h = vur(c.g, c.L, c.W); if (!h) continue; const [cx, cz] = fwd(c.g.rotation.y), [gx, gz] = fwd(v.g.rotation.y); c.kd = h * (cx * gx + cz * gz >= 0 ? 1 : -1); c.kt = 3.4; c.zp = 1; MOG.p = Math.min(1, MOG.p + .34); MOG.dur = Math.max(MOG.dur, 2.5); carp(c.g, c.k); }
@@ -2000,14 +2000,20 @@ function camDrive(on, bike) { if (on) { CAR.save = { pitch: view.pitch, distT: v
   else if (CAR.save) { view.pitch = CAR.save.pitch; view.distT = CAR.save.distT; CAR.save = null; } }
 function enterCar(v = CAR.near) { if (!v) return; if (CAR.v || CAR.ride) return;
   if (!vFree(v)) { if (v.m.prof !== 'bike' && !v.pas) return rideCar(v); logLine('', (v.dname || 'biri') + ' şu an ' + v.m.name + ' sürüyor.', true); return; }
-  if (ACT.sit) standUp(); CAR.v = v; v.g.visible = true; CAR.driving = true; CAR.speed = 0; CAR.st = 0; v.ai = null; v.target = null; v.driver = myId; v.mover = myId; goal = null;
+  if (ACT.sit) standUp(); CAR.v = v; MOG.mk = makamMi(v); v.g.visible = true; CAR.driving = true; CAR.speed = 0; CAR.st = 0; v.ai = null; v.target = null; v.driver = myId; v.mover = myId; goal = null;
   const bike = v.m.prof === 'bike'; me.visible = bike; sino.visible = bike; sfx.door && !bike && sfx.door(); camDrive(true, bike); if (!bike) engineOn(); $('speedo').hidden = false;
   logLine('', 'bindin: ' + v.m.name + '. ' + (touch ? 'joystick ile sür.' : 'w gaz, s fren, a/d direksiyon, h korna, f in.'), true); carSend(v, true); carUI(); }
-function exitCar() { const v = CAR.v; if (!v) return; CAR.driving = false; CAR.speed = 0; v.driver = null; engineOff(); camDrive(false); $('speedo').hidden = true;
+// makam araçları her şeyin içinden geçer (kullanıcı); sınır yalnız haritanın kenarı ve denizin açığı
+const makamMi = (v) => !!v && (v.id === 'audi' || v.id === 'bmw'), sigar = (v) => (x, z) => !(onKop(x, z) && kopY(x) > 1) && !carCorners(x, z, v.g.rotation.y, v).some(([a, b]) => blocked(a, b, true));
+const bosMu = (x, z) => !blocked(x, z);
+function bosYer(x, z, ok) { for (let r = 0; r < 260; r += r < 12 ? .5 : 2) { const n = Math.max(8, Math.ceil(r * 2)); for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r; if (ok(px, pz)) return [px, pz]; } } return [x, z]; }
+function exitCar() { const v = CAR.v; if (!v) return; const mk = makamMi(v);
+  if (mk) { const p = v.g.position, [x, z] = bosYer(p.x, p.z, sigar(v)); if (x !== p.x || z !== p.z) p.set(x, Math.max(0, H(x, z)) + (onPier(x, z) ? .4 : 0), z); MOG.mk = false; }   // binanın içinde ya da denizde bırakılmaz
+  CAR.driving = false; CAR.speed = 0; v.driver = null; engineOff(); camDrive(false); $('speedo').hidden = true;
   if (v === AUDIV) { const [sx, sz, sry] = CAR.spot; if (Math.hypot(audi.position.x - sx, audi.position.z - sz) < 4.5) { audi.position.set(sx, 0, sz); audi.rotation.y = sry; logLine('', 'makam aracı park yerine bırakıldı.', true); } }
   v.g.rotation.x = v.g.rotation.z = 0; const [fx, fz] = fwd(v.g.rotation.y), off = v.W / 2 + 1.3; let px = v.g.position.x + fz * off, pz = v.g.position.z - fx * off;
   if (blocked(px, pz)) { px = v.g.position.x - fz * off; pz = v.g.position.z + fx * off; }
-  CAR.v = null; me.position.set(px, groundY(px, pz), pz); me.visible = true; sino.position.set(px + 1, 0, pz + 1); sino.visible = true; sfx.door && v.m.prof !== 'bike' && sfx.door(); carSend(v, true); carUI(); }   // araç bırakıldığı yerde kalır
+  CAR.v = null; if (mk && blocked(px, pz)) [px, pz] = bosYer(v.g.position.x, v.g.position.z, bosMu); me.position.set(px, groundY(px, pz), pz); me.visible = true; sino.position.set(px + 1, 0, pz + 1); sino.visible = true; sfx.door && v.m.prof !== 'bike' && sfx.door(); carSend(v, true); carUI(); }   // araç bırakıldığı yerde kalır
 function rideCar(v) { CAR.ride = v; me.visible = false; sino.visible = false; goal = null; camDrive(true, false); logLine('', 'yolcusun: ' + v.m.name + ' · şoför ' + (v.dname || 'arkadaşın'), true); lastPos.t = -1e9; carUI(); }
 function unride() { const v = CAR.ride; if (!v) return; CAR.ride = null; camDrive(false); const [fx, fz] = fwd(v.g.rotation.y); let px = v.g.position.x - fz * (v.W / 2 + 1.3), pz = v.g.position.z + fx * (v.W / 2 + 1.3);
   if (blocked(px, pz)) { px = v.g.position.x + fz * (v.W / 2 + 1.3); pz = v.g.position.z - fx * (v.W / 2 + 1.3); }
@@ -2039,10 +2045,11 @@ function drive(dt, mx, mz) {
   const ry = g.rotation.y - CAR.st * dt * rate * Math.sign(CAR.speed || 1);
   const [fx, fz] = fwd(ry), nx = g.position.x + fx * CAR.speed * dt, nz = g.position.z + fz * CAR.speed * dt;
   const ahead = [nx + fx * Math.sign(CAR.speed || 1) * (v.L / 2 + .6), nz + fz * Math.sign(CAR.speed || 1) * (v.L / 2 + .6)];
-  const hitWalker = sa > .2 && ([...people, ...kids, ...cats, ...NPCS.map((n) => n.fig)].some((p) => p.visible !== false && Math.hypot(p.position.x - ahead[0], p.position.z - ahead[1]) < 1.6));
+  const mk = makamMi(v), hitWalker = !mk && sa > .2 && ([...people, ...kids, ...cats, ...NPCS.map((n) => n.fig)].some((p) => p.visible !== false && Math.hypot(p.position.x - ahead[0], p.position.z - ahead[1]) < 1.6));
   const okAt = (x, z, r) => !carCorners(x, z, r, v).some(([a, b]) => blocked(a, b, true));
-  const cx = g.position.x, cz = g.position.z, cr = g.rotation.y, stuck = !okAt(cx, cz, cr);
-  if (hitWalker) { CAR.speed = 0; if (!drive.honk || performance.now() - drive.honk > 2500) { drive.honk = performance.now(); bike ? sfx.bell() : sfx.horn(); } }
+  const cx = g.position.x, cz = g.position.z, cr = g.rotation.y, stuck = !mk && !okAt(cx, cz, cr);
+  if (mk) { const X = THREE.MathUtils.clamp(nx, -572, 572), Z = THREE.MathUtils.clamp(nz, -93, 240); if (X !== nx || Z !== nz) CAR.speed *= .97; g.position.x = X; g.position.z = Z; g.rotation.y = ry; }
+  else if (hitWalker) { CAR.speed = 0; if (!drive.honk || performance.now() - drive.honk > 2500) { drive.honk = performance.now(); bike ? sfx.bell() : sfx.horn(); } }
   else if (stuck || okAt(nx, nz, ry)) { g.position.x = nx; g.position.z = nz; g.rotation.y = ry; }
   else if (okAt(nx, cz, ry)) { g.position.x = nx; g.rotation.y = ry; CAR.speed *= .97; }
   else if (okAt(cx, nz, ry)) { g.position.z = nz; g.rotation.y = ry; CAR.speed *= .97; }
@@ -2054,7 +2061,7 @@ function drive(dt, mx, mz) {
   CAR.acc += ((CAR.speed - sp0) / Math.max(dt, 1e-3) - CAR.acc) * Math.min(1, dt * 6);
   g.rotation.x = bike ? -CAR.st * .3 * Math.min(1, sa / 4) : -CAR.st * .045 * Math.min(1, sa / MX * 2);                     // virajda yatma
   g.rotation.z = bike ? 0 : THREE.MathUtils.clamp(-CAR.acc * .006, -.05, .05);                                                 // gaz/frende baş kaldırma
-  { const [hx, hz] = fwd(g.rotation.y), a = v.L * .42, b = v.W * .42, gy = (x, z) => onPier(x, z) ? .4 : Math.max(0, H(x, z)) + .1, px = g.position.x, pz = g.position.z;
+  { const [hx, hz] = fwd(g.rotation.y), a = v.L * .42, b = v.W * .42, gy = (x, z) => onPier(x, z) ? .4 : Math.max(mk ? -.75 : 0, H(x, z)) + .1, px = g.position.x, pz = g.position.z;
     const yf = gy(px + hx * a, pz + hz * a), yb = gy(px - hx * a, pz - hz * a), yl = gy(px - hz * b, pz + hx * b), yr = gy(px + hz * b, pz - hx * b);
     g.position.y = Math.max((yf + yb) / 2, (yl + yr) / 2, gy(px, pz)); g.rotation.order = 'YXZ';
     g.rotation.z += Math.atan2(yf - yb, 2 * a); g.rotation.x += Math.atan2(yr - yl, 2 * b); }
@@ -2644,7 +2651,7 @@ function frame(now = 0) {
   renderer.setRenderTarget(rt); renderer.render(scene, cam);
   renderer.setRenderTarget(null); renderer.render(postScene, postCam);
 }
-if (location.hostname === "localhost") window.__kt = { savTick, MOG, mogTick, mogKorna, itele, konYol, KON, KP, konTick, kpTick, konAt, onKop, kopY, bin, indir, fisek, RIDE, sut, hamsiTick, POI, MODELS, exitCar, drive, blocked, groundY, zc, yolZ, H, people, SKIDS, cats, KOL, MERD, vehTick, hwTick, escortTick, place, renderer, cam, enterOda, exitOda, setFps, BMWV, DECK, VEH, NPCS, RUN, OBB, get me() { return me; }, police, ESC, others, teleportTo, ACT, CAR, audi, view, enterCar, keys, joy, ICE, get FPS() { return FPS; } };
+if (location.hostname === "localhost") window.__kt = { bosYer, savTick, MOG, mogTick, mogKorna, itele, konYol, KON, KP, konTick, kpTick, konAt, onKop, kopY, bin, indir, fisek, RIDE, sut, hamsiTick, POI, MODELS, exitCar, drive, blocked, groundY, zc, yolZ, H, people, SKIDS, cats, KOL, MERD, vehTick, hwTick, escortTick, place, renderer, cam, enterOda, exitOda, setFps, BMWV, DECK, VEH, NPCS, RUN, OBB, get me() { return me; }, police, ESC, others, teleportTo, ACT, CAR, audi, view, enterCar, keys, joy, ICE, get FPS() { return FPS; } };
 { const done = new Set();
   for (const f of [...people, ...kids, ...SKIDS, ...ballKids, ...NPCS.map((n) => n.fig)]) if (!done.has(f)) { done.add(f); bakeFig(f); }
   for (const c of [...cats, ...chickens, ...cows]) if (!done.has(c)) { done.add(c); bake(c, Object.values(c.userData.p || {})); }
