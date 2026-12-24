@@ -219,7 +219,7 @@
   <button class="ib" id="rl" aria-label="sola dön"><svg viewBox="0 0 16 16"><path d="M7 1h1v2h4v1h1v1h1v7h-1v1h-1v1H5v-2h6V6H8v2H7V7H6V6H5V5h1V4h1V3h0z"/></svg><kbd>q</kbd></button>
   <button class="ib" id="rr" aria-label="sağa dön"><kbd>e</kbd><svg viewBox="0 0 16 16"><path d="M9 1h-1v2H4v1H3v1H2v7h1v1h1v1h7v-2H5V6h3v2h1V7h1V6h1V5h-1V4H9V3z"/></svg></button>
   <button class="ib" id="callCar" hidden aria-label="makam aracını çağır">aracı çağır</button><button class="ib" id="actBtn" hidden aria-label="etkileşim">sev<kbd>f</kbd></button><button class="ib red" id="carBtn" hidden aria-label="arabaya bin">bin<kbd>f</kbd></button><button class="ib" id="horn" hidden aria-label="korna">korna<kbd>h</kbd></button>
-  <button class="ib" id="fotoBtn" aria-label="fotoğraf çek">foto<kbd>boşluk</kbd></button><button class="ib" id="fisBtn" aria-label="havai fişek at">fişek<kbd>f</kbd></button><button class="ib red" id="ucBtn" aria-label="kanatla uç"><svg viewBox="0 0 16 16"><path d="M0 6L5 2L7 6H9L11 2L16 6L12 9L10 9L9 14H7L6 9L4 9z"/></svg><span id="ucLbl">uç</span><kbd>u</kbd></button>
+  <button class="ib" id="fotoBtn" aria-label="fotoğraf çek">foto<kbd>boşluk</kbd></button><button class="ib" id="fisBtn" aria-label="havai fişek at">fişek<kbd>f</kbd></button><button class="ib red" id="ucBtn" aria-label="kağıt uçakla uç"><svg viewBox="0 0 16 16"><path d="M1 8L15 1L10 15L7 10z"/></svg><span id="ucLbl">uç</span><kbd>u</kbd></button>
   <button class="ib red" id="chatBtn" aria-label="sohbet"><svg viewBox="0 0 16 16"><path d="M2 2h12v9H8l-3 3v-3H2zM4 5h8v1H4zM4 7h6v1H4z"/></svg><kbd>ent</kbd></button>
 </div>
 <div class="hud col"><button class="ib light" id="zin" aria-label="yakınlaş">+</button><button class="ib light" id="zout" aria-label="uzaklaş">−</button><button class="ib" id="me" aria-label="sana dön">◎</button></div>
@@ -1664,7 +1664,7 @@ function weatherTick(dt, t) { const w = WXS[WX.cur]; WX.b = Math.min(1, WX.b + d
 // ---------- SOHBET + ÇEVRİMİÇİ: gerçek oyuncular (supabase realtime). vatandaş sözleri ayrı: küçük krem balon, listeye girmez ----------
 const SB_URL = 'https://woimoagfimtsfguiqtyp.supabase.co', SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndvaW1vYWdmaW10c2ZndWlxdHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2Nzg4MjgsImV4cCI6MjExMjI1NDgyOH0.Nc0BhOh-bMpAJ0qLhe7Bbhcjrw43CfxqdTW5w9efUhM';
 const myId = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3);   // her açılışta yeni (aynı tarayıcıda iki sekme karışmasın)
-const VER = 38;   // yayınlarken artır, ver.js içindeki sayıyı da aynı yap → oyundaki herkes kendiliğinden yenilenir
+const VER = 39;   // yayınlarken artır, ver.js içindeki sayıyı da aynı yap → oyundaki herkes kendiliğinden yenilenir
 let verBusy = false;
 async function checkVer() { if (verBusy) return; verBusy = true;
   try { const r = await fetch('/idk/ver.js?n=' + Date.now(), { cache: 'no-store' }); const v = parseInt(await r.text(), 10);
@@ -1729,7 +1729,7 @@ function mpTick(dt, t, moving) {
   if (chan && (Math.hypot(me.position.x - lastPos.x, me.position.z - lastPos.z) > .02 ? t - lastPos.t > (CAR.driving || FLY.on ? 1 : .1) : t - lastPos.t > 2 || (moving !== lastPos.mv && t - lastPos.t > .03))) {
     lastPos = { x: me.position.x, z: me.position.z, t, mv: moving }; chan.send({ type: 'broadcast', event: 'pos', payload: { id: myId, s: +(performance.now() / 1000).toFixed(3), x: +me.position.x.toFixed(2), z: +me.position.z.toFixed(2), ry: +me.rotation.y.toFixed(2), mv: moving, run: !!RUN.now, h: RIDE.k && me.visible ? +(me.position.y - groundY(me.position.x, me.position.z)).toFixed(1) : undefined, rd: CAR.ride ? CAR.ride.id : null } }); }
   const now = performance.now();
-  for (const [oid, o] of others) o.fig.visible = !o.rd && !VEH.some((v) => v.driver === oid && now - v.lastMsg < 6000 && v.m.prof !== 'bike');
+  for (const [oid, o] of others) o.fig.visible = !o.rd && !o.pl && !VEH.some((v) => v.driver === oid && now - v.lastMsg < 6000 && v.m.prof !== 'bike');
   for (const o of others.values()) { const f = o.fig; const sv = VEH.find((v) => v.driver === o.id && v !== CAR.v && now - v.lastMsg < 6000), e = sv ? { x: sv.g.position.x, z: sv.g.position.z, a: 0 } : o.pl ? { x: o.pl.g.position.x, z: o.pl.g.position.z, a: 0 } : ornek(o) || { x: o.tx, z: o.tz, a: o.ry }; f.position.x = e.x; f.position.z = e.z;
     f.position.y = groundY(f.position.x, f.position.z) + (e.y || 0); f.rotation.y += Math.atan2(Math.sin(e.a - f.rotation.y), Math.cos(e.a - f.rotation.y)) * (1 - Math.exp(-dt * 16)); if (o.mv) { o.ph += dt * (o.run ? 16 : 11); swing(f, Math.sin(o.ph) * (o.run ? .95 : .6)); } else swing(f, 0);
     const sp = inOdaArea(f.position.x, f.position.z) === ODA_ON ? toScreen(f, 3.85) : null; if (sp && !bubs.some((b) => b.obj === f)) { o.tg.style.display = ''; o.tg.style.transform = `translate(${sp[0]}px, ${sp[1]}px) translate(-50%, -100%)`; } else o.tg.style.display = 'none'; }
@@ -2384,27 +2384,13 @@ function vehTick(dt) {
 }
 
 // uçaklar ve havalimanı 2026-12-10 kaldırıldı (kullanıcı isteği); eski bağlantılar için boş yer tutucular
-// ---------- KANATLA UÇUŞ (U), hezarfen ahmed çelebi gibi: herkes kendi karakteriyle, sırtında kanatla uçar; şino sırtında. (kağıt uçak 2026-12-25 kalktı, kullanıcı isteği)
-// fare / joystick yön, tıkla takla, basılı tut hız, F havai fişek, boşluk fotoğraf, U in.
+// ---------- KAĞIT UÇAK (U): her yerden kalkar, şehrin üstünde süzülür. fare / joystick yön, tıkla takla, basılı tut hız, F havai fişek, boşluk fotoğraf, U in.
 // düşme yok: çatılara ve tepeye değince seker. köprünün altından geçilebilir.
 const FLY = { on: false, ground: false, speed: 0, crash: 0, near: null, p: new THREE.Vector3(), yaw: 0, pit: 0, bank: 0, v: 33, ix: 0, iy: 0, ax: 0, ay: 0, hold: 0, down: 0, roll: 0, rs: 1, fis: 4, fisT: 0, foto: false, sek: 0, top: null, sendT: 0 };
-const UCAK = new THREE.Group(); UCAK.rotation.order = 'YXZ';   // yalnız uçuşun yönünü tutar, çizilmez
-const KRENK = ['#c8443a', '#3f73ad', '#e8b83a', '#3f8a5a', '#7a4a8a', '#e8702a', '#2f9aa8', '#c85a8a'];
-// kanat: ahşap çıta, keten bez, uçlara doğru açılan tüyler. iki boğumlu, çırpınca bükülür
-function kanat(f) { const u = f.userData; if (u.kn) return u.kn; let h = 0; for (const c of String(f === me ? player.name : u.ad || f.id)) h = (h * 31 + c.charCodeAt(0)) >>> 0; const renk = KRENK[h % KRENK.length], kok = new THREE.Group(), K = { kok, ic: [], dis: [], ph: Math.random() * 6 };
-  const parca = (g, L) => { const B = {}; for (const [w, hh, d, c, x, y, z, r = 0] of L) (B[c] || (B[c] = [])).push(new THREE.BoxGeometry(w, hh, d).translate(0, -hh / 2, 0).applyMatrix4(new THREE.Matrix4().makeRotationZ(r)).translate(x, y, z)); for (const c in B) { const m = new THREE.Mesh(mergeGeometries(B[c]), M(c)); m.castShadow = true; g.add(m); } };
-  for (const s2 of [-1, 1]) { const a = new THREE.Group(), b = new THREE.Group(), I = [[1.6, .11, .12, '#8a6340', s2 * .8, .48, -.03], [1.6, .8, .05, '#efe4c8', s2 * .8, .4, 0], [.07, .85, .08, '#8a6340', s2 * .55, .42, -.03], [.07, .85, .08, '#8a6340', s2 * 1.15, .42, -.03]], D = [[1.7, .1, .11, '#8a6340', s2 * .8, .46, -.03], [1.15, .62, .05, '#efe4c8', s2 * .56, .4, 0]];
-    for (let i = 0; i < 6; i++) I.push([.27, .62 + i * .03, .04, i % 2 ? renk : '#f6efdc', s2 * (.14 + i * .27), -.3, .01]); for (let i = 0; i < 8; i++) D.push([.25, .85 + i * .07, .04, i % 2 ? '#f6efdc' : renk, s2 * (.12 + i * .205), .2 - (i < 5 ? .35 : (8 - i) * .1), .01 + (i % 2) * .02, s2 * i * .115]);
-    parca(a, I); parca(b, D); a.position.set(s2 * .2, 1.38, -.34); b.position.x = s2 * 1.6; a.add(b); kok.add(a); K.ic.push(a); K.dis.push(b); }
-  parca(kok, [[.9, .13, .6, '#6b4a30', 0, 1.72, 0], [.9, .13, .6, '#6b4a30', 0, 1.2, 0], [.5, .8, .1, '#6b4a30', 0, 1.8, -.3]]); f.add(kok); u.kn = K; return K; }
-const _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion(), _ea = new THREE.Euler(0, 0, 0, 'YXZ'), YAT = 1.22, GOG = 1.45 * 1.4;
-// karakterin havadaki duruşu: gövde öne yatar, kollar kanatların altında açık. çır: 0 süzülme, 1 çırpma
-function kanatPoz(f, x, y, z, a, p, b, cir, dt, t) { const K = kanat(f), u = f.userData; K.kok.visible = true; _ea.set(-p, a, b); _qa.setFromEuler(_ea); _qb.setFromAxisAngle(v3.set(1, 0, 0), YAT); f.quaternion.copy(_qa).multiply(_qb); f.position.set(x, y, z).sub(v3.set(0, GOG, 0).applyQuaternion(f.quaternion));
-  K.c = (K.c || 0) + (cir - (K.c || 0)) * Math.min(1, dt * 5); const e = K.ph; K.ph += dt * (2.2 + K.c * 9.5); const w = Math.sin(K.ph) * (.05 + K.c * .62) + .14, w2 = Math.sin(K.ph - .9) * (.05 + K.c * .5) + .06; K.ic[0].rotation.y = -w; K.ic[1].rotation.y = w; K.dis[0].rotation.y = -w2; K.dis[1].rotation.y = w2; const g = .12 * (1 - K.c); K.ic[0].rotation.z = g; K.ic[1].rotation.z = -g;
-  u.aL.rotation.set(0, 0, -1.35); u.aR.rotation.set(0, 0, 1.35); u.lL.rotation.x = .12 + Math.sin(t * 3.1) * .09; u.lR.rotation.x = .12 - Math.sin(t * 3.1) * .09; return K.c > .3 && Math.floor((e - 1.6) / 6.283) !== Math.floor((K.ph - 1.6) / 6.283); }
-function kanatKapat(f, a) { const u = f.userData; if (u.kn) u.kn.kok.visible = false; f.rotation.set(0, a, 0); for (const k of [u.aL, u.aR, u.lL, u.lR]) k.rotation.set(0, 0, 0); }
-function ucusPoz(dt, t) { const F = FLY, P = F.p, r = UCAK.rotation, cir = F.kalk > 0 || F.in ? 1 : F.hz ? .9 : Math.max(0, Math.min(1, (F.pit - .12) * 3)); if (kanatPoz(me, P.x, P.y, P.z, r.y, r.x * -1, r.z, cir, dt, t)) burst(.2, .035, 'lowpass', 480, .8, 0, .05);
-  sino.position.set(0, .95, -.62).multiplyScalar(1.45).applyQuaternion(me.quaternion).add(me.position); sino.quaternion.copy(_qa); sino.visible = true; }
+function kagitUcak(renk) { const g = new THREE.Group(), tri = (P, c) => { const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P.flat()), 3)); b.computeVertexNormals(); const m = new THREE.Mesh(b, new THREE.MeshLambertMaterial({ color: c, side: THREE.DoubleSide, flatShading: true, emissive: c, emissiveIntensity: .16 })); m.castShadow = true; g.add(m); };
+  for (const s of [-1, 1]) { tri([[0, .06, 2.3], [s * 1.75, .42, -1.5], [s * .16, .06, -1.3]], s < 0 ? '#ffffff' : '#ece8dd'); tri([[0, .06, 2.3], [s * .16, .06, -1.3], [0, -.62, -1.15]], s < 0 ? '#d8d3c6' : '#c6c0b2'); tri([[s * 1.75, .42, -1.5], [s * 1.28, .325, -.48], [s * 1.2, .31, -1.44]].map(([x, y, z]) => [x, y + .012, z]), renk); }
+  return g; }
+const UCAK = kagitUcak('#c8443a'); UCAK.scale.setScalar(.85); UCAK.visible = false; scene.add(UCAK);
 // çatı yükseklikleri: şehir bir kez tepeden çizilip okunur (1 piksel = 1 birim), ince şeyler (direk, tel) elenir
 const CATI = { x0: -215, z0: -130, w: 430, h: 390, a: null };
 function catiKur() { const { x0, z0, w, h } = CATI, t = new THREE.WebGLRenderTarget(w, h, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }), c = new THREE.OrthographicCamera(-w / 2, w / 2, h / 2, -h / 2, .1, 60), gizli = [];
@@ -2424,12 +2410,11 @@ function ucakTaban(x, z, y) { let t = Math.max(-.75, H(x, z)); const i = Math.ro
 function nearPlane() { return null; }
 function enterPlane() { if (FLY.on || !started) return; if (ODA_ON) exitOda(); if (CAR.v) exitCar(); if (CAR.ride) unride(); if (ACT.sit) standUp(); if (RIDE.k) indir();
   if (!CATI.a) try { catiKur(); } catch (e) { console.warn('çatı haritası kurulamadı', e); }
-  FLY.on = true; FLY.yaw = Math.atan2(-Math.sin(view.yaw), -Math.cos(view.yaw)); FLY.pit = 1; FLY.bank = FLY.roll = 0; FLY.v = 22; FLY.kalk = 1.5; FLY.in = 0; FLY.ax = FLY.ay = FLY.ix = FLY.iy = 0; FLY.hold = 0; FLY.fis = 4; goal = null; ptrs.clear();
-  const x = me.position.x, z = me.position.z; FLY.p.set(x, me.position.y + 2.2, z); UCAK.rotation.set(-1, FLY.yaw, 0); me.visible = true; document.documentElement.classList.add('flying'); $('ucus').hidden = false; $('ucLbl').textContent = 'in'; tip.style.display = 'none'; planeCam.init = false; ucakGoruntu(true);
-  burst(.7, .1, 'bandpass', 700, .7); logLine('', touch ? 'kanatlar açıldı. parmağını sür: yön, dokun: takla.' : 'kanatlar açıldı: fare yön, tıkla takla, basılı tut hız, f fişek, boşluk fotoğraf, u in.', true); if (Math.random() < .6) setTimeout(() => FLY.on && (Math.random() < .5 ? sayMe(pick(['hezarfen görse kıskanır!', 'galata\'dan üsküdar\'a!', 'uçuyoruuum!'])) : say(sino, pick(['ben buna binmem demiştim.', 'aşağı bakma, aşağı bakma...', 'kuşlar bizi kıskanıyo.']), 2.2, 2600, 'cat')), 1900); carUI(); }
+  FLY.on = true; FLY.yaw = Math.atan2(-Math.sin(view.yaw), -Math.cos(view.yaw)); FLY.pit = .1; FLY.bank = FLY.roll = 0; FLY.v = 33; FLY.ax = FLY.ay = FLY.ix = FLY.iy = 0; FLY.hold = 0; FLY.fis = 4; goal = null; ptrs.clear();
+  const x = me.position.x, z = me.position.z; FLY.p.set(x, Math.max(ucakTaban(x, z, 99) + 16, 44), z); me.visible = sino.visible = false; UCAK.visible = true; document.documentElement.classList.add('flying'); $('ucus').hidden = false; $('ucLbl').textContent = 'in'; tip.style.display = 'none'; planeCam.init = false; ucakGoruntu(true);
+  burst(.7, .1, 'bandpass', 700, .7); logLine('', touch ? 'uçuyorsun: parmağını sür: yön, dokun: takla.' : 'uçuyorsun: fare yön, tıkla takla, basılı tut hız, f fişek, boşluk fotoğraf, u in.', true); carUI(); }
 function ucakGoruntu(on) { const r = on ? (LITE ? 70 : 130) : LITE ? 45 : 70, c = sun.shadow.camera; c.left = c.bottom = -r; c.right = c.top = r; c.updateProjectionMatrix(); cullTick.t = 0; resize(); }   // uçarken gölge ve figürler daha uzağa kadar, bilgisayarda piksel daha ince
-function inis() { if (!FLY.on) return; if (FLY.in || FLY.alt < 5) exitPlane(); else { FLY.in = 1; FLY.kalk = 0; } }
-function exitPlane() { if (!FLY.on) return; FLY.on = false; kanatKapat(me, FLY.yaw); sino.rotation.set(0, FLY.yaw, 0); document.documentElement.classList.remove('flying'); $('ucus').hidden = true; $('ucLbl').textContent = 'uç'; $('nisan').hidden = true;
+function exitPlane() { if (!FLY.on) return; FLY.on = false; UCAK.visible = false; document.documentElement.classList.remove('flying'); $('ucus').hidden = true; $('ucLbl').textContent = 'uç'; $('nisan').hidden = true;
   const [x, z] = bosYer(FLY.p.x, FLY.p.z, bosMu); me.position.set(x, groundY(x, z), z); me.rotation.y = FLY.yaw; me.visible = true; sino.position.set(x + 1, groundY(x + 1, z), z + 1); sino.visible = true; view.yaw = view.yawT = Math.atan2(-Math.sin(FLY.yaw), -Math.cos(FLY.yaw)); view.dist = view.distT = D0; view.pitch = KAM[KM].p; view.focus.copy(me.position); lastPos.t = -1e9; ucakGoruntu(false);
   if (chan) chan.send({ type: 'broadcast', event: 'pl', payload: { id: myId, on: 0 } }); carUI(); }
 function takla() { if (!FLY.on || FLY.roll > 0) return; FLY.roll = 1; FLY.rs = FLY.ix < -.05 ? -1 : 1; burst(.35, .09, 'bandpass', 1100, .8); }
@@ -2440,28 +2425,27 @@ function flyTick(dt, t) { const F = FLY, P = F.p; let x = F.ax, y = F.ay;   // x
   const kx = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0), ky = (keys.w || keys.arrowup ? 1 : 0) - (keys.s || keys.arrowdown ? 1 : 0); if (kx || ky) { x = kx; y = ky * .8; } if (joy.id !== null) { x = joy.x; y = -joy.y; }
   if (P.x > 470 || P.x < -470 || P.z > 330 || P.z < -400) { const w = Math.atan2(-P.x, 60 - P.z); let d = w - F.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); if (AX(d) > .5) x = -Math.sign(d); }   // harita kenarı: yumuşakça geri döner
   const e = (v) => { const a = Math.max(0, AX(v) - .06) / .94; return Math.sign(v) * a * (.6 + .4 * a); }, h = Math.min(1, dt * 14); F.ix += (e(x) - F.ix) * h; F.iy += (e(y) - F.iy) * h;
-  if (F.down && t - F.down > .22) F.hold = 1; const hiz = !F.in && (F.hold || keys.shift || F.btn); F.hz = hiz;
-  F.yaw -= F.ix * 1.55 * dt; F.kalk = Math.max(0, (F.kalk || 0) - dt); const yk = F.in ? P.y - ucakTaban(P.x, P.z, P.y) : 99; F.pit += ((F.in ? (yk < 9 ? -.3 : -.95) : F.kalk > .4 ? 1.05 : F.iy * .95) - F.pit) * Math.min(1, dt * 6); if (P.y > 150 && F.pit > 0) F.pit *= 1 - Math.min(1, dt * 4);
-  F.v += (THREE.MathUtils.clamp((F.in ? (yk < 9 ? 9 : 22) : hiz ? 54 : 27) - (F.kalk > 0 ? 0 : Math.sin(F.pit) * (F.in ? 14 : 20)), 9, 76) - F.v) * Math.min(1, dt * (hiz ? 3.2 : 1.6)); F.bank += (F.ix * 1.15 - F.bank) * Math.min(1, dt * 10); if (F.roll > 0) F.roll = Math.max(0, F.roll - dt / .7);
-  const c = Math.cos(F.pit), sx = Math.sin(F.yaw), sz = Math.cos(F.yaw); P.x = THREE.MathUtils.clamp(P.x + sx * c * F.v * dt, -572, 572); P.z = THREE.MathUtils.clamp(P.z + sz * c * F.v * dt, -425, 430); P.y += Math.sin(F.pit) * F.v * dt;
-  if (F.in && yk < 2.6) { exitPlane(); burst(.16, .07, 'lowpass', 420, .8); return; }
-  const tb = F.in ? -99 : Math.max(ucakTaban(P.x, P.z, P.y), ucakTaban(P.x + sx * F.v * .25, P.z + sz * F.v * .25, P.y), ucakTaban(P.x + sx * F.v * .5, P.z + sz * F.v * .5, P.y)) + 2.4, t0 = ucakTaban(P.x, P.z, P.y) + .8; F.alt = P.y - Math.max(-.75, H(P.x, P.z)); F.sek -= dt;
+  if (F.down && t - F.down > .22) F.hold = 1; const hiz = F.hold || keys.shift || F.btn;
+  F.yaw -= F.ix * 1.55 * dt; F.pit += (F.iy * .95 - F.pit) * Math.min(1, dt * 6); if (P.y > 150 && F.pit > 0) F.pit *= 1 - Math.min(1, dt * 4);
+  F.v += (THREE.MathUtils.clamp((hiz ? 62 : 33) - Math.sin(F.pit) * 24, 15, 84) - F.v) * Math.min(1, dt * (hiz ? 3.2 : 1.6)); F.bank += (F.ix * 1.15 - F.bank) * Math.min(1, dt * 10); if (F.roll > 0) F.roll = Math.max(0, F.roll - dt / .7);
+  const c = Math.cos(F.pit), sx = Math.sin(F.yaw), sz = Math.cos(F.yaw); P.x = THREE.MathUtils.clamp(P.x + sx * c * F.v * dt, -572, 572); P.z = THREE.MathUtils.clamp(P.z + sz * c * F.v * dt, -240, 430); P.y += Math.sin(F.pit) * F.v * dt;
+  const tb = Math.max(ucakTaban(P.x, P.z, P.y), ucakTaban(P.x + sx * F.v * .25, P.z + sz * F.v * .25, P.y), ucakTaban(P.x + sx * F.v * .5, P.z + sz * F.v * .5, P.y)) + 2.4, t0 = ucakTaban(P.x, P.z, P.y) + .8; F.alt = P.y - Math.max(-.75, H(P.x, P.z)); F.sek -= dt;
   if (P.y < tb) { P.y += (tb - P.y) * Math.min(1, dt * 9); if (F.pit < .14) F.pit += (.14 - F.pit) * Math.min(1, dt * 9); if (F.sek <= 0) { F.sek = .8; burst(.18, .06, 'lowpass', 500); } }
   if (P.y < t0) { P.y += Math.min(t0 - P.y, 420 * dt); if (F.pit < 0) F.pit *= 1 - Math.min(1, dt * 14); }
   if (F.fis < 4) { F.fisT += dt; if (F.fisT > 4) { F.fisT = 0; F.fis++; } } else F.fisT = 0;
-  UCAK.position.copy(P); const kk = F.roll > 0 ? 1 - F.roll : 0, ks = kk * kk * (3 - 2 * kk); UCAK.rotation.set(-F.pit, F.yaw, F.bank + F.rs * ks * Math.PI * 2 + Math.sin(t * 2.1) * .03);
-  me.position.x = P.x; me.position.z = P.z; F.speed = F.v;
-  if (chan && t - F.sendT > .12) { F.sendT = t; chan.send({ type: 'broadcast', event: 'pl', payload: { s: +(performance.now() / 1000).toFixed(3), id: myId, on: 1, x: +P.x.toFixed(1), y: +P.y.toFixed(1), z: +P.z.toFixed(1), a: +F.yaw.toFixed(2), p: +F.pit.toFixed(2), b: +UCAK.rotation.z.toFixed(2), c: F.kalk > 0 || F.in || hiz ? 1 : 0 } }); }
+  UCAK.position.copy(P); UCAK.rotation.order = 'YXZ'; const kk = F.roll > 0 ? 1 - F.roll : 0, ks = kk * kk * (3 - 2 * kk); UCAK.rotation.set(-F.pit, F.yaw, F.bank + F.rs * ks * Math.PI * 2 + Math.sin(t * 2.1) * .03);
+  me.position.x = P.x; me.position.z = P.z; me.rotation.y = F.yaw; F.speed = F.v;
+  if (chan && t - F.sendT > .12) { F.sendT = t; chan.send({ type: 'broadcast', event: 'pl', payload: { s: +(performance.now() / 1000).toFixed(3), id: myId, on: 1, x: +P.x.toFixed(1), y: +P.y.toFixed(1), z: +P.z.toFixed(1), a: +F.yaw.toFixed(2), p: +F.pit.toFixed(2), b: +UCAK.rotation.z.toFixed(2) } }); }
   ucusHud(t); }
-function planeCam(dt) { const F = FLY, P = F.p, c = Math.cos(F.pit * .75), fx = Math.sin(F.yaw), fz = Math.cos(F.yaw), y = Math.sin(F.pit * .75), D = 11.5 + F.v * .05, k = planeCam.init ? 1 - Math.exp(-dt * 9) : 1; if (!planeCam.init) planeCam.v = new THREE.Vector3();
-  planeCam.init = true; v3.set(P.x - fx * c * D, P.y - y * D + 3.9, P.z - fz * c * D); v3.y = Math.max(v3.y, ucakTaban(v3.x, v3.z, P.y) + 1.2); const w = planeCam.v; if (k === 1) w.copy(v3).sub(P); else { v3.sub(P); w.lerp(v3, k); }   // araca göre yumuşar, hızda geride kalmaz
+function planeCam(dt) { const F = FLY, P = F.p, c = Math.cos(F.pit * .75), fx = Math.sin(F.yaw), fz = Math.cos(F.yaw), y = Math.sin(F.pit * .75), D = 9.5 + F.v * .035, k = planeCam.init ? 1 - Math.exp(-dt * 9) : 1; if (!planeCam.init) planeCam.v = new THREE.Vector3();
+  planeCam.init = true; v3.set(P.x - fx * c * D, P.y - y * D + 3.4, P.z - fz * c * D); v3.y = Math.max(v3.y, ucakTaban(v3.x, v3.z, P.y) + 1.2); const w = planeCam.v; if (k === 1) w.copy(v3).sub(P); else { v3.sub(P); w.lerp(v3, k); }   // araca göre yumuşar, hızda geride kalmaz
   cam.position.copy(P).add(w); cam.up.set(-fz * Math.sin(F.bank * .3), Math.cos(F.bank * .3), fx * Math.sin(F.bank * .3)); cam.lookAt(P.x + fx * c * 30, P.y + y * 30 + 1.5, P.z + fz * c * 30);
-  const fv = (cam.aspect < .8 ? 72 : 56) + Math.max(0, F.v - 27) * .32; if (AX(cam.fov - fv) > .05) { cam.fov += (fv - cam.fov) * (k === 1 ? 1 : Math.min(1, dt * 4)); cam.updateProjectionMatrix(); } cam.updateMatrixWorld();
+  const fv = (cam.aspect < .8 ? 72 : 56) + Math.max(0, F.v - 33) * .32; if (AX(cam.fov - fv) > .05) { cam.fov += (fv - cam.fov) * (k === 1 ? 1 : Math.min(1, dt * 4)); cam.updateProjectionMatrix(); } cam.updateMatrixWorld();
   KES.r.value = 0; view.focus.set(P.x + fx * 35, Math.max(0, H(P.x, P.z)), P.z + fz * 35); }
-const DIGER = new Map();   // uçan öteki oyuncular
-function planeMsg(q) { const o = others.get(q.id); if (!o) return; let u = DIGER.get(q.id); if (!q.on) { if (u) { kanatKapat(o.fig, q.a || u.g.rotation.y); DIGER.delete(q.id); o.pl = null; o.bf = null; } return; } if (![q.x, q.y, q.z, q.a, q.p, q.b].every(Number.isFinite)) return;
-  if (!u) { u = { g: new THREE.Group() }; u.g.rotation.order = 'YXZ'; u.g.position.set(q.x, q.y, q.z); o.fig.userData.ad = o.p.name; DIGER.set(q.id, u); } tampon(u, q, 80); u.c = q.c ? 1 : 0; u.t = performance.now(); o.pl = u; }
-function planeTick(dt) { for (const [id, u] of DIGER) { const o = others.get(id); if (!o || performance.now() - u.t > 5000) { DIGER.delete(id); if (o) { o.pl = null; kanatKapat(o.fig, u.g.rotation.y); } continue; } const g = u.g, q = ornek(u); g.position.set(q.x, q.y, q.z); g.rotation.set(-q.p, q.a, q.b); kanatPoz(o.fig, q.x, q.y, q.z, q.a, q.p, q.b, u.c || Math.max(0, Math.min(1, (q.p - .12) * 3)), dt, performance.now() / 1000); const sp = toScreen(g, 1.6); o.tg.style.display = sp ? '' : 'none'; if (sp) o.tg.style.transform = `translate(${sp[0]}px, ${sp[1]}px) translate(-50%, -100%)`; } }
+const DIGER = new Map();   // öteki oyuncuların uçakları
+function planeMsg(q) { const o = others.get(q.id); if (!o) return; let u = DIGER.get(q.id); if (!q.on) { if (u) { scene.remove(u.g); DIGER.delete(q.id); o.pl = null; } return; } if (![q.x, q.y, q.z, q.a, q.p, q.b].every(Number.isFinite)) return;
+  if (!u) { u = { g: kagitUcak('#3f73ad') }; u.g.rotation.order = 'YXZ'; u.g.position.set(q.x, q.y, q.z); scene.add(u.g); DIGER.set(q.id, u); } tampon(u, q, 80); u.t = performance.now(); o.pl = u; }
+function planeTick(dt) { for (const [id, u] of DIGER) { const o = others.get(id); if (!o || performance.now() - u.t > 5000) { scene.remove(u.g); DIGER.delete(id); if (o) o.pl = null; continue; } const g = u.g, q = ornek(u); g.position.set(q.x, q.y, q.z); g.rotation.set(-q.p, q.a, q.b); const sp = toScreen(g, 1.6); o.tg.style.display = sp ? '' : 'none'; if (sp) o.tg.style.transform = `translate(${sp[0]}px, ${sp[1]}px) translate(-50%, -100%)`; } }
 // göstergeler: pusula, radar (gerçek çatı haritası), hız, yükseklik, fişek
 const RDR = { im: null };
 function radarHarita() { const { w, h, a, x0, z0 } = CATI, c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), d = g.createImageData(w, h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const x = x0 + i, z = z0 + j, y = Math.max(0, H(x, z)), su = z > zc(x) && !onPier(x, z), b = a && a[j * w + i] - y > 3, r = b ? [226, 160, 92] : su ? [38, 78, 128] : z > 13.8 && z < 47 ? [70, 66, 84] : [58, 92, 62]; d.data.set([...r, 255], (j * w + i) * 4); } g.putImageData(d, 0, 0); RDR.im = c; }
@@ -2478,8 +2462,8 @@ function ucusHud(t) { if (t - (ucusHud.t || 0) < .06) return; ucusHud.t = t; con
   const birak = (e) => { if (!FLY.on) return; dur(e); if (FLY.down && !FLY.hold && e.type === 'pointerup' && e.button !== 2) takla(); FLY.down = FLY.hold = 0; };
   cvs.addEventListener('pointerup', birak); cvs.addEventListener('pointercancel', birak); cvs.addEventListener('pointermove', (e) => { if (FLY.on && ptrs.size) ptrs.clear(); }); cvs.addEventListener('contextmenu', (e) => { if (FLY.on) e.preventDefault(); });
   addEventListener('blur', () => { FLY.down = FLY.hold = 0; FLY.btn = false; });
-  addEventListener('keydown', (e) => { if (!started || chatOpen || (PCW && !PCW.hidden) || e.ctrlKey || e.metaKey) return; const k = e.key.toLowerCase(); if (k === 'u') { if (!e.repeat) FLY.on ? inis() : enterPlane(); dur(e); } else if (k === 'v' && !FLY.on && !ODA_ON) { if (!e.repeat) kamera(KM === 'yakin' ? 'kus' : 'yakin'); dur(e); } else if (FLY.on && (k === 'f' || k === ' ')) { if (!e.repeat) k === 'f' ? ucakFisek() : (FLY.foto = true); e.preventDefault(); dur(e); } });
-  $('ucBtn').onclick = () => { FLY.on ? inis() : enterPlane(); $('ucBtn').blur(); }; $('fisBtn').onclick = ucakFisek; $('fotoBtn').onclick = () => { FLY.foto = true; }; $('takBtn').onclick = takla;
+  addEventListener('keydown', (e) => { if (!started || chatOpen || (PCW && !PCW.hidden) || e.ctrlKey || e.metaKey) return; const k = e.key.toLowerCase(); if (k === 'u') { if (!e.repeat) FLY.on ? exitPlane() : enterPlane(); dur(e); } else if (k === 'v' && !FLY.on && !ODA_ON) { if (!e.repeat) kamera(KM === 'yakin' ? 'kus' : 'yakin'); dur(e); } else if (FLY.on && (k === 'f' || k === ' ')) { if (!e.repeat) k === 'f' ? ucakFisek() : (FLY.foto = true); e.preventDefault(); dur(e); } });
+  $('ucBtn').onclick = () => { FLY.on ? exitPlane() : enterPlane(); $('ucBtn').blur(); }; $('fisBtn').onclick = ucakFisek; $('fotoBtn').onclick = () => { FLY.foto = true; }; $('takBtn').onclick = takla;
   const hb = $('hizBtn'); hb.addEventListener('pointerdown', (e) => { hb.setPointerCapture(e.pointerId); FLY.btn = true; }); for (const n of ['pointerup', 'pointercancel']) hb.addEventListener(n, () => { FLY.btn = false; }); }
 
 // ---------- OTOBAN TRAFİĞİ: her iki yakada birkaç araç; doğuya giden güney şeritte, batıya giden kuzey şeritte; uçlarda u dönüşü. önünde sen varsan yavaşlar.
@@ -2910,7 +2894,7 @@ function frame(now = 0) {
     { const q = Math.atan2(vx, vz) - me.rotation.y; me.rotation.y += Math.atan2(Math.sin(q), Math.cos(q)) * (1 - Math.exp(-dt * 16)); } const ph0 = Math.sin(walkPh); walkPh += dt * (RUN.now ? 16 : 11) * Math.max(.6, spd); swing(me, Math.sin(walkPh) * (RUN.now ? .95 : .6));
     if (Math.sign(ph0) !== Math.sign(Math.sin(walkPh))) sfx.step(surfaceAt(me.position.x, me.position.z));
   } else if (!(CAR.v && CAR.v.m.prof === 'bike')) swing(me, 0);
-  if (!CAR.v && !CAR.ride && !FLY.on) me.position.y = groundY(me.position.x, me.position.z);
+  if (!CAR.v && !CAR.ride) me.position.y = groundY(me.position.x, me.position.z);
   rideTick(dt, t); pathTick(t); perfTick(t); dynRes(dt);
   if (ACT.sit && !ACT.sit.lie) { const u = me.userData; u.lL.rotation.x = u.lR.rotation.x = -1.45; me.position.y = groundY(me.position.x, me.position.z) + (ACT.sit.yoff ?? -.62); }
   if (ACT.hold) me.userData.aR.rotation.x = -1.0;
@@ -2924,7 +2908,6 @@ function frame(now = 0) {
   if (ODA_ON) { const m = .45 * ODA_S; sino.position.x = THREE.MathUtils.clamp(sino.position.x, OX0 * ODA_S + m, OX1 * ODA_S - m); sino.position.z = THREE.MathUtils.clamp(sino.position.z, KZ + OZ0 * ODA_S + m, KZ + OZ1 * ODA_S - m); }
   sino.position.y = groundY(sino.position.x, sino.position.z) + (sl > .5 ? Math.abs(Math.sin(t * 14)) * .1 : 0);
   sino.userData.tail.rotation.x = -.6 + Math.sin(t * (sl > .5 ? 9 : 2.2)) * .3;
-  if (FLY.on) ucusPoz(dt, t);
   const pl = place(me.position.x, me.position.z); if (pl !== lastPlace) { document.getElementById('place').textContent = pl; lastPlace = pl; }
   view.lookT = Math.max(0, (view.lookT || 0) - dt);
   if (CAR.driving && !view.lookT && Math.abs(CAR.speed) > .5) { const ry = CAR.v.g.rotation.y, want = Math.atan2(-Math.cos(ry), Math.sin(ry) * (CAR.speed < 0 ? 1 : 1));
@@ -3045,7 +3028,7 @@ function frame(now = 0) {
   renderer.setRenderTarget(rt); renderer.render(scene, cam);
   renderer.setRenderTarget(null); renderer.render(postScene, postCam); if (FLY.foto) fotoCek();
 }
-if (location.hostname === "localhost") window.__kt = { inis, kanat,  ICEV: () => [DAG.bx, DAG.bz], mpTick, DAG, DG, KZK, ZIP, TL2, zipP, tl2P, AYI, KECI, uyan, kartopu, KTP, ZT, GOL, GP, POI, ACT, TRM, BSK, UCR, mamaKoy, dagHiz, dagYak, pist, RUN, zt, KAR, HD, FLY, enterPlane, exitPlane, flyTick, takla, ucakFisek, ucakTaban, CATI, UCAK, scene, setNight, planeMsg, planeTick, bosYer, savTick, MOG, mogTick, mogKorna, itele, konYol, KON, KP, konTick, kpTick, konAt, onKop, kopY, bin, indir, fisek, RIDE, sut, hamsiTick, MODELS, exitCar, drive, blocked, groundY, zc, yolZ, H, people, SKIDS, cats, KOL, MERD, vehTick, hwTick, escortTick, place, renderer, cam, enterOda, exitOda, setFps, BMWV, DECK, VEH, NPCS, OBB, get me() { return me; }, police, ESC, others, teleportTo, CAR, audi, view, enterCar, keys, joy, ICE, get FPS() { return FPS; } };
+if (location.hostname === "localhost") window.__kt = { ICEV: () => [DAG.bx, DAG.bz], mpTick, DAG, DG, KZK, ZIP, TL2, zipP, tl2P, AYI, KECI, uyan, kartopu, KTP, ZT, GOL, GP, POI, ACT, TRM, BSK, UCR, mamaKoy, dagHiz, dagYak, pist, RUN, zt, KAR, HD, FLY, enterPlane, exitPlane, flyTick, takla, ucakFisek, ucakTaban, CATI, UCAK, scene, setNight, planeMsg, planeTick, bosYer, savTick, MOG, mogTick, mogKorna, itele, konYol, KON, KP, konTick, kpTick, konAt, onKop, kopY, bin, indir, fisek, RIDE, sut, hamsiTick, MODELS, exitCar, drive, blocked, groundY, zc, yolZ, H, people, SKIDS, cats, KOL, MERD, vehTick, hwTick, escortTick, place, renderer, cam, enterOda, exitOda, setFps, BMWV, DECK, VEH, NPCS, OBB, get me() { return me; }, police, ESC, others, teleportTo, CAR, audi, view, enterCar, keys, joy, ICE, get FPS() { return FPS; } };
 { const done = new Set();
   for (const f of [...people, ...kids, ...SKIDS, ...ballKids, ...NPCS.map((n) => n.fig)]) if (!done.has(f)) { done.add(f); bakeFig(f); }
   for (const c of [...cats, ...chickens, ...cows]) if (!done.has(c)) { done.add(c); bake(c, Object.values(c.userData.p || {})); }
