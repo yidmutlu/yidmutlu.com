@@ -41,22 +41,22 @@
     var kfg = location.pathname.indexOf('/keep-fucking-going/') === 0;
     var a = document.createElement('a');
     a.className = 'sn-chip';
-    a.href = document.getElementById('sino-notes') ? '#sino-notes' : (kfg ? '/keep-fucking-going/failed/' : '/how-many-times-ive-failed-so-far/') + '#sino-notes';
+    a.href = document.getElementById('sino-notes') ? '#sino-notes' : (kfg ? '/keep-fucking-going/' : '/keep-going/') + '#sino-notes';
     // "şino konuşuyor" tasarımı (kullanıcı 3 seçenekten seçti, 2026-12-09): solda şino, yanında küçük krem konuşma balonu
     a.setAttribute('aria-label', 'leave şino a note');
     a.innerHTML = '<img src="/images/cat-mark.png" alt="" width="30" height="30"><span class="sn-bub">leave me a note<small>i&#39;ll carry it</small></span>';
     if (follow) row.insertBefore(a, follow); else row.appendChild(a);
   })();
 
-  // Şino davet satırı: notların olmadığı her sayfanın altında (imzanın üstünde) küçük bir satır, failures'daki notlara götürür.
-  // Discord sürümünde (/keep-fucking-going/) kendi failed sayfasına gider. 404'te çıkmaz.
+  // Şino davet satırı: notların olmadığı her sayfanın altında (imzanın üstünde) küçük bir satır, keep going'in altındaki notlara götürür.
+  // Discord sürümünde (/keep-fucking-going/) kendi galerisinin altına gider. 404'te çıkmaz.
   (function () {
     if (document.getElementById('sino-notes') || document.querySelector('.nf, .notfound') || /404/.test(document.title)) return;
     var kfg = location.pathname.indexOf('/keep-fucking-going/') === 0;
     var p = document.createElement('p');
     p.className = 'sino-invite';
     p.innerHTML = '<img src="/images/cat-mark.png" alt="" width="16" height="16"><span>şino carries notes from visitors. <a href="' +
-      (kfg ? '/keep-fucking-going/failed/' : '/how-many-times-ive-failed-so-far/') + '#sino-notes">leave one</a></span>';
+      (kfg ? '/keep-fucking-going/' : '/keep-going/') + '#sino-notes">leave one</a></span>';
     var foot = document.querySelector('.sitefoot');
     if (foot) foot.parentNode.insertBefore(p, foot);
     else { var m = document.querySelector('main'); if (m) m.appendChild(p); }

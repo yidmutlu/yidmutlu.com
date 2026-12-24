@@ -5,7 +5,7 @@
   Yiğit bir notu kaldırmak isterse: Supabase > Table Editor > notes > hidden = true ya da sil.
 
   Üç parça:
-  1) #sino-notes bölümü (keep going'in en altı + failures): yazma kutusu + not listesi.
+  1) #sino-notes bölümü (keep going'in en altı): yazma kutusu + not listesi.
   2) keep going galerisi (columns.js'in window.kgGallery'si varsa): notlar görsellerin ARASINA krem mektup kartları olarak girer,
      arada "your turn" kartları var. Kimsenin en alta inmesine gerek kalmasın diye (kullanıcı isteği).
   3) Yerinde açılan yazma penceresi (sadece galerili sayfada): "your turn" kartı ve üstteki "leave şino a note" kapsülü açar.
@@ -110,10 +110,9 @@
   // Gerçek notların arkasında durur, sayfalar boş kalmasın diye. Discord sürümünde isim yerine "the one who collected these".
   var KFG = location.pathname.indexOf('/keep-fucking-going/') === 0;
   // yiğit'in notları (kullanıcı 2026-12-09, "2am" ve "still trying" notlarının yerine): her alanda TEK yiğit notu,
-  // ikisi aynı anda görünmez. galeride (kaydırırken) YIGIT_G, alttaki not bölümünde (keep going en altı + failures) YIGIT_B.
+  // ikisi aynı anda görünmez. alttaki not bölümünde (keep going en altı) YIGIT_B.
   var FROM_Y = KFG ? 'the one who collected these' : 'yiğit';
   var SINO = { body: 'i sleep sixteen hours a day and still get things done. you will be fine.', from: 'şino' };
-  var YIGIT_G = { body: 'everyone you admire has a failures page. mine is just public.', from: FROM_Y };
   var YIGIT_B = { body: "most of what's on this site was collected on bad days.", from: FROM_Y };
   // sabit notlar hep aynı sırada durur, gerçek notlar etraflarında en yeniden eskiye akar.
   // alttaki bölüm: 4. şino, 5. yiğit (ilk açılışta 5 not görünür). galeri: 1. mektup şino, 2. yiğit, sonra ziyaretçiler (kullanıcı isteği).
@@ -122,7 +121,7 @@
     fixed.forEach(function (p) { o.splice(Math.min(p[0], o.length), 0, p[1]); });
     return o;
   }
-  var BOTTOM = [[3, SINO], [4, YIGIT_B]], GALLERY = [[0, SINO], [1, YIGIT_G]];
+  var BOTTOM = [[3, SINO], [4, YIGIT_B]], GALLERY = [[0, SINO]];
   var notes = [];
   var listeners = [];
   function added(n) { listeners.forEach(function (f) { f(n); }); }
