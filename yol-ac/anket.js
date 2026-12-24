@@ -30,6 +30,7 @@ const STEPS=[
 
 let A={}, hist=[], cur=0, started=0;
 const KEY='yolac-taslak';
+const DIREKT=/[?&]anket(?=[=&]|$)/;
 const $=s=>document.querySelector(s);
 const visible=()=>STEPS.filter(s=>!s.when||s.when(A));
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -37,7 +38,7 @@ const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify({A,hist,cur,starte
 
 document.body.insertAdjacentHTML('beforeend',`
 <div id="survey">
-  <div class="sbar"><div class="wrap"><button class="back" id="aBack" aria-label="Geri">${BACK}</button><span class="where" id="aWhere"></span><span class="qn" id="aQn"></span></div><div class="prog"><i id="aProg"></i></div></div>
+  <div class="sbar"><div class="wrap"><button class="back" id="aBack" aria-label="Geri">${BACK}</button><span class="where" id="aWhere"></span><span class="qn" id="aQn"></span><button class="gez" id="aGez">Siteyi keşfet</button></div><div class="prog"><i id="aProg"></i></div></div>
   <div class="stage"><div id="aStep" class="step"></div></div>
 </div><div id="toast"></div>`);
 
@@ -57,7 +58,14 @@ function next(){
   if(!nx) return finish();
   render(STEPS.indexOf(nx));
 }
-$('#aBack').onclick=()=>{ if(!hist.length){ document.body.classList.remove('in'); scrollTo(0,0); return; } render(hist.pop()); };
+// anketten siteye çık: cevaplar taslakta kalır, düğmeler 'Ankete dön' olur
+function gez(){
+  draft=cur>0; setLabels(); document.body.classList.remove('in'); scrollTo(0,0);
+  if(DIREKT.test(location.search)) history.replaceState(null,'',location.pathname);   // yenileyince anket yeniden açılmasın
+  if(draft) toast('Cevapların duruyor.',2600);
+}
+$('#aGez').onclick=gez;
+$('#aBack').onclick=()=>{ if(!hist.length) return gez(); render(hist.pop()); };
 
 function render(i,first){
   cur=i; save();
@@ -152,10 +160,11 @@ function finish(){
     scrollTo({top:0});
   },170);
 }
-function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('on'); setTimeout(()=>el.classList.remove('on'),1800); }
-function setLabels(){ document.querySelectorAll('[data-label]').forEach(l=>l.textContent=draft?'Kaldığın yerden devam et':(l.dataset.label||'Ankete başla')); }
+function toast(t,ms){ const el=$('#toast'); el.textContent=t; el.classList.add('on'); setTimeout(()=>el.classList.remove('on'),ms||1800); }
+function setLabels(){ document.querySelectorAll('[data-label]').forEach(l=>l.textContent=draft?'Ankete dön':(l.dataset.label||'Ankete başla')); }
 
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-start]'); if(b){ e.preventDefault(); start(); } });
 setLabels();
 window.Anket={start, ARROW};
+if(DIREKT.test(location.search)) start();   // yidmutlu.com/yol-ac/?anket : story linki, anket doğrudan açılır
 })();
