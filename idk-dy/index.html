@@ -2121,23 +2121,21 @@ function escortTick(dt) {
 }
 
 // ---------- piksel efekti ----------
-const rt = new THREE.WebGLRenderTarget(4, 4, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthTexture: new THREE.DepthTexture(4, 4) });
+const rt = new THREE.WebGLRenderTarget(4, 4, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, samples: LITE ? 0 : 4, depthTexture: new THREE.DepthTexture(4, 4) });
 const post = new THREE.ShaderMaterial({
   uniforms: { tC: { value: rt.texture }, tD: { value: rt.depthTexture }, res: { value: new THREE.Vector2(4, 4) }, nf: { value: new THREE.Vector2(cam.near, cam.far) } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }',
   fragmentShader: `
     uniform sampler2D tC, tD; uniform vec2 res, nf; varying vec2 vUv;
     float lin(vec2 uv){ float z = texture2D(tD, uv).x * 2. - 1.; return 2. * nf.x * nf.y / (nf.y + nf.x - z * (nf.y - nf.x)); }
-    float bayer(vec2 p){ int i = int(mod(p.x,4.)) + int(mod(p.y,4.)) * 4;
-      float m[16] = float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.); return m[i] / 16. - .5; }
     void main(){
       vec2 p = floor(vUv * res), uv = (p + .5) / res, t = 1. / res;
       vec3 c = texture2D(tC, uv).rgb; float d = lin(uv), e = 0.;
       e = max(e, lin(uv + vec2(t.x, 0.)) - d); e = max(e, lin(uv - vec2(t.x, 0.)) - d);
       e = max(e, lin(uv + vec2(0., t.y)) - d); e = max(e, lin(uv - vec2(0., t.y)) - d);
       c = pow(max(c, 0.), vec3(1. / 2.2));
-      if (e / d > .03) c = mix(c, vec3(.14, .09, .18), .68);
-      float L = 13.; c = floor(c * L + .5 + bayer(p) * .5) / L;
+      if (e / d > .03) c = mix(c, vec3(.14, .09, .18), .5);
+      float L = 20.; c = floor(c * L + .5) / L;   // 2026-12-24: noktalar kalktı, piksel boyu aynı
       gl_FragColor = vec4(c, 1.);
     }`, depthTest: false, depthWrite: false
 });
