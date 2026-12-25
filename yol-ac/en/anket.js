@@ -14,20 +14,20 @@ const EGITIM=['Okuryazar değil','Okuryazar ama okul bitirmemiş','İlkokul','Or
 const yes=k=>a=>a[k]==='Evet';
 const STEPS=[
   {id:'onay', type:'consent'},
-  {id:'yer', where:'1 / 10', q:'Where did you spend most of your childhood?', type:'one', opts:['Köyde','İlçede ya da kasabada','İl merkezinde','Büyükşehirde'], show:['In a village','In a small town','In a provincial city','In a big city']},
-  {id:'aile', where:'2 / 10', q:'Of the people who raised you, how far did the most educated one go in school?', hint:'Your mother, father, grandmother, aunt… whoever raised you.', type:'one', opts:['Okula gitmedi','İlkokul','Ortaokul','Lise','Üniversite','Bilmiyorum'], show:['Never went to school','Primary school','Middle school','High school','University','I don’t know']},
-  {id:'rehber', where:'3 / 10', q:'As a child, did you have someone who guided you?', type:'one', opts:['Evet','Hayır'], show:['Yes','No']},
-  {id:'ogretmen', where:'4 / 10', q:'Did a teacher make you love a subject, or put you off it?', type:'one', opts:['Sevdirdi','Soğuttu','İkisi de','Hiçbiri'], show:['Made me love it','Put me off it','Both','Neither']},
+  {id:'yer', where:'1 / 10', q:'Where did you spend most of your childhood?', type:'one', opts:['Köyde','İlçede ya da kasabada','İl merkezinde','Büyükşehirde'], show:['In a village','In a small town','In a mid-sized city (provincial centre)','In a big city']},
+  {id:'aile', where:'2 / 10', q:'Thinking of the people who raised you, what is the highest level of schooling any of them reached?', hint:'Your mother, father, grandmother, aunt… whoever raised you.', type:'one', opts:['Okula gitmedi','İlkokul','Ortaokul','Lise','Üniversite','Bilmiyorum'], show:['Never went to school','Primary school','Middle school','High school','University','I don’t know']},
+  {id:'rehber', where:'3 / 10', q:'When you were a child, did you have someone to guide you on your education or your future?', type:'one', opts:['Evet','Hayır'], show:['Yes','No']},
+  {id:'ogretmen', where:'4 / 10', q:'Did a teacher ever make you love a subject, or put you off one?', type:'one', opts:['Sevdirdi','Soğuttu','İkisi de','Hiçbiri'], show:['Made me love one','Put me off one','Both','Neither']},
   {id:'merak', where:'5 / 10', q:'As a child, was there something you wanted to try but never had the chance to?', type:'one', opts:['Evet','Hayır'], show:['Yes','No']},
-  {id:'merak_ne', where:'5 / 10', when:yes('merak'), q:'What was it?', hint:'One sentence is enough.', type:'text', ph:'For example: I wanted to play the guitar, but there was no one in my village to teach me.',
-    tips:['An instrument, a sport, a course, a job…','What stopped you: money, distance, no one telling you?']},
-  {id:'olsaydi', where:'5 / 10', when:yes('merak'), q:'If you had had that chance, what would be different in your life today?', hint:'You can skip this one.', type:'text', max:500, ph:'For example: maybe I would be making music today.'},
-  {id:'erken', where:'6 / 10', q:'If you had known yourself earlier, would your life be different today?', type:'one', opts:['Evet','Hayır','Emin değilim'], show:['Yes','No','Not sure']},
-  {id:'simdi', where:'7 / 10', q:'What do you do now?', type:'one', opts:['Okuyorum','Çalışıyorum','İkisi de','İkisi de değil'], show:['I study','I work','Both','Neither']},
-  {id:'secim2', where:'8 / 10', q:'Before you chose your current degree or job, did you know about it?', type:'one', opts:['Adını bile duymamıştım','Duymuştum ama ne olduğunu bilmiyordum','Biliyordum ama bana göre değil sanıyordum','Biliyordum, hedefimdi'], show:['I had never even heard of it','I had heard of it but didn’t know what it was','I knew it, but thought it wasn’t for me','I knew it, it was my goal']},
-  {id:'destek', where:'9 / 10', q:'Looking back, what kind of support did you want most as a child?', type:'one', opts:['Bana yol gösteren biri','Bana inanan biri','Daha iyi bir okul','Bir kurs ya da etkinlik','Meslekleri yakından tanımak','Maddi destek','Başka bir şey','Hiçbiri'], show:['Someone to guide me','Someone who believed in me','A better school','A course or an activity','Seeing different jobs up close','Financial support','Something else','None']},
-  {id:'mektup', where:'10 / 10', q:'If you could go back to being 10, what would you do differently in your life?', type:'text', ph:'For example: I would ask more questions.', share:true,
-    tips:['School, family, friends, a decision…','Who would you ask for help, what would you try?']}
+  {id:'merak_ne', where:'5 / 10', when:yes('merak'), q:'What was it?', hint:'One sentence is enough.', type:'text', ph:'For example: I wanted to play the guitar, but there was no one in my village who could teach me.',
+    tips:['An instrument, a sport, a course, a job…','What got in the way: money, distance, or nobody telling you it was possible?']},
+  {id:'olsaydi', where:'5 / 10', when:yes('merak'), q:'If you had had that chance, how would your life be different today?', hint:'You can skip this one if you like.', type:'text', max:500, ph:'For example: I might be working in music today.'},
+  {id:'erken', where:'6 / 10', q:'If you had got to know yourself and discovered what you love earlier on, do you think your life could be different today?', type:'one', opts:['Evet','Hayır','Emin değilim'], show:['Yes','No','Not sure']},
+  {id:'simdi', where:'7 / 10', q:'What are you doing at the moment?', type:'one', opts:['Okuyorum','Çalışıyorum','İkisi de','İkisi de değil'], show:['Studying','Working','Both','Neither']},
+  {id:'secim2', where:'8 / 10', q:'Did you know about your current field of study or job before you chose it?', type:'one', opts:['Adını bile duymamıştım','Duymuştum ama ne olduğunu bilmiyordum','Biliyordum ama bana göre değil sanıyordum','Biliyordum, hedefimdi'], show:['I had never even heard of it','I had heard of it, but didn’t know what it involved','I knew about it, but thought it wasn’t for me','I knew about it, and it was my goal']},
+  {id:'destek', where:'9 / 10', q:'Looking back, what kind of support would you have wanted most as a child?', type:'one', opts:['Bana yol gösteren biri','Bana inanan biri','Daha iyi bir okul','Bir kurs ya da etkinlik','Meslekleri yakından tanımak','Maddi destek','Başka bir şey','Hiçbiri'], show:['Someone to guide me','Someone who believed in me','A better school','A course or activity','A closer look at different jobs','Financial support','Something else','None of these']},
+  {id:'mektup', where:'10 / 10', q:'If you could go back to being 10 years old, what would you do differently in your life?', type:'text', ph:'For example: I would ask more questions.', share:true,
+    tips:['School, family, friends, a decision…','Who would you ask for help? What would you try?']}
 ];
 
 let A={}, hist=[], cur=0, started=0;
@@ -85,14 +85,14 @@ function render(i,first){
 function html(s){
   const q=s.q?`<h2>${esc(s.q)}</h2>`:'', hint=s.hint?`<p class="hint">${esc(s.hint)}</p>`:'';
   if(s.type==='consent') return `
-    <h2>Before you start</h2>
+    <h2>What to know before you start</h2>
     <ul class="consent">
       <li>${ICO.lock}<span><b>Your answers are anonymous.</b></span></li>
-      <li>${ICO.user}<span><b>For people aged 18 and over.</b> You describe your childhood as you see it today.</span></li>
-      <li>${ICO.skip}<span><b>You can skip any question.</b> If you close the page, you can continue where you left off.</span></li>
-      <li>${ICO.chart}<span><b>Answers are analysed together</b> and used only for this research.</span></li>
+      <li>${ICO.user}<span><b>For people aged 18 and over.</b> You will be describing your childhood as you see it today.</span></li>
+      <li>${ICO.skip}<span><b>You can skip any question.</b> If you close the page, you can pick up where you left off.</span></li>
+      <li>${ICO.chart}<span><b>Answers are analysed collectively</b> and used only for this research.</span></li>
     </ul>
-    <p class="disc">This research was prepared by Yiğit Mutlu within the Vicdanlı Bilim Gönüllüsü (Conscientious Science Volunteers) Programme run by the Sani Şener Foundation and YGA. It does not represent the official views of these institutions. Questions and feedback: contact@yidmutlu.com</p>
+    <p class="disc">This study was prepared by Yiğit Mutlu as part of the Vicdanlı Bilim Gönüllüsü (Conscientious Science Volunteers) Programme, run jointly by the Sani Şener Foundation and YGA. It does not reflect the official views of either organisation. Questions and feedback: contact@yidmutlu.com</p>
     <label class="check"><input type="checkbox" id="aOk" ${A.onay?'checked':''}> <span>I am 18 or older and I am taking part voluntarily.</span></label>
     <div class="actions"><button class="btn" id="aGo" ${A.onay?'':'disabled'}>Start ${ARROW}</button></div>`;
   if(s.type==='one'){
@@ -104,8 +104,8 @@ function html(s){
       <div class="actions"><button class="btn" id="aGo" ${v.anne&&v.baba?'':'disabled'}>Devam ${ARROW}</button><button class="skip" id="aSkip">Geç</button></div>`;
   }
   if(s.type==='text'){
-    const tips=s.tips?`<div class="tips"><b>To help you think</b><ul>${s.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:'';
-    const sh=s.share?`<label class="check"><input type="checkbox" id="aShareOk" ${A.izin?'checked':''}> <span>This answer may be shown on the site without my name.</span></label>`:'';
+    const tips=s.tips?`<div class="tips"><b>Some prompts to get you started</b><ul>${s.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:'';
+    const sh=s.share?`<label class="check"><input type="checkbox" id="aShareOk" ${A.izin?'checked':''}> <span>This answer may be shown on the site, without my name.</span></label>`:'';
     return q+hint+`<textarea id="aF" maxlength="${s.max||1500}" placeholder="${esc(s.ph||'')}">${esc(A[s.id]||'')}</textarea>`+tips+sh+
       `<div class="actions"><button class="btn" id="aGo">Continue ${ARROW}</button><button class="skip" id="aSkip">Skip</button><span class="chars" id="aCh"></span></div>`;
   }
@@ -137,7 +137,7 @@ const SB_URL='https://woimoagfimtsfguiqtyp.supabase.co', SB_KEY='eyJhbGciOiJIUzI
 async function sbSend(rec){ try{ const r=await fetch(SB_URL+'/rest/v1/yolac_cevaplar',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({v:5,cevap:rec.cevap,paylas:!!rec.cevap.izin})}); return r.ok; }catch(e){ return false; } }
 async function sbOzet(){ try{ const r=await fetch(SB_URL+'/rest/v1/rpc/yolac_ozet',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:'{}'}); return r.ok? await r.json():null; }catch(e){ return null; } }
 window.YOLAC_OZET=sbOzet;
-const SHARE_TXT='Who guided you as a child? A 3-minute anonymous survey.', SHARE_URL='https://yidmutlu.com/yol-ac/en/';
+const SHARE_TXT='Who guided you when you were a child? A 3-minute, anonymous survey.', SHARE_URL='https://yidmutlu.com/yol-ac/en/';
 function finish(){
   const rec={v:3, gun:new Date().toISOString().slice(0,10), sure_sn:Math.round((Date.now()-started)/1000), cevap:Object.assign(JSON.parse(JSON.stringify(A)),{dil:'en'})};
   try{ localStorage.removeItem(KEY); }catch(e){}
@@ -150,22 +150,22 @@ function finish(){
     el.innerHTML=`<h2>Thank you.</h2>
       <p class="hint" id="aSent">Sending your answers…</p>
       <div class="box">
-        <p>This project is at its very first step. What you shared will help show what kind of programme is needed so that where a child is born in Türkiye no longer decides so much of their future.</p>
-        <p>Aggregated results will be shared on this site.</p>
+        <p>This project is only just beginning. What you have shared will help show what kind of programme is needed so that a child’s birthplace in Türkiye no longer decides so much of their future.</p>
+        <p>The combined results will be shared on this site.</p>
       </div>
-      <div class="actions"><button class="btn" id="aShare">Send to a friend ${ARROW}</button><a class="skip" id="aWa" target="_blank" rel="noopener">Send on WhatsApp</a><button class="skip" id="aHome">Back to the page</button></div>`;
+      <div class="actions"><button class="btn" id="aShare">Share with a friend ${ARROW}</button><a class="skip" id="aWa" target="_blank" rel="noopener">Share on WhatsApp</a><button class="skip" id="aHome">Back to the site</button></div>`;
     $('#aWa').href='https://wa.me/?text='+encodeURIComponent(SHARE_TXT+' '+SHARE_URL);
     $('#aShare').onclick=async()=>{
       const d={title:'yol aç',text:SHARE_TXT,url:SHARE_URL};
       try{ if(navigator.share) await navigator.share(d); else { await navigator.clipboard.writeText(d.url); toast('Link copied'); } }catch(e){}
     };
     $('#aHome').onclick=()=>{ document.body.classList.remove('in'); scrollTo(0,0); };
-    sent.then(ok=>{ const h=$('#aSent'); if(h) h.textContent=ok?'Your answers were saved anonymously.':'There was a connection problem and your answers could not be saved. Could you try again in a moment?'; if(ok&&window.ANKET_END) setTimeout(()=>window.ANKET_END(rec,el),600); });
+    sent.then(ok=>{ const h=$('#aSent'); if(h) h.textContent=ok?'Your answers were saved anonymously.':'There was a connection problem and your answers could not be saved. Could you try again a little later?'; if(ok&&window.ANKET_END) setTimeout(()=>window.ANKET_END(rec,el),600); });
     scrollTo({top:0});
   },170);
 }
 function toast(t,ms){ const el=$('#toast'); el.textContent=t; el.classList.add('on'); setTimeout(()=>el.classList.remove('on'),ms||1800); }
-function setLabels(){ document.querySelectorAll('[data-label]').forEach(l=>l.textContent=draft?'Continue':(l.dataset.label||'Take the survey')); }
+function setLabels(){ document.querySelectorAll('[data-label]').forEach(l=>l.textContent=draft?'Resume survey':(l.dataset.label||'Take the survey')); }
 
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-start]'); if(b){ e.preventDefault(); start(); } });
 setLabels();
