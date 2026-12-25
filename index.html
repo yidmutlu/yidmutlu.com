@@ -101,6 +101,8 @@ h2 { font-size: clamp(30px, 3.7vw, 58px); font-weight: 500; letter-spacing: -.03
 .shot { position: relative; z-index: 1; width: 53.6vw; margin: -11.800vw 0 0 auto; aspect-ratio: 1.38; overflow: hidden; border-radius: 6px; }
 .shot::after { content: ""; position: absolute; inset: 0 0 auto; height: 36%; background: linear-gradient(#000d 30%, #0000); pointer-events: none; transition: opacity .6s; }
 .shot picture { display: contents; } .shot img { width: 100%; height: 100%; object-fit: cover; object-position: 62% 40%; }
+/* yakın kadraj: araba azalsın, yiğit öne çıksın. iki katman aynı oranda büyür */
+.shot img, .shot::before { transform: scale(1.38); transform-origin: 66% 5%; } .shot::before, .shot::after { z-index: 1; }
 /* img gerçek siyah beyaz dosya (Google onu göstersin), renkli hali üzerine gelince açılır */
 .shot::before { content: ""; position: absolute; inset: 0; background: 62% 40% / cover no-repeat; opacity: 0; transition: opacity .6s; } .shot:hover::before { background-image: url(/images/ayna-renkli.jpg); opacity: 1; }
 @media (hover: hover) and (min-width: 761px) { .shot::before { background-image: url(/images/ayna-renkli.jpg); } }
@@ -160,7 +162,7 @@ h2 { font-size: clamp(30px, 3.7vw, 58px); font-weight: 500; letter-spacing: -.03
 
 
 @media (max-width: 760px) {
-  .hero { padding-top: 22px; } .shot { width: 100%; margin-top: -2.9vw; aspect-ratio: 1.05; } .intro { position: static; width: auto; margin-top: 22px; font-size: 19px; }
+  .hero { padding-top: 22px; } .shot { width: 100%; margin-top: -2.9vw; aspect-ratio: 1.05; } .shot img, .shot::before { transform: scale(1.2); transform-origin: 54% 5%; } .intro { position: static; width: auto; margin-top: 22px; font-size: 19px; }
   .say .two, .yt, .un, .facts dl { grid-template-columns: minmax(0, 1fr); } .yt div { padding-inline: 16px; padding-bottom: 6px; }
 }
 /* hareketi azalt ayarı açıksa html.az olur (head'deki betik). Yiğit: animasyonlar o cihazda da görünsün. Yalnız büyük kaymalar yumuşar: bölümler kaymadan belirir, tema dairesi ve yumuşak kaydırma yok */
