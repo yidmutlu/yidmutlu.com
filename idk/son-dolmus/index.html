@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#141d3a">
+<title>son dolmuş - yiğit mutlu</title>
+<meta name="description" content="kalaba, karlı bir akşam. son sefer sende.">
+<link rel="icon" type="image/png" sizes="32x32" href="/images/cat-icon-32.png"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png?v=3">
+<style>
+  @font-face { font-family: "Inter Tight"; src: url(/fonts/intertight.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: "Inter Tight"; src: url(/fonts/intertight-tr.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+011E-011F, U+0130-0131, U+015E-015F; }
+  html, body { margin: 0; height: 100%; background: #141d3a; color: #f4f1ea; overflow: hidden; overscroll-behavior: none; font: 500 16px/1.4 "Inter Tight", Inter, system-ui, sans-serif; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  button, a { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; } [hidden] { display: none !important; }
+  canvas.o { display: block; width: 100vw; height: 100vh; height: 100dvh; touch-action: none; }
+  .ust { position: fixed; z-index: 2; left: 20px; right: 20px; top: calc(16px + env(safe-area-inset-top)); display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; text-shadow: 0 1px 8px rgba(8,12,30,.7); }
+  .saat { font-size: 40px; font-weight: 600; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; } .sokak { margin-top: 6px; opacity: .85; } .para { text-align: right; } .para b { display: block; font-size: 26px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .hedef { position: fixed; z-index: 2; left: 50%; top: calc(18px + env(safe-area-inset-top)); transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 9px 16px 9px 11px; border-radius: 99px; background: rgba(14,20,44,.72); white-space: nowrap; pointer-events: none; } .hedef svg { width: 24px; height: 24px; flex: none; fill: #ffc56b; } .hedef.in svg { fill: #8fd0ff; } .hedef small { font-size: 14px; opacity: .75; font-variant-numeric: tabular-nums; }
+  .yolcu { position: fixed; z-index: 2; left: 20px; bottom: calc(20px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 6px; pointer-events: none; } .yolcu div { padding: 6px 12px; border-radius: 10px; background: rgba(14,20,44,.66); font-size: 14px; width: max-content; }
+  .soz { position: fixed; z-index: 2; left: 50%; bottom: calc(74px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: min(520px, 84vw); box-sizing: border-box; padding: 10px 16px; border-radius: 14px; background: #f4f1ea; color: #1a1a1a; text-align: center; opacity: 0; transition: opacity .25s; pointer-events: none; } .soz.on { opacity: 1; }
+  .hiz { position: fixed; z-index: 2; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom)); font-size: 40px; font-weight: 600; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; text-align: right; pointer-events: none; text-shadow: 0 1px 8px rgba(8,12,30,.7); } .hiz small { font-size: 14px; font-weight: 500; letter-spacing: 0; margin-left: 5px; opacity: .8; }
+  .pedal { position: fixed; z-index: 3; right: 18px; bottom: calc(24px + env(safe-area-inset-bottom)); display: none; gap: 14px; align-items: flex-end; } .pedal button { width: 74px; height: 74px; border: 0; border-radius: 22px; background: rgba(14,20,44,.62); touch-action: none; } .pedal #gaz { height: 112px; background: rgba(255,197,107,.9); color: #1a1a1a; font-weight: 600; } .pedal button.on { filter: brightness(1.25); }
+  .dir { position: fixed; z-index: 3; width: 132px; height: 44px; margin: -22px 0 0 -66px; border-radius: 99px; background: rgba(14,20,44,.5); pointer-events: none; } .dir i { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px; border-radius: 50%; background: #f4f1ea; }
+  .touch .pedal { display: flex; } .touch .hiz { bottom: auto; top: calc(74px + env(safe-area-inset-top)); font-size: 22px; } .touch .yolcu { bottom: auto; top: calc(118px + env(safe-area-inset-top)); left: 16px; } .touch .ust { left: 16px; right: 16px; } .touch .hiz { right: 16px; } .touch .soz { bottom: calc(160px + env(safe-area-inset-bottom)); }
+  .ses button { padding: 6px 0; border: 0; background: none; cursor: pointer; } .ses button + button { margin-left: 16px; } .ses { white-space: nowrap; position: fixed; z-index: 4; right: 20px; top: calc(74px + env(safe-area-inset-top)); padding: 6px 0; border: 0; background: none; opacity: .75; cursor: pointer; } .touch .ses { top: calc(104px + env(safe-area-inset-top)); right: 16px; }
+  @media (max-width: 760px) { .saat { font-size: 30px; } .para b { font-size: 21px; } .hedef { top: calc(74px + env(safe-area-inset-top)); left: 16px; transform: none; padding: 7px 13px 7px 9px; font-size: 14px; max-width: calc(100vw - 130px); box-sizing: border-box; } .hedef span { overflow: hidden; text-overflow: ellipsis; } .hedef small { font-size: 13px; } }
+  .perde { position: fixed; inset: 0; z-index: 6; display: flex; align-items: flex-end; padding: 40px 6vw calc(48px + env(safe-area-inset-bottom)); box-sizing: border-box; background: linear-gradient(rgba(14,20,44,.1), rgba(14,20,44,.35) 40%, rgba(14,20,44,.88)); } .perde > div { max-width: 460px; width: 100%; } h1 { margin: 0 0 10px; font-size: clamp(44px, 9vw, 84px); font-weight: 600; line-height: .95; letter-spacing: -.04em; } .perde p { margin: 0 0 22px; font-size: 18px; max-width: 38ch; }
+  .git { display: inline-block; padding: 13px 24px; border: 0; border-radius: 99px; background: #ffc56b; color: #1a1a1a; font-size: 18px; font-weight: 600; cursor: pointer; text-decoration: none; } .git:disabled { background: #5a6387; color: #f4f1ea; } .bag { margin-left: 18px; text-underline-offset: 4px; } .tus { margin: 20px 0 0 !important; font-size: 14px !important; opacity: .75; } dl { display: grid; grid-template-columns: 1fr auto; gap: 8px 20px; margin: 0 0 26px; font-size: 18px; } dt, dd { margin: 0; } dd { font-weight: 600; font-variant-numeric: tabular-nums; }
+  :focus-visible { outline: 3px solid #8fd0ff; outline-offset: 3px; } .osm { position: fixed; right: 8px; bottom: 2px; z-index: 7; font-size: 10px; opacity: .55; text-decoration: none; }
+</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+</head>
+<body>
+<div class="ust oyunda" hidden><div><div class="saat" id="saat">23:20</div><div class="sokak" id="sokak">sanatoryum caddesi</div></div><div class="para"><b id="para">0 lira</b><span id="say">0 yolcu</span></div></div>
+<div class="hedef oyunda" id="hedef" hidden><svg viewBox="0 0 24 24" id="ok"><path d="M12 2l8 19-8-5-8 5z"/></svg><span id="hAd"></span><small id="hM"></small></div>
+<div class="yolcu oyunda" id="yolcu" hidden></div><div class="soz" id="soz" role="status"></div>
+<div class="hiz oyunda" id="hiz" hidden>0<small>km/s</small></div><div class="ses oyunda" hidden><button id="ses" type="button">sesi kapat</button><button id="bitirB" type="button">bitir</button></div>
+<div class="pedal oyunda" hidden><button type="button" id="fren">fren</button><button type="button" id="gaz">gaz</button></div><div class="dir" id="dir" hidden><i></i></div>
+<div class="perde" id="bas"><div><h1>son dolmuş</h1><p>kalaba, karlı bir akşam. gece yarısına kırk dakika var. durakta bekleyenleri al, herkesi evine bırak.</p><button class="git" id="git" type="button" disabled>kar yağıyor…</button><a class="bag" href="/idk/kalaba/?gel">kalabaya dön</a><p class="tus" id="tus">w gaz, s fren, a d direksiyon, h korna. durağa yanaş ve dur, yolcu kendi biner.</p><p class="tus"><a href="/idk/?sinema">‹ kasaba</a></p></div></div>
+<div class="perde" id="son" hidden><div><h1>gece yarısı</h1><dl><dt>eve varan yolcu</dt><dd id="s1"></dd><dt>kazanç</dt><dd id="s2"></dd><dt>çarpma</dt><dd id="s3"></dd><dt>en iyi gecen</dt><dd id="s4"></dd></dl><button class="git" id="yine" type="button">bir sefer daha</button><a class="bag" href="/idk/kalaba/?gel">kalabaya dön</a></div></div>
+<a class="osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">harita © OpenStreetMap</a>
+<script type="module" src="oyun.js?v=2"></script>
+</body>
+</html>
