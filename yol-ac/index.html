@@ -232,6 +232,7 @@ h2{font-weight:800;font-size:clamp(34px,7.4vw,72px);line-height:1.03;letter-spac
 .res-i .b i{display:block;height:100%;width:0;background:var(--gold);border-radius:9px;transition:width 1s var(--ease)}
 .quotes{margin-top:26px;display:grid;gap:10px}
 .quotes blockquote{margin:0;padding:16px 18px;border-left:3px solid var(--gold);background:#fff;box-shadow:inset 0 0 0 1px var(--line);border-radius:0 14px 14px 0;font-size:17px;line-height:1.5;font-weight:500}
+@media(min-width:900px){.quotes{grid-template-columns:repeat(3,1fr)}.quotes blockquote{font-size:16px}}
 .quotes cite{display:block;margin-top:6px;font-style:normal;font-size:12.5px;font-weight:600;color:var(--muted)}
 .res-wait{margin-top:18px;padding:18px;border-radius:16px;background:var(--bg2);font-size:16px;line-height:1.5;color:var(--ink2)}
 .res-note{margin-top:12px;font-size:12.5px;color:var(--muted)}
@@ -518,8 +519,12 @@ const OGRETMENLER=[
 })();
 /* SİZDEN GELENLER */
 const pc=(a,b)=>b?Math.round(a/b*100):0;
-/* sitede sadece seçilmiş 3 cevap görünür (yazının başına göre eşleşir; değiştirmek için listeyi düzenle) */
-const VITRIN=['Sanırım ne olursa olsun istediğim bölümü okur','Keman çalmayı öğrenirdim','Daha çok deneyime katılır'];
+/* sitede sadece seçilmiş 3 cevap görünür. bas: gelen cevabın başı (eşleşmezse, yani gizlendiyse görünmez), yaz: düzgün Türkçesi (anlam aynı, yeni söz ekleme) */
+const VITRIN=[
+  {bas:'Enstrüman çalmak istiyordum', yaz:'Enstrüman çalmak istiyordum ama maddi imkânımız yetmiyordu. O tür kurslar yaşadığım yerde de pek yaygın değildi.'},
+  {bas:'Sanırım sevdiğim şeyleri yapmak', yaz:'Resim yapmayı çok seviyordum ama akademik kaygılar yüzünden hep geride bırakmak zorunda kaldım. Evet, 10 yaşında da.'},
+  {bas:'Daha çok deneyime katılır', yaz:'Daha çok deneyime katılır, nerede başarılı olduğumu deneyerek görmek isterdim.'}
+];
 function ozetHTML(o){
   if(!o) return '<p class="res-wait">Sonuçlara şu an ulaşılamıyor.</p>';
   if(o.n<5) return '<p class="res-wait">İlk cevaplar toplanıyor. İlk 5 kişiden sonra sonuçlar burada görünecek'+(o.n?' (şu an '+o.n+' kişi).':'.')+'</p>';
@@ -529,9 +534,9 @@ function ozetHTML(o){
     it(pc(o.merak_evet,o.merak_n),'denemek isteyip imkânı olmayan bir şey olduğunu söyledi')+
     it(pc(o.ogretmen_sogut,o.ogretmen_n),'bir öğretmen yüzünden bir dersten soğuduğunu söyledi')+
     it(pc(o.erken_evet,o.erken_n),'kendini daha erken tanısaydı hayatının farklı olacağını düşünüyor')+'</div>';
-  const vq=VITRIN.map(v=>(o.sozler||[]).find(q=>String(q.s||'').startsWith(v))).filter(Boolean);
+  const vq=VITRIN.map(v=>{ const q=(o.sozler||[]).find(q=>String(q.s||'').startsWith(v.bas)); return q&&{s:v.yaz,yer:q.yer}; }).filter(Boolean);
   if(vq.length) h+='<div class="quotes">'+vq.map(q=>'<blockquote>“'+escH(q.s)+'”<cite>'+(q.yer?escH(q.yer).toLocaleLowerCase('tr')+' büyüyen biri':'anonim')+'</cite></blockquote>').join('')+'</div>';
-  return h+'<p class="res-note">Sayılar anonim cevaplardan otomatik hesaplanıyor. Cümleler, yazanın izin verdikleri arasından seçiliyor.</p>';
+  return h+'<p class="res-note">Sayılar anonim cevaplardan otomatik hesaplanıyor. Cümleler izin verenlerden seçildi, yazımı düzeltilip kısaltıldı.</p>';
 }
 function fillBars(el){ setTimeout(()=>el.querySelectorAll('.res-i .b i').forEach(i=>i.style.width=i.dataset.w+'%'),150); }
 (async()=>{
