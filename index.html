@@ -80,7 +80,7 @@
   ]
 }
 </script>
-<script>(function(d){d.classList.add('js');var t;try{t=sessionStorage.getItem('ym-theme')}catch(e){}d.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');var on;try{if(/[?&]hareket/.test(location.search))localStorage.setItem('ym-motion','on');on=localStorage.getItem('ym-motion')==='on'}catch(e){}if(!on&&matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('still');try{}catch(e){}})(document.documentElement)</script>
+<script>(function(d){d.classList.add('js');var t;try{t=sessionStorage.getItem('ym-theme')}catch(e){}d.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');var on;try{if(/[?&]hareket/.test(location.search))localStorage.setItem('ym-motion','on');on=localStorage.getItem('ym-motion')==='on'}catch(e){}if(!on&&matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('still');try{var n=performance.getEntriesByType('navigation')[0];if(document.referrer.indexOf(location.origin+'/')===0&&!(n&&n.type==='reload'))d.classList.add('sade')}catch(e){}})(document.documentElement)</script>
 <link rel="preload" href="/fonts/intertight.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/intertight-tr.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:"Inter Tight";font-weight:400 600;font-display:swap;src:url(/fonts/intertight.woff2) format("woff2")}@font-face{font-family:"Inter Tight";font-weight:400 600;font-display:swap;src:url(/fonts/intertight-tr.woff2) format("woff2");unicode-range:U+011E-011F,U+0130-0131,U+015E-015F,U+20BA}</style>
 <style>
 :root { --bg: #fff; --ink: #111; --soft: #6b6b6b; --rule: #e4e4e4; --pad: clamp(20px, 3vw, 48px); --gap: clamp(88px, 10.500vw, 168px); --ease: cubic-bezier(.2,.8,.2,1); color-scheme: light; }
@@ -105,8 +105,12 @@ h2 { font-size: clamp(30px, 3.7vw, 58px); font-weight: 500; letter-spacing: -.03
 .shot::before { content: ""; position: absolute; inset: 0; background: 62% 40% / cover no-repeat; opacity: 0; transition: opacity .6s; } .shot:hover::before { background-image: url(/images/ayna-renkli.jpg); opacity: 1; }
 @media (hover: hover) and (min-width: 761px) { .shot::before { background-image: url(/images/ayna-renkli.jpg); } }
 .intro { position: absolute; left: var(--pad); bottom: 0; width: min(33vw, 460px); font-size: clamp(18px, 1.600vw, 24px); line-height: 1.38; letter-spacing: -.012em; }
-.js .hero h1 span { animation: rise 1s var(--ease) both; } .js .hero h1 span + span { animation-delay: .09s; } @keyframes rise { from { transform: translateY(.35em); opacity: 0; } }
-.js .shot { animation: open .8s var(--ease) both; } @keyframes open { from { clip-path: inset(100% 0 0 0 round 6px); } to { clip-path: inset(0 round 6px); } }
+/* açılış: isim ve fotoğrafın üstünden gece farı geçer (.far, yalnız css, tek katman kayar). site içinden dönünce html.sade: eski giriş */
+.sade .hero h1 span { animation: rise 1s var(--ease) both; } .sade .hero h1 span + span { animation-delay: .09s; } @keyframes rise { from { transform: translateY(.35em); opacity: 0; } }
+.hero h1.jp span { opacity: 0; } .hero h1 svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: currentColor; }
+.far { display: none; } .js:not(.sade):not(.still) .far { display: block; position: absolute; z-index: 3; inset: 0; overflow: hidden; pointer-events: none; } .far.bitti { display: none !important; }
+.far i { position: absolute; top: 0; bottom: 0; left: 0; width: 280%; opacity: .88; background: linear-gradient(100deg, transparent 44%, var(--bg) 56%); will-change: transform; animation: far 1.5s cubic-bezier(.45,.05,.55,.95) .15s both; } @keyframes far { from { transform: translateX(-64.28%); } to { transform: none; } }
+.sade .shot { animation: open .8s var(--ease) both; } @keyframes open { from { clip-path: inset(100% 0 0 0 round 6px); } to { clip-path: inset(0 round 6px); } }
 .js .intro { animation: rise .7s var(--ease) .15s both; }
 
 /* söz: aşağı indikçe kelimeler koyulaşır */
@@ -148,7 +152,7 @@ h2 { font-size: clamp(30px, 3.7vw, 58px); font-weight: 500; letter-spacing: -.03
 /* istasyon tabelası animasyonu afis.js içinde; başlayana kadar harfler görünmez */
 .js .ky:not(.in) path { opacity: 0; } .still .ky path { opacity: 1 !important; }
 @media (min-width: 761px) { .say { display: grid; grid-template-columns: minmax(0, 1fr) clamp(230px, 31vw, 600px); column-gap: clamp(32px, 6vw, 110px); align-items: start; } .say .lead, .say .two { grid-column: 1; } .say .lead { max-width: 13em; } .say .two { display: block; max-width: 32em; } .say .ky { grid-column: 2; grid-row: 1 / 3; width: 100%; } }
-@media (max-width: 760px) { .say .ky { display: none; } .bye .ky { display: block; width: 100%; margin-top: 72px; } }
+@media (max-width: 760px) { .say { display: flex; flex-direction: column; } .say .ky { order: 1; width: 100%; margin-top: 56px; } .say .two { order: 2; margin-top: 56px; } }
 .bye { padding: var(--gap) var(--pad) 28px; } .bye .mail { text-decoration: none; display: block; width: max-content; max-width: 100%; margin: 14px 0 0 -.04em; font-size: clamp(30px, 8vw, 150px); font-weight: 500; line-height: 1.100; letter-spacing: -.06em; text-align: left; } .mail span { background: linear-gradient(currentColor, currentColor) 0 94%/0 .035em no-repeat; transition: background-size .7s var(--ease); } .mail:hover span { background-size: 100% .035em; }
 .bye footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; margin-top: clamp(48px, 6vw, 96px); } .bye footer nav { display: flex; flex-wrap: wrap; gap: 8px 22px; } .bye footer a { text-decoration: none; } .bye footer a:hover { text-decoration: underline; }
 
@@ -239,6 +243,7 @@ html.still { scroll-behavior: auto; } .still .cat *, .still .read { animation: n
     <h1 aria-label="yiğit mutlu"><span>yiğit</span> <span>mutlu</span></h1>
     <div class="shot"><picture><source type="image/avif" srcset="/images/yigit-mutlu-siyah-beyaz.avif"><img src="/images/yigit-mutlu-siyah-beyaz.jpg" alt="yiğit mutlu in the side mirror of a car, black and white" width="1600" height="1098" fetchpriority="high"></picture></div>
     <p class="intro">political science student at ankara bilim university.</p>
+    <div class="far" aria-hidden="true"><i></i></div>
   </section>
 
   <section class="say">
@@ -284,11 +289,56 @@ html.still { scroll-behavior: auto; } .still .cat *, .still .read { animation: n
 (() => {
   const root = document.documentElement, $ = s => document.querySelector(s), still = root.classList.contains('still');
   // kelimeleri ayır (koyulaşma css'te)
+  const ky = $('.ky');
+  // far ismin üstünden geçerken değdiği harf bir an japonca olur. çizimler afişten (.ky) alınır, ek dosya inmez.
+  // bu betik geç kalsa da far css ile geçer, isim hep yerinde. isme dokununca yine oynar.
+  const h1 = $('.hero h1'), far = $('.far'), isik = far.firstElementChild;
+  if (!still) {
+    const NS = 'http://www.w3.org/2000/svg', el = (t, p) => p.appendChild(document.createElementNS(NS, t));
+    const yol = [...ky.children[1].querySelectorAll('path')], es = { 0: 0, 2: 1, 5: 4, 6: 5, 9: 6 }; // y ğ m u u -> イ イ ム ト ル
+    let raf = 0, svg;
+    const bitir = () => { cancelAnimationFrame(raf); if (svg) svg.remove(); svg = null; h1.classList.remove('jp'); };
+    const oynat = () => {
+      bitir();
+      const kutu = h1.getBoundingClientRect(), em = parseFloat(getComputedStyle(h1).fontSize), harf = [];
+      const iz = document.createElement('i'); iz.style.cssText = 'display:inline-block;width:0;height:0'; h1.firstElementChild.append(iz);
+      const taban = iz.getBoundingClientRect().bottom - kutu.top; iz.remove();
+      h1.querySelectorAll('span').forEach(s => { const t = s.firstChild; for (let i = 0; i < t.length; i++) { const r = document.createRange(); r.setStart(t, i); r.setEnd(t, i + 1); const b = r.getBoundingClientRect(); harf.push({ c: t.data[i], x: b.left - kutu.left, w: b.width }); } });
+      svg = el('svg', h1); svg.setAttribute('viewBox', '0 0 ' + kutu.width + ' ' + kutu.height); svg.setAttribute('aria-hidden', 'true');
+      const orta = taban - em * .36;
+      harf.forEach((h, i) => {
+        h.p = el('text', svg); h.p.textContent = h.c; h.p.setAttribute('x', h.x); h.p.setAttribute('y', taban); h.p.style.letterSpacing = 0;
+        if (!(i in es)) return;
+        const p = yol[es[i]], b = p.getBBox();
+        h.j = el('path', svg); h.j.setAttribute('d', p.getAttribute('d')); h.j.style.visibility = 'hidden';
+        h.j.setAttribute('transform', 'translate(' + (h.x + h.w / 2) + ' ' + orta + ') scale(' + em * .57 / 115 + ') translate(' + -(b.x + b.width / 2) + ' ' + -(b.y + b.height / 2) + ')');
+      });
+      h1.classList.add('jp');
+      const jp = harf.filter(h => h.j); let ilk = true;
+      const kare = t => {
+        const r = isik.getBoundingClientRect(), k = h1.getBoundingClientRect(), kenar = r.left + r.width / 2 - k.left + (r.top + r.height / 2 - k.top - orta) * .176; // ışığın kenarı, eğimiyle
+        let kalan = 0;
+        jp.forEach(h => {
+          const x = h.x + h.w / 2;
+          if (h.t == null) { if (kenar < x) { kalan++; return; } h.t = ilk ? -1e4 : t; }
+          const a = t - h.t < 170; if (a) kalan++;
+          if (a !== h.a) { h.a = a; h.j.style.visibility = a ? '' : 'hidden'; h.p.style.visibility = a ? 'hidden' : ''; }
+        });
+        ilk = false;
+        if (kalan && r.width) raf = requestAnimationFrame(kare); else bitir();
+      };
+      raf = requestAnimationFrame(kare);
+    };
+    isik.addEventListener('animationend', () => far.classList.add('bitti'));
+    const yazi = document.fonts ? document.fonts.load('500 20px "Inter Tight"', 'yiğit mutlu') : Promise.resolve();
+    if (!root.classList.contains('sade')) yazi.then(() => { if (!far.classList.contains('bitti')) oynat(); }).catch(() => {});
+    $('.hero').addEventListener('click', e => { const b = h1.getBoundingClientRect(); if (e.clientY < b.top || e.clientY > b.bottom) return; root.classList.remove('sade'); far.classList.add('bitti'); void far.offsetWidth; far.classList.remove('bitti'); oynat(); });
+  }
   const lead = $('.lead'); lead.innerHTML = lead.textContent.split(' ').map(w => '<i>' + w + '</i>').join(' ');
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
   document.querySelectorAll('.up, [data-in]').forEach(e => io.observe(e));
-  // japonca afiş: telefonda sayfanın sonunda durur; ekrana her gelişte ve dokununca tabela gibi döner (afis.js, yaklaşınca iner)
-  const ky = $('.ky'), yer = ky.parentNode, dar = matchMedia('(max-width: 760px)'), koy = () => (dar.matches ? $('.bye') : yer).append(ky); koy(); dar.addEventListener('change', koy);
+  // japonca afiş: telefonda ilk yazının altında; ekrana her gelişte ve dokununca tabela gibi döner (afis.js, yaklaşınca iner)
+  
   let gorunur = false; const oyna = () => { ky.classList.add('in'); if (!still && window.ymAfis) ymAfis.oyna(ky); };
   if (!still) { const y = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) return; y.disconnect(); const s = document.createElement('script'); s.src = '/afis.js?v=1'; s.onload = () => { s.tamam = 1; if (gorunur) oyna(); }; s.onerror = () => ky.classList.add('in'); ky.tabela = s; document.head.append(s); }, { rootMargin: '900px' }); y.observe(ky); }
   new IntersectionObserver(es => es.forEach(e => { if (e.intersectionRatio >= .3) { if (!gorunur) { gorunur = true; if (still || ky.tabela?.tamam) oyna(); } } else if (!e.isIntersecting && gorunur) { gorunur = false; ky.classList.remove('in'); if (window.ymAfis) ymAfis.dur(); } }), { threshold: [0, .3] }).observe(ky);
