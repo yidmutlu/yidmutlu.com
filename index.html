@@ -109,7 +109,7 @@ h2 { font-size: clamp(30px, 3.7vw, 58px); font-weight: 500; letter-spacing: -.03
 .sade .hero h1 span { animation: rise 1s var(--ease) both; } .sade .hero h1 span + span { animation-delay: .09s; } @keyframes rise { from { transform: translateY(.35em); opacity: 0; } }
 .hero h1.jp span { opacity: 0; } .hero h1 svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: currentColor; }
 .far { display: none; } .js:not(.sade):not(.still) .far { display: block; position: absolute; z-index: 3; inset: 0; overflow: hidden; pointer-events: none; } .far.bitti { display: none !important; }
-.far i { position: absolute; top: 0; bottom: 0; left: 0; width: 280%; opacity: .88; background: linear-gradient(100deg, transparent 44%, var(--bg) 56%); will-change: transform; animation: far 1.5s cubic-bezier(.45,.05,.55,.95) .1s both paused; } .far.basla i { animation-play-state: running; } @keyframes far { from { transform: translateX(-64.28%); } to { transform: none; } }
+.far i { position: absolute; top: 0; bottom: 0; left: 0; width: 280%; opacity: .88; background: linear-gradient(100deg, transparent 44%, var(--bg) 56%); will-change: transform; animation: far 1.15s cubic-bezier(.3,.2,.5,1) both paused; } .far.basla i { animation-play-state: running; } @keyframes far { from { transform: translateX(-60%); } to { transform: translateX(-2%); } }
 .sade .shot { animation: open .8s var(--ease) both; } @keyframes open { from { clip-path: inset(100% 0 0 0 round 6px); } to { clip-path: inset(0 round 6px); } }
 .js .intro { animation: rise .7s var(--ease) .15s both; }
 
@@ -291,11 +291,12 @@ html.still { scroll-behavior: auto; } .still .cat *, .still .read { animation: n
   // kelimeleri ayır (koyulaşma css'te)
   const ky = $('.ky');
   // far ismin üstünden geçerken değdiği harf bir an japonca olur. çizimler afişten (.ky) alınır, ek dosya inmez.
-  // far, fotoğraf ve yazı tipi hazır olunca (en çok 0,9 sn) başlar; betik çalışmazsa head'deki sayaç başlatır. isme dokununca yine oynar.
+  // far beklemeden başlar: fotoğrafı beklemez, yazı tipini en çok 0,15 sn bekler (sonra gelirse japonca çizim kalkar, gerçek yazı kalır); betik çalışmazsa head'deki sayaç başlatır. isme dokununca yine oynar.
   const h1 = $('.hero h1'), far = $('.far'), isik = far.firstElementChild;
   if (!still) {
     const NS = 'http://www.w3.org/2000/svg', el = (t, p) => p.appendChild(document.createElementNS(NS, t));
     const yol = [...ky.children[1].querySelectorAll('path')], es = { 0: 0, 2: 1, 5: 4, 6: 5, 9: 6 }; // y ğ m u u -> イ イ ム ト ル
+    const olcu = yol.map(p => p.getBBox()); // baştan ölçülür: afiş dönerken çizimler gizli, ölçü sıfır çıkar
     let raf = 0, svg;
     const bitir = () => { cancelAnimationFrame(raf); if (svg) svg.remove(); svg = null; h1.classList.remove('jp'); };
     const oynat = () => {
@@ -309,7 +310,7 @@ html.still { scroll-behavior: auto; } .still .cat *, .still .read { animation: n
       harf.forEach((h, i) => {
         h.p = el('text', svg); h.p.textContent = h.c; h.p.setAttribute('x', h.x); h.p.setAttribute('y', taban); h.p.style.letterSpacing = 0;
         if (!(i in es)) return;
-        const p = yol[es[i]], b = p.getBBox();
+        const p = yol[es[i]], b = olcu[es[i]];
         h.j = el('path', svg); h.j.setAttribute('d', p.getAttribute('d')); h.j.style.visibility = 'hidden';
         h.j.setAttribute('transform', 'translate(' + (h.x + h.w / 2) + ' ' + orta + ') scale(' + em * .57 / 115 + ') translate(' + -(b.x + b.width / 2) + ' ' + -(b.y + b.height / 2) + ')');
       });
@@ -331,13 +332,12 @@ html.still { scroll-behavior: auto; } .still .cat *, .still .read { animation: n
     };
     isik.addEventListener('animationend', () => far.classList.add('bitti'));
     const yazi = document.fonts ? document.fonts.load('500 20px "Inter Tight"', 'yiğit mutlu') : Promise.resolve();
-    const foto = $('.shot img'), hazir = Promise.all([yazi, foto.decode ? foto.decode() : 0]).catch(() => {});
-    if (!root.classList.contains('sade')) Promise.race([hazir, new Promise(r => setTimeout(r, 900))]).then(() => {
-      // telefon sayfayı çizmekle meşgulken başlama: kareler akmaya başlayınca (en çok 0,6 sn bekler)
+    if (!root.classList.contains('sade')) { let geldi = 0; const basla = () => {
+      // telefon sayfayı çizmekle meşgulken başlama: kareler akmaya başlayınca (en çok 0,1 sn bekler)
       let bas = 0, once = 0, iyi = 0;
-      const bekle = t => { bas = bas || t; iyi = once && t - once < 45 ? iyi + 1 : 0; once = t; if (iyi < 3 && t - bas < 600) return requestAnimationFrame(bekle); if (!far.classList.contains('bitti')) { oynat(); far.classList.add('basla'); } };
+      const bekle = t => { bas = bas || t; iyi = once && t - once < 45 ? iyi + 1 : 0; once = t; if (iyi < 2 && t - bas < 100) return requestAnimationFrame(bekle); if (!far.classList.contains('bitti')) { oynat(); far.classList.add('basla'); } };
       requestAnimationFrame(bekle);
-    });
+    }; Promise.race([yazi.then(() => { geldi = 1; }), new Promise(r => setTimeout(r, 150))]).catch(() => {}).then(() => { if (!geldi) yazi.then(bitir, () => {}); basla(); }); }
     $('.hero').addEventListener('click', e => { const b = h1.getBoundingClientRect(); if (e.clientY < b.top || e.clientY > b.bottom) return; root.classList.remove('sade'); far.classList.add('bitti'); void far.offsetWidth; far.classList.remove('bitti'); far.classList.add('basla'); oynat(); });
   }
   const lead = $('.lead'); lead.innerHTML = lead.textContent.split(' ').map(w => '<i>' + w + '</i>').join(' ');
