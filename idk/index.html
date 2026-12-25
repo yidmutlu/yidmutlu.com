@@ -77,7 +77,7 @@
   .joy { position: fixed; left: 14px; bottom: calc(18px + env(safe-area-inset-bottom)); width: 88px; height: 88px; border-radius: 50%; z-index: 2; display: none; touch-action: none;
     border: 2px solid rgba(246,239,220,.75); background: radial-gradient(circle, rgba(28,22,38,.25), rgba(28,22,38,.08)), repeating-conic-gradient(rgba(246,239,220,.12) 0 25%, transparent 0 50%) 0 0 / 4px 4px; }
   .joy i { position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; background: var(--yel); border: 2px solid var(--ink); box-shadow: 0 2px 0 var(--ink); }
-  .joy { pointer-events: none; z-index: 5; } .touch .joy.var { display: block; }
+  .touch .joy { display: block; }
   /* paneller (grafik ayarı, çevrimiçi listesi) */
   .panel { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 7; width: min(330px, calc(100vw - 24px)); background: var(--cream); color: var(--ink);
     border: 3px solid var(--ink); box-shadow: 4px 4px 0 rgba(28,22,38,.55); padding: 12px; }
@@ -201,6 +201,11 @@
   .sade.flying .log { max-width: 50vw !important; } .sade .speedo { font-size: 26px; left: auto; right: 14px; transform: none; top: calc(12px + env(safe-area-inset-top)) !important; bottom: auto !important; } .sade .speedo small { font-size: 9px; }
   .sade .tip { font-size: 12px; } .sade.flying #fotoBtn, .sade.flying #fisBtn, .sade.flying #chatBtn, .sade.flying #emBtn, .sade .u-g, .sade #pusula { display: none !important; } .sade.flying #radar { width: 72px; height: 72px; left: auto; right: 12px; top: calc(12px + env(safe-area-inset-top)); opacity: .8; } .sade .thrb .ib { height: 50px; width: 62px; border: 0; outline: 0; border-radius: 15px; background: rgba(20,16,30,.42); font-size: 15px; text-transform: none; }
   .sade.flying.menuon #fotoBtn, .sade.flying.menuon #fisBtn { display: inline-flex !important; }
+  /* daha da sade: emote ve sohbet menünün içinde, arabada kanat düğmesi yok, düğmeler gölgesiz, joystick saydam */
+  .touch.sade:not(.menuon) #emBtn, .touch.sade:not(.menuon) #chatBtn, .touch.sade:not(.menuon) .hud.br:has(#horn:not([hidden])) #ucBtn { display: none !important; }
+  .sade .ib, .sade .pbtn { box-shadow: none !important; } .sade.menuon .hud.tr .ib, .sade.menuon .pbtn { border: 0; outline: 0; border-radius: 13px; background: rgba(20,16,30,.55); color: #fff; } .sade.menuon .pbtn { height: 36px; } .sade.menuon .pbtn.red { display: none; } .sade.menuon #online { background: none; text-shadow: 0 1px 3px #000; }
+  .sade .joy { border-color: rgba(255,255,255,.4); background: rgba(20,16,30,.16); } .sade .joy i { border: 0; box-shadow: none; background: rgba(255,255,255,.72); }
+  @media (max-height: 480px) { .sade.menuon .hud.tr { flex-direction: row; top: calc(92px + env(safe-area-inset-top)); } }
   .gecis { position: fixed; inset: 0; z-index: 7; display: flex; align-items: center; justify-content: center; background: #1b2033; color: #f6efdc; font: 700 34px "Pixelify Sans", monospace; opacity: 0; pointer-events: none; transition: opacity .22s; } .gecis.on { opacity: 1; pointer-events: auto; }
   .osmk { display: block; margin-top: 10px; font: 11px/1.3 Arial, sans-serif; color: #6b5f73; }
   /* emote çarkı */
@@ -212,7 +217,7 @@
   .show-x { position: absolute; right: 12px; top: calc(12px + env(safe-area-inset-top)); } .show-h { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom)); font: 600 14px "Pixelify Sans", monospace; color: #4a4052; pointer-events: none; white-space: nowrap; }
   /* telefon düzeni: joystick alttaki düğmelerin üstünde, koş sağda; hiçbir düğme üst üste binmez */
   .ib { white-space: nowrap; }
-  @media (max-width: 640px) { .touch .joy { width: 116px; height: 116px; bottom: auto; } .touch .joy i { width: 46px; height: 46px; margin: -23px 0 0 -23px; } .touch .runb { left: auto; right: 14px; bottom: calc(78px + env(safe-area-inset-bottom)); } .touch .log { bottom: calc(78px + env(safe-area-inset-bottom)); max-width: 64vw; } .touch .hud.br { gap: 7px; } .touch #rl { display: none; } .hud.tl .pbtn.red { display: none; } .touch .ib { padding-left: 11px; padding-right: 11px; } }
+  @media (max-width: 640px) { .touch .joy { width: 116px; height: 116px; left: 16px; bottom: calc(76px + env(safe-area-inset-bottom)); } .touch .joy i { width: 46px; height: 46px; margin: -23px 0 0 -23px; } .touch .runb { left: auto; right: 14px; bottom: calc(78px + env(safe-area-inset-bottom)); } .touch .log { bottom: calc(78px + env(safe-area-inset-bottom)); max-width: 64vw; } .touch .hud.br { gap: 7px; } .touch #rl { display: none; } .hud.tl .pbtn.red { display: none; } .touch .ib { padding-left: 11px; padding-right: 11px; } }
   .mog { position: fixed; z-index: 3; left: 50%; top: calc(150px + env(safe-area-inset-top)); width: 210px; margin-left: -105px; pointer-events: none; font: 600 15px "Pixelify Sans", monospace; color: #fff; text-align: center; text-transform: uppercase; text-shadow: 0 2px 0 var(--ink); }
   .mog i { display: block; height: 14px; margin-top: 4px; border: 3px solid var(--ink); background: rgba(28,22,38,.72); } .mog i b { display: block; height: 100%; width: 0; background: var(--yel); }
   .mogd { position: fixed; z-index: 6; left: 0; right: 0; top: 30%; pointer-events: none; text-align: center; font: 64px/1 Tiny5, monospace; color: var(--yel); text-shadow: 0 5px 0 var(--ink), 5px 0 0 var(--ink), -5px 0 0 var(--ink), 0 -5px 0 var(--ink); opacity: 0; transition: opacity .25s; } .mogd.on { opacity: 1; } .mogd small { display: block; margin-top: 12px; font: 600 19px "Pixelify Sans", monospace; color: #fff; text-shadow: 0 2px 0 var(--ink); }
@@ -316,7 +321,7 @@ if (touch) document.documentElement.classList.add('touch');
 const phone = Math.min(innerWidth, innerHeight) < 640;
 const UA = navigator.userAgent || '', ANDROID = /Android/i.test(UA), XIAOMI = /Xiaomi|Redmi|POCO|MI d|M2d{3}/i.test(UA);   // android'de daha hafif profil
 const LITE = ANDROID && (phone || XIAOMI || (navigator.hardwareConcurrency || 8) <= 8);
-document.getElementById('hint').textContent = touch ? 'parmağını sür: yürü · ikinci parmak: çevir · iki parmak: yakınlaş' : 'tıkla: yürü · sürükle: çevir · q/e: çevir · tekerlek: yakınlaş · f: etkileşim · u: uç · v: kamera · enter: sohbet';
+document.getElementById('hint').textContent = touch ? 'joystick: yürü · ekranı sürükle: çevir · iki parmak: yakınlaş' : 'tıkla: yürü · sürükle: çevir · q/e: çevir · tekerlek: yakınlaş · f: etkileşim · u: uç · v: kamera · enter: sohbet';
 let PX = phone ? 2.2 : 2.7;
 
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
@@ -1505,20 +1510,15 @@ for (const ev of ['touchstart', 'pointerdown', 'click']) $('runBtn').addEventLis
 if (phone) $('callCar').textContent = 'araç';
 $('home').onclick = () => { if (!started) return; if (me.position.x > 1500) { kalabayaGit(); return; } if (FLY.on) exitPlane(); if (ODA_ON) exitOda(); if (CAR.v) exitCar(); if (CAR.ride) unride(); if (ACT.sit) standUp(); if (RIDE.k) indir(); me.position.set(-4, 0, 11); sino.position.set(-3, 0, 12); goal = null; lastPos.t = -1e9; view.yawT = view.yaw = -.4; view.distT = D0; view.pitch = KAM[KM].p; logLine('', 'kaymakamlık meydanına döndün.', true); };
 $('zin').onclick = () => { view.distT = Math.max(6, view.distT * .8); }; $('zout').onclick = () => { view.distT = Math.min(300, view.distT * 1.25); };
-// joystick (telefon): sürükledikçe kameraya göre yürür
+// joystick (telefon): sol altta sabit; ekranın geri kalanında sürüklemek kamerayı çevirir, ikisi aynı anda çalışır (yiğit gezen joysticki istemedi)
 const joy = { x: 0, y: 0, id: null }, joyEl = $('joy'), knob = joyEl.firstElementChild;
 function joyMove(e) { const r = joyEl.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, R = r.width / 2 - 10;
   let dx = e.clientX - cx, dy = e.clientY - cy; const l = Math.hypot(dx, dy); if (l > R) { dx *= R / l; dy *= R / l; }
   joy.x = dx / R; joy.y = dy / R; knob.style.transform = `translate(${dx}px, ${dy}px)`; }
-const joyEnd = () => { joy.id = null; joy.x = joy.y = 0; knob.style.transform = ''; joyEl.classList.remove('var'); };
-// gezen joystick: ekranın neresine basıp sürersen orada çıkar, bırakınca kaybolur. kısa dokunuş eskisi gibi (yürü, sev). joystick basılıyken ikinci parmak kamerayı çevirir;
-// iki parmak birlikte konursa yakınlaştırır
-{ const cvs = renderer.domElement; let aday = null, say = 0; const parmak = (e) => e.pointerType === 'touch', dur = (e) => e.stopImmediatePropagation();
-  cvs.addEventListener('pointerdown', (e) => { if (!parmak(e)) return; say++; if (joy.id !== null) return; aday = say === 1 && started ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null; });
-  cvs.addEventListener('pointermove', (e) => { if (!parmak(e)) return; if (e.pointerId === joy.id) { joyMove(e); dur(e); return; } if (!aday || aday.id !== e.pointerId) return; if (Math.hypot(e.clientX - aday.x, e.clientY - aday.y) < 9) { dur(e); return; }
-    joy.id = aday.id; ptrs.delete(aday.id); FLY.down = FLY.hold = 0; joyEl.classList.add('var'); const w = joyEl.offsetWidth / 2, k = (v, a, b) => Math.max(a, Math.min(b, v)); joyEl.style.left = k(aday.x, w + 4, innerWidth - w - 4) - w + 'px'; joyEl.style.top = k(aday.y, w + 4, innerHeight - w - 4) - w + 'px'; aday = null; goal = null; joyMove(e); dur(e); });
-  const birak = (e) => { if (!parmak(e)) return; say = Math.max(0, say - 1); if (aday && aday.id === e.pointerId) aday = null; if (e.pointerId === joy.id) { joyEnd(); dur(e); } };
-  cvs.addEventListener('pointerup', birak); cvs.addEventListener('pointercancel', birak); addEventListener('blur', () => { say = 0; aday = null; joyEnd(); }); }
+joyEl.addEventListener('pointerdown', (e) => { if (joy.id !== null) return; joy.id = e.pointerId; joyEl.setPointerCapture(e.pointerId); goal = null; joyMove(e); e.preventDefault(); });
+joyEl.addEventListener('pointermove', (e) => { if (e.pointerId === joy.id) joyMove(e); });
+const joyEnd = (e) => { if (e.pointerId !== undefined && e.pointerId !== joy.id) return; joy.id = null; joy.x = joy.y = 0; knob.style.transform = ''; };
+for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) joyEl.addEventListener(ev, joyEnd); addEventListener('blur', joyEnd);
 // ---------- konuşma balonları + isim etiketi ----------
 const S = window.SOZLER || {};
 const bubs = [];                                                      // { el, obj, h, t }
@@ -1575,7 +1575,7 @@ $('go').onclick = () => {
   refreshMaker(); try { localStorage.setItem('kt-player', JSON.stringify(player)); } catch (e) {}
   if (SIN) { me.position.set(DKAPI.x, H(DKAPI.x, DKAPI.z + 7), DKAPI.z + 7); sino.position.copy(me.position).x += 1.2; view.focus.copy(me.position); view.yaw = view.yawT = 0; history.replaceState(null, '', '/idk/'); }
   const p = me.position.clone(); scene.remove(me); me = makePerson(player); me.scale.setScalar(1.45); me.position.copy(p);
-  tag.textContent = player.name; $('maker').hidden = true; started = true; try { prevR.dispose(); prevR.forceContextLoss(); } catch (e) {} audioInit(); if (touch) logLine('', 'parmağını nereye koyup sürersen joystick orada. ikinci parmak kamerayı çevirir.', true); if (KB.bas) { history.replaceState(null, '', '/idk/'); kalabayaGit(); } onlineUI(); mpStart();
+  tag.textContent = player.name; $('maker').hidden = true; started = true; try { prevR.dispose(); prevR.forceContextLoss(); } catch (e) {} audioInit(); if (touch) logLine('', 'joystick ile yürü, ekranı sürükleyip sağa sola bak.', true); if (KB.bas) { history.replaceState(null, '', '/idk/'); kalabayaGit(); } onlineUI(); mpStart();
   setTimeout(() => { say(sino, pick(S.sino || ['miyav']), 2.2, 2600, 'cat'); sfx.meow(); }, 1200);
 };
 refreshMaker();
@@ -1774,7 +1774,7 @@ function weatherTick(dt, t) { const w = WXS[WX.cur]; WX.b = Math.min(1, WX.b + d
 // ---------- SOHBET + ÇEVRİMİÇİ: gerçek oyuncular (supabase realtime). vatandaş sözleri ayrı: küçük krem balon, listeye girmez ----------
 const SB_URL = 'https://woimoagfimtsfguiqtyp.supabase.co', SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndvaW1vYWdmaW10c2ZndWlxdHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2Nzg4MjgsImV4cCI6MjExMjI1NDgyOH0.Nc0BhOh-bMpAJ0qLhe7Bbhcjrw43CfxqdTW5w9efUhM';
 const myId = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3);   // her açılışta yeni (aynı tarayıcıda iki sekme karışmasın)
-const VER = 44;   // yayınlarken artır, ver.js içindeki sayıyı da aynı yap → oyundaki herkes kendiliğinden yenilenir
+const VER = 45;   // yayınlarken artır, ver.js içindeki sayıyı da aynı yap → oyundaki herkes kendiliğinden yenilenir
 let verBusy = false;
 async function checkVer() { if (verBusy) return; verBusy = true;
   try { const r = await fetch('/idk/ver.js?n=' + Date.now(), { cache: 'no-store' }); const v = parseInt(await r.text(), 10);
@@ -2455,7 +2455,7 @@ function enterCar(v = CAR.near) { if (!v) return; if (CAR.v || CAR.ride) return;
   if (GC.alk > .12 && v.m.prof !== 'bike') { logLine('', 'içtin, direksiyon yok. taksi durağı orada.', true); say(sino, 'anahtarı bana ver.', 2.2, 2400, 'cat'); return; }
   if (ACT.sit) standUp(); CAR.v = v; MOG.mk = makamMi(v); v.g.visible = true; CAR.driving = true; CAR.speed = 0; CAR.st = 0; v.ai = null; v.target = null; v.driver = myId; v.mover = myId; goal = null;
   const bike = v.m.prof === 'bike'; me.visible = bike; sino.visible = bike; sfx.door && !bike && sfx.door(); camDrive(true, bike); if (!TELK) { const r = v.g.rotation.y, q = Math.atan2(-Math.cos(r), Math.sin(r)) - view.yawT; view.yawT += Math.atan2(Math.sin(q), Math.cos(q)); view.lookT = 0; } if (!bike) engineOn(); $('speedo').hidden = false;
-  logLine('', 'bindin: ' + v.m.name + '. ' + (touch ? 'parmağını sür: gaz ve direksiyon.' : 'w gaz, s fren, a/d direksiyon, h korna, f in.'), true); carSend(v, true); carUI(); }
+  logLine('', 'bindin: ' + v.m.name + '. ' + (touch ? 'joystick ile sür.' : 'w gaz, s fren, a/d direksiyon, h korna, f in.'), true); carSend(v, true); carUI(); }
 // makam araçları her şeyin içinden geçer (kullanıcı); sınır yalnız haritanın kenarı ve denizin açığı
 const makamMi = (v) => !!v && (v.id === 'audi' || v.id === 'bmw'), sigar = (v) => (x, z) => !(onKop(x, z) && kopY(x) > 1) && !carCorners(x, z, v.g.rotation.y, v).some(([a, b]) => blocked(a, b, true));
 const bosMu = (x, z) => !blocked(x, z);
@@ -2598,7 +2598,7 @@ function enterPlane() { if (FLY.on || !started) return; if (ODA_ON) exitOda(); i
   if (!CATI.a) try { catiKur(); } catch (e) { console.warn('çatı haritası kurulamadı', e); }
   FLY.on = true; FLY.yaw = Math.atan2(-Math.sin(view.yaw), -Math.cos(view.yaw)); FLY.pit = 1; FLY.bank = FLY.roll = 0; FLY.v = 22; FLY.kalk = 1.5; FLY.in = 0; FLY.ax = FLY.ay = FLY.ix = FLY.iy = 0; FLY.hold = 0; FLY.fis = 4; goal = null; ptrs.clear();
   const x = me.position.x, z = me.position.z; FLY.p.set(x, me.position.y + 2.2, z); UCAK.rotation.set(-1, FLY.yaw, 0); me.visible = true; document.documentElement.classList.add('flying'); $('ucus').hidden = false; $('ucLbl').textContent = 'in'; tip.style.display = 'none'; planeCam.init = false; ucakGoruntu(true);
-  burst(.7, .1, 'bandpass', 700, .7); logLine('', touch ? 'kanatlar açıldı. parmağını sür: yön, dokun: takla.' : 'kanatlar açıldı: fare yön, tıkla takla, basılı tut hız, f fişek, boşluk fotoğraf, u in.', true); if (Math.random() < .6) setTimeout(() => FLY.on && (Math.random() < .5 ? sayMe(pick(['hezarfen görse kıskanır!', 'galata\'dan üsküdar\'a!', 'uçuyoruuum!'])) : say(sino, pick(['ben kuş muyum, kediyim!', 'aşağı bakma, aşağı bakma...', 'kuşlar bizi kıskanıyo.']), 2.2, 2600, 'cat')), 1900); carUI(); }
+  burst(.7, .1, 'bandpass', 700, .7); logLine('', touch ? 'kanatlar açıldı. joystick yön, ekrana dokun takla.' : 'kanatlar açıldı: fare yön, tıkla takla, basılı tut hız, f fişek, boşluk fotoğraf, u in.', true); if (Math.random() < .6) setTimeout(() => FLY.on && (Math.random() < .5 ? sayMe(pick(['hezarfen görse kıskanır!', 'galata\'dan üsküdar\'a!', 'uçuyoruuum!'])) : say(sino, pick(['ben kuş muyum, kediyim!', 'aşağı bakma, aşağı bakma...', 'kuşlar bizi kıskanıyo.']), 2.2, 2600, 'cat')), 1900); carUI(); }
 function ucakGoruntu(on) { const r = on ? (LITE ? 70 : 130) : LITE ? 45 : 70, c = sun.shadow.camera; c.left = c.bottom = -r; c.right = c.top = r; c.updateProjectionMatrix(); cullTick.t = 0; resize(); }   // uçarken gölge ve figürler daha uzağa kadar, bilgisayarda piksel daha ince
 function inis() { if (!FLY.on) return; if (FLY.in || FLY.alt < 5) exitPlane(); else { FLY.in = 1; FLY.kalk = 0; } }
 function exitPlane() { if (!FLY.on) return; FLY.on = false; kanatKapat(me, FLY.yaw); sino.rotation.set(0, FLY.yaw, 0); if (sino.userData.kn) sino.userData.kn.kok.visible = false; FLY.sk = 0; document.documentElement.classList.remove('flying'); $('ucus').hidden = true; $('ucLbl').textContent = 'uç'; $('nisan').hidden = true;
