@@ -1596,7 +1596,7 @@ function refreshMaker() {
   $('gender').querySelectorAll('button').forEach((b) => b.classList.toggle('on', (b.dataset.v === 'f') === player.female));
   $('acc').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === player.acc));
   $('note').textContent = player.friend ? 'hoş geldin ' + player.friend + '! golf sahilde, kaymakamlığın karşısında; ekip seni bekliyor.' : player.delal ? 'hoş geldin delal hoca. köyün ingilizce öğretmeni sensin; herkes bir şey soracak.' : player.elci ? 'hoş geldiniz büyükelçi hanım. dışişleri sizi kasabaya gönderdi.' : player.kaymakam ? 'hoş geldiniz kaymakam bey. kasaba sizi bekliyordu.' : 'kasabayı dolaş, vatandaşlar selam verecek. şino ve küçük kuş seninle geliyor.';
-  if (ready) $('go').textContent = player.friend ? player.friend + ' olarak gir' : player.delal ? 'öğretmen olarak gir' : player.elci ? 'büyükelçi olarak gir' : player.kaymakam ? 'kaymakam olarak gir' : 'kasabaya gir';
+  if (ready) $('go').textContent = player.friend ? player.friend + ' olarak gir' : player.delal ? 'öğretmen olarak gir' : player.elci ? 'büyükelçi olarak gir' : player.kaymakam ? 'kaymakam olarak gir' : (TKM ? 'tokyo\'ya gir' : 'kasabaya gir');
 }
 LOOKS.forEach((L, i) => { const b = document.createElement('button'); b.style.background = `linear-gradient(${L.body} 0 60%, ${L.legs} 60%)`; b.setAttribute('aria-label', 'görünüm ' + (i + 1)); b.onclick = () => { player.look = i; refreshMaker(); }; $('looks').append(b); });
 $('gender').onclick = (e) => { const v = e.target.dataset.v; if (!v) return; player.female = v === 'f'; refreshMaker(); };
@@ -1605,7 +1605,7 @@ if (/^misafir$/i.test(player.name || '')) player.name = '';
 $('nm').value = player.name || ''; $('nm').addEventListener('input', () => { $('nm').classList.remove('err'); refreshMaker(); });
 $('dice').onclick = () => { $('nm').value = funnyName(); $('nm').classList.remove('err'); refreshMaker(); };
 $('nm').addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') $('go').click(); });
-if (TKM) { document.title = 'tokyo - yiğit mutlu'; document.querySelector('.brand').childNodes[1].textContent = 'tokyo'; $('note').textContent = 'shibuya, gerçek ölçüsünde. şino ve küçük kuş seninle geliyor. harita © OpenStreetMap contributors, zemin: GSI Japan'; const k = $('tkKart'); k.href = '/idk/'; k.innerHTML = 'kasabaya dön<small>şino\'nun kasabası</small>'; }
+if (TKM) { document.title = 'tokyo - yiğit mutlu'; document.querySelector('.brand').childNodes[1].textContent = 'tokyo'; $('note').textContent = 'shibuya, gerçek ölçüsünde. şino ve küçük kuş seninle geliyor. harita © OpenStreetMap contributors, zemin: GSI Japan'; const k = $('tkKart'); k.href = '/idk/'; k.innerHTML = 'kasabaya dön<small>şino\'nun kasabası</small>'; const t = document.createElement('p'); t.className = 'note'; t.textContent = 'shibuya, gerçek ölçüsünde. harita © OpenStreetMap contributors, zemin: GSI Japan'; k.before(t); }
 let ready = false, wantGo = false; const SIN = /[?&]sinema/.test(location.search); KB.bas = /[?&]kalaba/.test(location.search); if ((SIN || KB.bas || TKM) && player.name) wantGo = true; $('kbKart').onclick = (e) => { if (TKM) return; e.preventDefault(); KB.bas = true; $('go').click(); };   // oyun kapılarından dönünce sinemanın yanında başla
 addEventListener('pointerdown', () => { if (started) audioInit(); });
 // kaymakamlığın kapısı → oda (oyunun içinde, aşağıdaki ODA bölümü)
@@ -1825,7 +1825,7 @@ function geceCevir() { if (havaKilit()) return; setNight(!DN.night); havaYay(); 
 function havaKanal(sb) { const ch = sb.channel(location.hostname === 'localhost' ? 'sino-hava2-dev' : 'sino-hava2', { config: { presence: { key: myId } } }); ch.on('presence', { event: 'sync' }, () => { let q = null; for (const [id, m] of Object.entries(ch.presenceState())) if (id !== myId) for (const k of m) if (WXS[k.h] && Number.isFinite(k.t) && (!q || k.t > q.t)) q = k; if (player.kaymakam) { if (!q || q.t <= HAVA.t) return; HAVA.t = q.t; } else { if (!HAVA.yid && q) logLine('', 'yid geldi, hava onda.', true); HAVA.yid = q; if (!q) return; }
     if (DN.night !== !!q.g) setNight(!!q.g); if (WX.cur !== q.h) setWeather(q.h); }).subscribe((st) => { if (st !== 'SUBSCRIBED') return; HAVA.ch = ch; const ilk = !HAVA.t; if (player.kaymakam) setTimeout(() => { if (!ilk || !HAVA.t) havaYay(); }, 1200); }); }
 const myId = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3);   // her açılışta yeni (aynı tarayıcıda iki sekme karışmasın)
-const VER = 58;   // yayınlarken artır, ver.js içindeki sayıyı da aynı yap → oyundaki herkes kendiliğinden yenilenir
+const VER = 59;   // yayınlarken artır, ver.js içindeki sayıyı da aynı yap → oyundaki herkes kendiliğinden yenilenir
 let verBusy = false;
 async function checkVer() { if (verBusy) return; verBusy = true;
   try { const r = await fetch('/idk/ver.js?n=' + Date.now(), { cache: 'no-store' }); const v = parseInt(await r.text(), 10);
