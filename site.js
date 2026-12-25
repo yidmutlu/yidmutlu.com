@@ -44,7 +44,7 @@
     a.href = document.getElementById('sino-notes') ? '#sino-notes' : (kfg ? '/keep-fucking-going/' : '/keep-going/') + '#sino-notes';
     // "şino konuşuyor" tasarımı (kullanıcı 3 seçenekten seçti, 2026-12-09): solda şino, yanında küçük krem konuşma balonu
     a.setAttribute('aria-label', 'leave şino a note');
-    a.innerHTML = '<img src="/images/cat-mark.png" alt="" width="30" height="30"><span class="sn-bub">leave me a note<small>i&#39;ll carry it</small></span>';
+    a.innerHTML = '<img src="/images/cat-mark-96.png" alt="" width="30" height="30"><span class="sn-bub">leave me a note<small>i&#39;ll carry it</small></span>';
     if (follow) row.insertBefore(a, follow); else row.appendChild(a);
   })();
 
@@ -55,7 +55,7 @@
     var kfg = location.pathname.indexOf('/keep-fucking-going/') === 0;
     var p = document.createElement('p');
     p.className = 'sino-invite';
-    p.innerHTML = '<img src="/images/cat-mark.png" alt="" width="16" height="16"><span>şino carries notes from visitors. <a href="' +
+    p.innerHTML = '<img src="/images/cat-mark-96.png" alt="" width="16" height="16"><span>şino carries notes from visitors. <a href="' +
       (kfg ? '/keep-fucking-going/' : '/keep-going/') + '#sino-notes">leave one</a></span>';
     var foot = document.querySelector('.sitefoot');
     if (foot) foot.parentNode.insertBefore(p, foot);

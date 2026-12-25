@@ -1,6 +1,6 @@
 // yeni tema: koyu/açık düğmesi (düğmeden büyüyen daire) ve şino'nun gözleri. Bütün yeni sayfalarda ortak.
 (() => {
-  const root = document.documentElement, btn = document.getElementById('theme'), bar = document.querySelector('meta[name=theme-color]'), still = root.classList.contains('still');
+  const root = document.documentElement, btn = document.getElementById('theme'), bar = document.querySelector('meta[name=theme-color]'), still = root.classList.contains('still') || root.classList.contains('az');
   const paint = () => { const d = root.dataset.theme === 'dark'; if (btn) btn.setAttribute('aria-pressed', d); if (bar) bar.content = d ? '#1a1a1a' : '#ffffff'; };
   paint();
   // telefonun/bilgisayarın teması değişirse site de değişir; düğmeyle seçildiyse o ziyaret boyunca seçim geçerli
