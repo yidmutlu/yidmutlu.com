@@ -9,23 +9,21 @@
 <link rel="preload" href="/fonts/intertight.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face { font-family: "Inter Tight"; font-weight: 400 600; font-display: swap; src: url(/fonts/intertight.woff2) format("woff2"); }
-:root { --bg: #fff; --ink: #111; --pad: clamp(20px, 3vw, 48px); color-scheme: light; }
-@media (prefers-color-scheme: dark) { :root { --bg: #1a1a1a; --ink: #f3f3f3; color-scheme: dark; } }
+:root { --bg: #fff; --ink: #111; --soft: #6b6b6b; --pad: clamp(20px, 3vw, 48px); color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root { --bg: #1a1a1a; --ink: #f3f3f3; --soft: #a0a0a0; color-scheme: dark; } }
 * { box-sizing: border-box; }
-body { margin: 0; position: relative; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; padding: 0 var(--pad); background: var(--bg); color: var(--ink); font: 400 17px/1.5 "Inter Tight", Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
-header { display: flex; justify-content: space-between; gap: 20px; padding: 18px 0; } header b { font-weight: 500; }
-main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding: 32px 0; text-align: center; }
-h1 { margin: 0 0 12px; font-size: clamp(50px, 9.4vw, 132px); font-weight: 500; letter-spacing: -.055em; line-height: .98; text-wrap: balance; }
-iframe { display: block; border: 0; border-radius: 12px; width: min(100%, 460px); aspect-ratio: 16 / 9; }
-.jp { position: absolute; right: var(--pad); bottom: 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; font-weight: 500; }
-.jp [lang=ja] { writing-mode: vertical-rl; font: 700 26px/1 "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic", Meiryo, sans-serif; letter-spacing: .08em; }
-@media (max-width: 640px) { .jp [lang=ja] { font-size: 20px; } }
-@media (max-height: 620px) { .jp { position: static; align-self: flex-end; padding-bottom: 24px; } }
+body { margin: 0; min-height: 100vh; min-height: 100svh; display: flex; align-items: center; padding: 32px var(--pad); background: var(--bg); color: var(--ink); font: 400 19px/1.4 "Inter Tight", Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+iframe { display: block; flex: 0 1 720px; min-width: 0; max-width: 130vh; border: 0; border-radius: 12px; aspect-ratio: 16 / 9; }
+.t { flex: none; display: flex; flex-direction: column; }
+h1 { margin: 0; font-size: inherit; font-weight: 500; line-height: inherit; }
+[lang=ja] { margin-bottom: 10px; font: 700 24px/1.4 "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic", Meiryo, sans-serif; }
+.t b { font-weight: 400; color: var(--soft); }
+main { display: flex; align-items: flex-end; justify-content: center; gap: 32px; width: 100%; }
+@media (max-width: 800px) { main { flex-direction: column; align-items: flex-start; gap: 20px; } iframe { flex: none; width: 100%; } }
 </style></head>
-<body><header><b>yid</b></header>
-<main><h1>keep fucking going.</h1>
+<body><main>
 <iframe src="https://www.youtube-nocookie.com/embed/vpx3xSFXfSo?rel=0&amp;playsinline=1" title="music" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+<div class="t"><span lang="ja">進み続けろ</span><h1>keep fucking going.</h1><b>yid</b></div>
 </main>
-<div class="jp"><span lang="ja">進み続けろ</span></div>
 <script src="/hit.js?v=2" defer></script>
 </body></html>
