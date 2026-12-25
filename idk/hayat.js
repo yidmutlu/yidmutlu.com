@@ -1,7 +1,7 @@
 // gündelik hayat (2026-12): fırın, pazar, kahvehane, inşaat, belediye kazısı, eczane, bankamatik, oto yıkama, çocuk parkı, spor aletleri,
 // sokak topu, balık ekmek, kestaneci, otobüs hattı, çöp kamyonu, patatesçi, güvercinler, yürüyenler, baca dumanı.
 // hayatKur: statikler birleşmeden önce binalar. hayatCanli: kişiler, araçlar, işler; tick her karede çalışır.
-export const HY = { pazar: [20, -16], insaat: [40, -14], firin: [-28, 2.5], kahve: [47, 1.5], ecza: [62, 1.5], kazi: [-101, -2.5], yikama: [-101, 6.5], park: [98, 60], spor: [-116, 55], top: [-91, 88], ekmek: [60, 60], kestane: [29, 48.4], atm: [62, 6.2], fis: [] };
+export const HY = { pazar: [-105, -21], insaat: [127, -36], firin: [-28, 2.5], kahve: [47, 1.5], ecza: [62, 1.5], kazi: [-101, -2.5], yikama: [-101, 6.5], park: [98, 60], spor: [-116, 55], top: [-91, 88], ekmek: [60, 60], kestane: [29, 48.4], atm: [62, 6.2], fis: [] };
 const KUTU = ['#e8823a', '#d23a3a', '#e6c25a', '#7aa84a', '#7a3a6a', '#8fae4a'];
 
 export function hayatKur(c) {

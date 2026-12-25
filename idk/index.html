@@ -315,9 +315,10 @@
 <script type="module">
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { mahalle, YR, DUZ } from './mahalle.js?v=49';   // kaymakamlığın arkasındaki eski mahalle
+import { mahalle, YR, DUZ } from './mahalle.js?v=54';   // kaymakamlığın arkasındaki eski mahalle
 import { ekler } from './ek.js?v=52';   // radyo, çay borcu, berber, misafirlik, heykel, martılar, boğa, ters gün, hayalet otobüs, rüya
-import { hayatKur, hayatCanli, HY } from './hayat.js?v=49';   // gündelik hayat: fırın, pazar, kahvehane, inşaat, otobüs, yürüyenler
+import { YU, yuDuz, yuZemin, yuEngel, yuTavan, yolustKur, yolustCanli } from './yolust.js?v=54';   // yol üstü: şino kalesi, mola yeri, antik tiyatro, dev çaydanlık, ayçiçeği tarlası
+import { hayatKur, hayatCanli, HY } from './hayat.js?v=54';   // gündelik hayat: fırın, pazar, kahvehane, inşaat, otobüs, yürüyenler
 const EKD = {}, STAT = [];   // EKD: ek.js ile paylaşılan durum; STAT: birleşmiş duran nesneler (rüyada havalanır)
 var ODA_ON = false, KGRP = null, KSIGN = null;   // oda: kaymakamlığın içi (aşağıda ODA bölümü)
 
@@ -355,8 +356,11 @@ const KB = { X: 4000, S: 2.164, Y: 100, v: null, ac: false, bas: false, kapi: [-
 const zc = (x) => x > 1500 ? 1e6 : 76 + 64 * kol(x) - 60 * uc(x), kum = (x) => zc(x) - (24 - 18 * kol(x) + 22 * uc(x));   // kıyı çizgisi ve kumsalın başladığı yer
 const yolZ = () => 30.5;                                              // çift yönlü sahil yolu: ASLA değişmez (kullanıcı)
 const SCHP = { x0: -164, x1: -80, z0: 70, z1: 116, y: 1.2 };            // okul arsası (batı burnunda, deniz kenarında)
-const TEPE = 16, anfi = (x) => 22 * Math.min(1.4, (x / 130) ** 2);      // sokaklar koyu saran yaylar çizer
-const hill = (x, z) => TEPE * sm((-22 - (z - anfi(x))) / 66) * (1 - sm((AX(x) - 70) / 100));
+const anfi = (x) => 22 * Math.min(1.4, (x / 130) ** 2);      // sokaklar koyu saran yaylar çizer
+// yamaç basamak basamak yükselir: sokaklar düz sekilerde, aralar dik (2026-12-26)
+const SEKI = [[5, 0], [21, 8.5], [29, 8.5], [38, 16], [46, 16], [54, 22.5], [61, 22.5], [69, 26]];
+const basamak = (t) => { if (t <= 5) return 0; for (let i = 1; i < SEKI.length; i++) if (t < SEKI[i][0]) { const [a, p] = SEKI[i - 1], [b, q] = SEKI[i]; return p + (q - p) * sm((t - a) / (b - a)); } return 26; };
+const hill = (x, z) => basamak(-22 - (z - anfi(x))) * (1 - sm((AX(x) - 70) / 100));
 const PADS = [[0, -50, 11, 9], [0, -76, 17, 7], [28, -29.5, 14, 8.5], [-46, -17, 19, 14, 0], [126, -11, 17, 13, 0], [-137, -11, 13, 12, 0], [88, -4, 12, 9, 0], [55, -9, 12, 11, 0], [163, -38, 17, 15, 0], [-164, -36, 17, 15, 0], ...DUZ].map(([x, z, w, d, y]) => [x, z, w, d, y ?? hill(x, z)]);   // düzlükler: saat kulesi, seyir terası, otopark, valilik
 function tepe(x, z) { let h = hill(x, z); for (const [a, b, w, d, y] of PADS) { const q = Math.hypot(Math.max(0, AX(x - a) - w), Math.max(0, AX(z - b) - d)); if (q < 6) h += (y - h) * (1 - sm(q / 6)); } return h; }
 // ---------- ŞİNO DAĞI (2026-12-25): şehrin arkasında karlı dağ. arazi kendi ızgarasında durur (DG), yürünen yükseklik görünen üçgenle birebir aynı ----------
@@ -395,7 +399,7 @@ function Hfar(x, z) { const c = zc(x); let h = 0; if (z > c - 2) h = -Math.min(3
   return h; }
 function H(x, z) { if (x > 1500) return KB.H(x, z); if (Math.abs(x) <= IN.x && z >= IN.z0 && z <= IN.z1) return Hin(x, z);
   const cx = Math.max(-IN.x, Math.min(IN.x, x)), cz = Math.max(IN.z0, Math.min(IN.z1, z)), d = Math.min(1, Math.hypot(x - cx, z - cz) / 160), w = d * d * (3 - 2 * d);
-  return Hin(cx, cz) * (1 - w) + Hfar(x, z) * w; }
+  return (Hin(cx, cz) * (1 - w) + Hfar(x, z) * w) * (1 - yuDuz(x, z)); }
 let GROUND2;
 // zemin ve deniz iki renk taşır: gündüz akşam ışığı renkleri, gece eski renkler (yiğit gecenin değişmesini istemedi)
 const YAMA = { value: 0 };   // gündüz zemini: açık koyu yeşil yamalar. gece 0, eski düz zemin
@@ -748,10 +752,10 @@ streets.push(...MERD);
 // doğu burnu: liman mahallesinin dar sokakları
 streets.push(dik([[86, 56], [88, 84], [86, 114]]), dik([[110, 56], [112, 88], [110, 118]]), dik([[136, 56], [135, 86], [132, 116]]), dik([[88, 84], [112, 88], [135, 86], [152, 84]]));
 const uygun = (x, z) => (z > -84 && z < 9) || (x > 78 && z > 57 && z < zc(x) - 10);   // ev kurulabilen yer
-for (const pts of streets) for (let i = 2; i < pts.length - 1; i += 6) { const [x1, z1] = pts[i], [x2, z2] = pts[i + 1], an = Math.atan2(z2 - z1, x2 - x1), sd = i % 4 ? 1 : -1, lx = x1 - Math.sin(an) * 2.9 * sd, lz = z1 + Math.cos(an) * 2.9 * sd; if (!(lz > 9 && lz < 54) && !streets.some((o) => o !== pts && o.some(([a, b]) => Math.hypot(a - lx, b - lz) < 3.4))) { lamp(lx, lz); solid(lx, lz, .5, .5); } }
+for (const pts of streets) for (let i = 2; i < pts.length - 1; i += 6) { const [x1, z1] = pts[i], [x2, z2] = pts[i + 1], an = Math.atan2(z2 - z1, x2 - x1), sd = i % 4 ? 1 : -1, lx = x1 - Math.sin(an) * 2.9 * sd, lz = z1 + Math.cos(an) * 2.9 * sd; if (!(lz > 9 && lz < 54) && !streets.some((o) => o !== pts && o.some(([a, b]) => Math.hypot(a - lx, b - lz) < 3.4))) { if (pts === MERD[1]) ESKIEV.push([new THREE.Group(), solids.length]); else lamp(lx, lz); solid(lx, lz, .5, .5); } }
 for (const [x, z] of [[-19.5, -2], [19.5, -2], [-19.5, 10.5], [19.5, 10.5], [-9, -43], [9, -57]]) { lamp(x, z); solid(x, z, .5, .5); }
-for (const pts of streets) { for (const [x, z] of ribbon(pts, 4.4, '#e6d8b8', .2)) out(x - 2.5, x + 2.5, z - 2.5, z + 2.5); }
-for (const pts of MERD) { const q = dik(pts); for (let i = 1; i < q.length; i++) { const [a, b] = q[i - 1], [e, f] = q[i], L = Math.hypot(e - a, f - b), hh = AX(H(e, f) - H(a, b)); if (hh / L < .12) continue; const n = Math.round(L / .9); for (let k = 0; k < n; k++) { const x = a + (e - a) * k / n, z = b + (f - b) * k / n, st = box(4.2, .3, .3, '#c9b993', x, H(x, z) + .02, z); st.rotation.y = -Math.atan2(f - b, e - a) + Math.PI / 2; } } }   // basamak çizgileri
+for (const pts of streets) { const dere = pts === MERD[1], n0 = town.children.length, q0 = ribbon(pts, 4.4, '#e6d8b8', .2); if (dere) while (town.children.length > n0) town.remove(town.children[n0]); for (const [x, z] of q0) out(x - 2.5, x + 2.5, z - 2.5, z + 2.5); }
+for (const pts of MERD) { if (pts === MERD[1]) continue; const q = dik(pts); for (let i = 1; i < q.length; i++) { const [a, b] = q[i - 1], [e, f] = q[i], L = Math.hypot(e - a, f - b), hh = AX(H(e, f) - H(a, b)); if (hh / L < .12) continue; const n = Math.round(L / .9); for (let k = 0; k < n; k++) { const x = a + (e - a) * k / n, z = b + (f - b) * k / n, st = box(4.2, .3, .3, '#c9b993', x, H(x, z) + .02, z); st.rotation.y = -Math.atan2(f - b, e - a) + Math.PI / 2; } } }   // basamak çizgileri
 { const x = 0, z = -50, y = H(x, z); box(22, .5, 18, '#e6d8b8', x, y - .38, z); out(-12, 12, -60, -40);
   const T = grp(x, z); box(4, 2, 4, '#cdbb95', 0, -.5, 0, T); box(3.2, 13, 3.2, '#e8dcc4', 0, 1.5, 0, T); box(3.8, .5, 3.8, '#cdbb95', 0, 14.5, 0, T);
   for (let r = 0; r < 4; r++) { const a = r * Math.PI / 2, cl = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, .12, 14), M('#f7f2e6')); cl.rotation.order = 'YXZ'; cl.rotation.set(Math.PI / 2, a, 0); cl.position.set(Math.sin(a) * 1.62, 12.6, Math.cos(a) * 1.62); T.add(cl);
@@ -1109,6 +1113,7 @@ solids.push([-13.2, -10.4, 2.4, 8.8]); name('polis aracı', 'makam aracına eşl
 
 // ---------- ŞİNO OTOYOLU: kaymakamlığın önündeki sahil yolu kasabadan çıkınca iki yönde 4+4 şeritli otobana dönüşür (x ±1400'e kadar, deniz kenarından).
 // uçlarda dönüş göbeği (ortada şino heykeli). gişe, benzinlik, tabelalar, rüzgâr türbinleri, zeytinlik. kendi rastgele sayısı var (kasabanın düzeni değişmesin).
+for (const [x, z, w, d] of YU.alan) out(x - w, x + w, z - d, Math.min(12.4, z + d));
 const HW = { x0: 180, x1: 520, zN: 21.75, zS: 39.25, med: 30.5, GX: 535 }, HW_TREES = [], TURB = [];
 { let hs = 91; const hr = () => ((hs = (hs * 16807) % 2147483647) / 2147483647), hp = (a) => a[Math.floor(hr() * a.length)];
   for (const sd of [-1, 1]) { const L = HW.x1 - HW.x0, mx = sd * (HW.x0 + L / 2), A = (x) => sd * x;
@@ -1116,7 +1121,7 @@ const HW = { x0: 180, x1: 520, zN: 21.75, zS: 39.25, med: 30.5, GX: 535 }, HW_TR
     box(L, .9, .55, '#d9d6cf', mx, 0, HW.med); box(L, .12, .7, '#c9c5bd', mx, .9, HW.med);                            // beton orta bariyer
     for (const z of [14.55, 28.95, 32.05, 46.45]) box(L, .06, .16, '#f2eee4', mx, .02, z);                                 // kenar çizgileri
     for (let x = HW.x0 + 6; x < HW.x1 - 4; x += 12) for (const z of [17.95, 21.75, 25.55, 35.45, 39.25, 43.05]) box(4, .06, .14, '#f2eee4', A(x), .02, z);   // şerit çizgileri
-    for (const z of [13.4, 47.6]) { box(L, .32, .1, '#b9bec4', mx, .55, z); for (let x = HW.x0 + 2; x < HW.x1; x += 8) box(.14, .75, .14, '#8e949a', A(x), 0, z); }   // bariyer
+    for (const z of [13.4, 47.6]) { const agiz = (x) => z < 20 && YU.giris.some(([a, b]) => x > a && x < b); for (let x = HW.x0; x < HW.x1; x += 4) if (!agiz(A(x + 2))) box(4, .32, .1, '#b9bec4', A(x + 2), .55, z); for (let x = HW.x0 + 2; x < HW.x1; x += 8) if (!agiz(A(x))) box(.14, .75, .14, '#8e949a', A(x), 0, z); }   // bariyer: yol üstü yerlerinin önünde ağız açılır
     for (let x = HW.x0 + 24; x < HW.x1 - 10; x += 90) { const X = A(x); cyl(.13, .18, 8.5, 6, '#9aa0a8', X, .9, HW.med); for (const s of [-1, 1]) { box(.1, .1, 2.6, '#9aa0a8', X, 9.3, HW.med + s * 1.3); put(new THREE.BoxGeometry(.9, .22, .5), lampMat, X, 9.2, HW.med + s * 2.7); LAMPS.push([X, 9, HW.med + s * 2.7]); } }
     out(Math.min(A(HW.x0), A(HW.x1)), Math.max(A(HW.x0), A(HW.x1)), 12.5, 48.5);
     // dönüş göbeği: yolun ucunda büyük halka, ortası çimen, şino heykeli
@@ -1165,11 +1170,12 @@ hayatKur({ THREE, box, cyl, hip, put, grp, solid, name, H, GLOW, M, winPick, LAM
 // ---------- statikleri birleştir ----------
 // kaymakamlık binası ayrı birleştirilir: odaya girince gizlenebilsin
 const YERRENK = new Set(['#5f5963', '#efe6c8', '#e0d2b2', '#8fa45a', '#dccfb4', '#cfc6b8', '#e6d8b8', '#aea391', '#8c8272', '#d8c7a2']);   // yol ve kaldırımlar yerinde kalır
-function mergeGroup(g) { g.updateMatrixWorld(true); const buckets = new Map(), out = new THREE.Group();
+function mergeGroup(g) { town.remove(g); g.updateMatrixWorld(true); const buckets = new Map(), out = new THREE.Group();
   g.traverse((o) => { if (!o.isMesh) return; let geo = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); geo.applyMatrix4(o.matrixWorld);
     const uv = !!o.material.map; for (const k of Object.keys(geo.attributes)) if (k !== 'position' && k !== 'normal' && !(uv && k === 'uv')) geo.deleteAttribute(k);
     (buckets.get(o.material) || buckets.set(o.material, []).get(o.material)).push(geo); });
   for (const [m, gs] of buckets) { const mm = new THREE.Mesh(mergeGeometries(gs), m); mm.castShadow = mm.receiveShadow = true; out.add(mm); } return out; }
+yolustKur({ THREE, hip, box, cyl, put, solid, name, H, GLOW, M, winPick, LAMPS, canvasTex, kes, phone, mergeGroup, scene, BENCHES, merge: mergeGeometries });
 // kaymakamlık binası 3'e ayrılır: KKEEP (zemin kat, merdiven, sütunlar, balkon; hep görünür), KGRP (orta üst bölüm + çatı; odadayken gizlenir),
 // KWING (odadayken orta üst bölümün yerine gelen iki yan kanat). Oda bu orta üst bölümün yerine, birinci katta durur.
 let KKEEP = null, KWING = null, KWL = null, KWR = null, KSUB = [];
@@ -1795,7 +1801,7 @@ function weatherTick(dt, t) { const w = WXS[WX.cur]; WX.b = Math.min(1, WX.b + d
 // ---------- SOHBET + ÇEVRİMİÇİ: gerçek oyuncular (supabase realtime). vatandaş sözleri ayrı: küçük krem balon, listeye girmez ----------
 const SB_URL = 'https://woimoagfimtsfguiqtyp.supabase.co', SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndvaW1vYWdmaW10c2ZndWlxdHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2Nzg4MjgsImV4cCI6MjExMjI1NDgyOH0.Nc0BhOh-bMpAJ0qLhe7Bbhcjrw43CfxqdTW5w9efUhM';
 const myId = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3);   // her açılışta yeni (aynı tarayıcıda iki sekme karışmasın)
-const VER = 53;   // yayınlarken artır, ver.js içindeki sayıyı da aynı yap → oyundaki herkes kendiliğinden yenilenir
+const VER = 54;   // yayınlarken artır, ver.js içindeki sayıyı da aynı yap → oyundaki herkes kendiliğinden yenilenir
 let verBusy = false;
 async function checkVer() { if (verBusy) return; verBusy = true;
   try { const r = await fetch('/idk/ver.js?n=' + Date.now(), { cache: 'no-store' }); const v = parseInt(await r.text(), 10);
@@ -2615,7 +2621,7 @@ function catiKur() { const { x0, z0, w, h } = CATI, t = new THREE.WebGLRenderTar
   for (const f of [Math.min, Math.max]) { const b = new Float32Array(a); for (let z = 1; z < h - 1; z++) for (let x = 1; x < w - 1; x++) { let v = a[z * w + x]; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) v = f(v, a[(z + i) * w + x + j]); b[z * w + x] = v; } a = b; }
   CATI.a = a; const b = CATI.b = new Float32Array(w * h); for (const o of OBB) { if (o[2] < 2 || o[3] < 2) continue; for (let z = Math.max(0, Math.floor(o[8] - z0)); z <= Math.min(h - 1, Math.ceil(o[9] - z0)); z++) for (let x = Math.max(0, Math.floor(o[6] - x0)); x <= Math.min(w - 1, Math.ceil(o[7] - x0)); x++) { const dx = x + x0 - o[0], dz = z + z0 - o[1]; if (AX(dx * o[4] - dz * o[5]) < o[2] + .6 && AX(dx * o[5] + dz * o[4]) < o[3] + .6) b[z * w + x] = a[z * w + x]; } } }
 function yapi(x, z) { if (x > 1500) { const t = KB.tavan(x, z); return t > H(x, z) + 2 ? t : -9; } const i = Math.round(x - CATI.x0), j = Math.round(z - CATI.z0); return CATI.b && i >= 0 && j >= 0 && i < CATI.w && j < CATI.h ? CATI.b[j * CATI.w + i] : -9; }
-function ucakTaban(x, z, y) { if (x > 1500) return KB.tavan(x, z); let t = Math.max(-.75, H(x, z)); const i = Math.round(x - CATI.x0), j = Math.round(z - CATI.z0); if (CATI.a && i >= 0 && j >= 0 && i < CATI.w && j < CATI.h) t = Math.max(t, CATI.a[j * CATI.w + i]);
+function ucakTaban(x, z, y) { if (x > 1500) return KB.tavan(x, z); let t = Math.max(-.75, H(x, z), yuTavan(x, z)); const i = Math.round(x - CATI.x0), j = Math.round(z - CATI.z0); if (CATI.a && i >= 0 && j >= 0 && i < CATI.w && j < CATI.h) t = Math.max(t, CATI.a[j * CATI.w + i]);
   if (AX(z - KOP.z) < 6 && AX(x) < 82 && y < kopY(x) - .8) t = -.75; return t; }
 function nearPlane() { return null; }
 function enterPlane() { if (FLY.on || !started) return; if (ODA_ON) exitOda(); if (CAR.v) exitCar(); if (CAR.ride) unride(); if (ACT.sit) standUp(); if (RIDE.k) indir();
@@ -2972,6 +2978,7 @@ const onPier = (x, z) => x > PIER_X - 1.8 && x < PIER_X + 1.8 && z > zp - 6 && z
 const inCar = (car, x, z, L = 3.4, W = 1.5) => { const [fx, fz] = fwd(car.rotation.y), dx = x - car.position.x, dz = z - car.position.z; return Math.abs(dx * fx + dz * fz) < L && Math.abs(-dx * fz + dz * fx) < W; };
 const blocked = (x, z, self) => { if (ODA_ON) return odaBlocked(x, z); if (EKD.ruya) return AX(x) > 150 || z > 110 || z < -90; for (const v of VEH) { if (EKD.eski || v === CAR.v || v === CAR.ride || (MOG.mk && (v.ai || v.hw))) continue; const g = v.g.position; if (Math.abs(x - g.x) > 6 || Math.abs(z - g.z) > 6) continue; if (inCar(v.g, x, z, v.L / 2 + (self ? 0 : .15), v.W / 2 + (self ? 0 : .15))) return true; }
   if (x > 1500) return KB.engel(x, z);
+  if (yuEngel(x, z, self === undefined && !CAR.v ? me.position.y : 0)) return true;
   if (onKop(x, z) && !(self === undefined && altta(x, z))) return false; if (me.position.y > -.3 && AX(x) < 96 && AX(AX(z - KOP.z) - KOP.w) < .35 && self === undefined && onKop(me.position.x, me.position.z)) return true;
   if (self === undefined && geceDur(x, z)) return true; if (onPier(x, z)) return false; if (z > (self ? zc(x) - .5 : 262) || (z < -96 && (AX(x) > 178 || z < -392)) || Math.abs(x) > 575) return true;
   for (const o of OBB) { if (x < o[6] - .3 || x > o[7] + .3 || z < o[8] - .3 || z > o[9] + .3) continue;
@@ -2983,8 +2990,8 @@ const inOdaArea = (x, z) => Math.abs(x) < 5.6 && Math.abs(z - KZ) < 6.1;   // od
 const altta = (x, z) => started && !FLY.on && me.position.y < kopY(x) - 4 && AX(x - me.position.x) < 3 && AX(z - me.position.z) < 3;
 const derin = (x, z) => H(x, z) < -2 && !onPier(x, z) && !(onKop(x, z) && !altta(x, z));
 const zt = (x, z) => x > ZT.x0 && x < ZT.x1 && z > ZT.z0 && z < ZT.z1;
-const groundY = (x, z) => inOdaArea(x, z) ? FLOOR_Y : zt(x, z) ? ZT.y : z < ZT.z0 && z > ZT.z0 - 2 && AX(x - 10) < 2.6 ? Math.max(H(x, z), ZT.y - (ZT.z0 - z) * .8) : dagda(x, z) ? H(x, z) + (Math.hypot(x - GOL[0], z - GOL[1]) < GOL[2] ? .16 : .06) : onDeck(x, z) ? (z < DECK.z1 ? DECK.y : DECK.b + (DECK.y - DECK.b) * (DECK.sz1 - z) / (DECK.sz1 - DECK.z1)) : onKop(x, z) && !altta(x, z) ? kopY(x) + .06 : onPier(x, z) ? .55 : Math.max(H(x, z), -2.95);   // derinde yüzer
-function place(x, z) { if (ODA_ON) return 'odan'; if (x > 1500) return KB.yer(x, z);
+const groundY = (x, z) => inOdaArea(x, z) ? FLOOR_Y : AX(x) > 200 && x < 1500 ? yuZemin(x, z) ?? Math.max(H(x, z), -2.95) : zt(x, z) ? ZT.y : z < ZT.z0 && z > ZT.z0 - 2 && AX(x - 10) < 2.6 ? Math.max(H(x, z), ZT.y - (ZT.z0 - z) * .8) : dagda(x, z) ? H(x, z) + (Math.hypot(x - GOL[0], z - GOL[1]) < GOL[2] ? .16 : .06) : onDeck(x, z) ? (z < DECK.z1 ? DECK.y : DECK.b + (DECK.y - DECK.b) * (DECK.sz1 - z) / (DECK.sz1 - DECK.z1)) : onKop(x, z) && !altta(x, z) ? kopY(x) + .06 : onPier(x, z) ? .55 : Math.max(H(x, z), -2.95);   // derinde yüzer
+function place(x, z) { if (ODA_ON) return 'odan'; if (x > 1500) return KB.yer(x, z); if (AX(x) > 200 && z < 13) { const i = YU.alan.findIndex(([a, b, w, d]) => AX(x - a) < w && AX(z - b) < d + 4); if (i >= 0) return ['şino kalesi', 'mola yeri', 'antik tiyatro', 'dev çaydanlık', 'ayçiçeği tarlası'][i]; }
   if (ic(PAV, x, z)) return 'yıldız pavyon'; if (ic(BRR, x, z)) return 'liman bar'; if (AX(x + 164) < 16 && z > -36 && z < -21) return 'gece sokağı';
   if (dagda(x, z)) { const y = H(x, z); return AX(x - GOL[0]) < 12 && AX(z - GOL[1]) < 12 ? 'donmuş göl' : Math.hypot(x - 84, z + 219) < 9 ? 'dağ evi' : Math.hypot(x + 70, z + 256) < 13 ? 'dağ kampı' : Math.hypot(x - 10, z + 316) < 15 ? 'zirve' : AX(x - pist(z)) < 7 && y > 60 ? 'kızak pisti' : y > KAR ? 'karlı yamaç' : 'şino dağı'; }
   if (AX(x - GP.x) < 19 && AX(z - GP.z) < 17) return 'gençlik parkı'; if (AX(x - 66) < 4.5 && AX(z + 15) < 5) return 'kedi köyü';
@@ -3240,8 +3247,8 @@ function odaTick(dt, t) { if (!ODA_ON) return;
 }
 
 // ---------- YENİ OLAYLAR (ek.js) ----------
-const EKK = { THREE, scene, M, GLOW, H, YR, figure, swing, say, sayMe, sfx, tone, burst, logLine, pencere, kapaP, ode, tl, GC, paraYaz, holdItem, POI, people, cats, sino, view, post, KON, VEH, DN, S, $, oku, yazK, isYap, phone, fisek, mtx: new THREE.Matrix4(), canvasTex, PIER: [PIER_X, zp], STAT, bubs, dagYol: DG.P, yaySok: streets.slice(0, 2), sokak: streets.slice(0, 10), OBB,
-  CAR, FLY, RIDE, ACT, EM, player, others, LOOKS, myId, groundY, blocked, derin, exitPlane, BRR, SND, winN, lampMat, poolMat, PL, XMAS, ISIK, yansM, hemi, sun, cam, C0: new THREE.Color(), KAYM: [KGRP, KKEEP, KWL, KWR], ayaga: () => { if (ACT.sit) standUp(); goal = null; }, otur: sitOn, get me() { return me; }, get chan() { return chan; }, get started() { return started; }, get oda() { return ODA_ON; }, emote, bakeFig }, EK = ekler(EKK, EKD), HAY = hayatCanli(EKK, EKD);
+const EKK = { THREE, scene, M, GLOW, H, YR, figure, swing, say, sayMe, sfx, tone, burst, logLine, pencere, kapaP, ode, tl, GC, paraYaz, holdItem, POI, people, cats, sino, view, post, KON, VEH, DN, S, $, oku, yazK, isYap, phone, fisek, mtx: new THREE.Matrix4(), canvasTex, PIER: [PIER_X, zp], STAT, bubs, dagYol: DG.P, yaySok: streets.slice(0, 2), sokak: streets.slice(0, 10).map((P, i) => i === 3 ? YR.kiyi : P), OBB,
+  CAR, FLY, RIDE, ACT, EM, player, others, LOOKS, myId, groundY, blocked, derin, exitPlane, BRR, SND, winN, lampMat, poolMat, PL, XMAS, ISIK, yansM, hemi, sun, cam, C0: new THREE.Color(), KAYM: [KGRP, KKEEP, KWL, KWR], ayaga: () => { if (ACT.sit) standUp(); goal = null; }, otur: sitOn, get me() { return me; }, get chan() { return chan; }, get started() { return started; }, get oda() { return ODA_ON; }, emote, bakeFig, ucur: enterPlane }, EK = ekler(EKK, EKD), HAY = hayatCanli(EKK, EKD), YOL = yolustCanli(EKK, EKD);
 
 // ---------- döngü ----------
 const _sunV = new THREE.Vector3();
@@ -3411,12 +3418,12 @@ function frame(now = 0) {
   if (!started && prevFig) { prevFig.rotation.y = Math.sin(t * .7) * .9; prevR.render(prevS, prevC); }   // önizleme yüzü hep öne dönük, hafifçe sallanır
   if (phone) { frame.sh = (frame.sh || 0) + 1; if (frame.sh % 2 === 0) renderer.shadowMap.needsUpdate = true; }
   cullTick(t);
-  EK.tick(dt, t); HAY.tick(dt, t);
+  EK.tick(dt, t); HAY.tick(dt, t); YOL.tick(dt, t);
   fpsCam();
   renderer.setRenderTarget(rt); renderer.render(scene, cam);
   renderer.setRenderTarget(null); renderer.render(postScene, postCam); if (FLY.foto) fotoCek();
 }
-if (location.hostname === "localhost") window.__kt = { HAY, HY, EK, EKD, YR, KB, kbM, kbX, kalabayaGit, kasabayaDon, haritaGec, MC, demirG, demirMi, macNo, macOzet, atislar, macPanel,  GC, PAV, BRR, ic, derin, pMenu, bMenu, anaKonus, hesapOde, geceDur,  emote, emotBit, EM, EMO, cark, SD, sadeEkran, menu, say, bubs,  inis, kanat,  ICEV: () => [DAG.bx, DAG.bz], mpTick, DAG, DG, KZK, ZIP, TL2, zipP, tl2P, AYI, KECI, uyan, kartopu, KTP, ZT, GOL, GP, POI, ACT, TRM, BSK, UCR, mamaKoy, dagHiz, dagYak, pist, RUN, zt, KAR, HD, FLY, enterPlane, exitPlane, flyTick, takla, ucakFisek, ucakTaban, CATI, UCAK, scene, setNight, planeMsg, planeTick, bosYer, savTick, MOG, mogTick, mogKorna, itele, konYol, KON, KP, konTick, kpTick, konAt, onKop, kopY, bin, indir, fisek, RIDE, sut, hamsiTick, MODELS, exitCar, drive, blocked, groundY, zc, yolZ, H, people, SKIDS, cats, KOL, MERD, vehTick, hwTick, escortTick, place, renderer, cam, enterOda, exitOda, setFps, BMWV, DECK, VEH, NPCS, OBB, get me() { return me; }, police, ESC, others, teleportTo, CAR, audi, view, enterCar, keys, joy, ICE, get FPS() { return FPS; } };
+if (location.hostname === "localhost") window.__kt = { YOL, YU, yuZemin, HAY, HY, EK, EKD, YR, KB, kbM, kbX, kalabayaGit, kasabayaDon, haritaGec, MC, demirG, demirMi, macNo, macOzet, atislar, macPanel,  GC, PAV, BRR, ic, derin, pMenu, bMenu, anaKonus, hesapOde, geceDur,  emote, emotBit, EM, EMO, cark, SD, sadeEkran, menu, say, bubs,  inis, kanat,  ICEV: () => [DAG.bx, DAG.bz], mpTick, DAG, DG, KZK, ZIP, TL2, zipP, tl2P, AYI, KECI, uyan, kartopu, KTP, ZT, GOL, GP, POI, ACT, TRM, BSK, UCR, mamaKoy, dagHiz, dagYak, pist, RUN, zt, KAR, HD, FLY, enterPlane, exitPlane, flyTick, takla, ucakFisek, ucakTaban, CATI, UCAK, scene, setNight, planeMsg, planeTick, bosYer, savTick, MOG, mogTick, mogKorna, itele, konYol, KON, KP, konTick, kpTick, konAt, onKop, kopY, bin, indir, fisek, RIDE, sut, hamsiTick, MODELS, exitCar, drive, blocked, groundY, zc, yolZ, H, people, SKIDS, cats, KOL, MERD, vehTick, hwTick, escortTick, place, renderer, cam, enterOda, exitOda, setFps, BMWV, DECK, VEH, NPCS, OBB, get me() { return me; }, police, ESC, others, teleportTo, CAR, audi, view, enterCar, keys, joy, ICE, get FPS() { return FPS; } };
 { const done = new Set();
   for (const f of [...people, ...kids, ...SKIDS, ...ballKids, ...NPCS.map((n) => n.fig)]) if (!done.has(f)) { done.add(f); bakeFig(f); }
   for (const c of [...cats, ...chickens, ...cows]) if (!done.has(c)) { done.add(c); bake(c, Object.values(c.userData.p || {})); }
