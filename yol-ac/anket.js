@@ -14,17 +14,19 @@ const EGITIM=['Okuryazar değil','Okuryazar ama okul bitirmemiş','İlkokul','Or
 const yes=k=>a=>a[k]==='Evet';
 const STEPS=[
   {id:'onay', type:'consent'},
-  {id:'yer', where:'1 / 9', q:'Çocukluğunun çoğunu nerede geçirdin?', type:'one', opts:['Köyde','İlçede ya da kasabada','İl merkezinde','Büyükşehirde']},
-  {id:'aile', where:'2 / 9', q:'Seni büyütenlerden en çok okuyan, okulu nereye kadar okudu?', hint:'Annen, baban, ninen, teyzen… seni kim büyüttüyse.', type:'one', opts:['Okula gitmedi','İlkokul','Ortaokul','Lise','Üniversite','Bilmiyorum']},
-  {id:'rehber', where:'3 / 9', q:'Çocukken eğitimin ya da geleceğin konusunda sana yol gösteren biri var mıydı?', type:'one', opts:['Evet','Hayır']},
-  {id:'ogretmen', where:'4 / 9', q:'Bir öğretmen sana bir dersi sevdirdi mi, yoksa soğuttu mu?', type:'one', opts:['Sevdirdi','Soğuttu','İkisi de','Hiçbiri']},
-  {id:'merak', where:'5 / 9', q:'Çocukken denemek isteyip imkânın olmadığı bir şey var mıydı?', type:'one', opts:['Evet','Hayır']},
-  {id:'merak_ne', where:'5 / 9', when:yes('merak'), q:'Neydi o?', hint:'Tek cümle yeter.', type:'text', ph:'Örneğin: gitar çalmak isterdim ama köyde öğretecek kimse yoktu.',
+  {id:'yer', where:'1 / 10', q:'Çocukluğunun çoğunu nerede geçirdin?', type:'one', opts:['Köyde','İlçede ya da kasabada','İl merkezinde','Büyükşehirde']},
+  {id:'aile', where:'2 / 10', q:'Seni büyütenlerden en çok okuyan, okulu nereye kadar okudu?', hint:'Annen, baban, ninen, teyzen… seni kim büyüttüyse.', type:'one', opts:['Okula gitmedi','İlkokul','Ortaokul','Lise','Üniversite','Bilmiyorum']},
+  {id:'rehber', where:'3 / 10', q:'Çocukken eğitimin ya da geleceğin konusunda sana yol gösteren biri var mıydı?', type:'one', opts:['Evet','Hayır']},
+  {id:'ogretmen', where:'4 / 10', q:'Bir öğretmen sana bir dersi sevdirdi mi, yoksa soğuttu mu?', type:'one', opts:['Sevdirdi','Soğuttu','İkisi de','Hiçbiri']},
+  {id:'merak', where:'5 / 10', q:'Çocukken denemek isteyip imkânın olmadığı bir şey var mıydı?', type:'one', opts:['Evet','Hayır']},
+  {id:'merak_ne', where:'5 / 10', when:yes('merak'), q:'Neydi o?', hint:'Tek cümle yeter.', type:'text', ph:'Örneğin: gitar çalmak isterdim ama köyde öğretecek kimse yoktu.',
     tips:['Bir enstrüman, bir spor, bir kurs, bir meslek…','Seni ne durdurdu: para, uzaklık, kimsenin söylememesi?']},
-  {id:'erken', where:'6 / 9', q:'Kendini daha erken tanısaydın ve neleri sevdiğini daha erken keşfetseydin, bugün farklı bir hayatın olabileceğini düşünüyor musun?', type:'one', opts:['Evet','Hayır','Emin değilim']},
-  {id:'simdi', where:'7 / 9', q:'Şu an ne yapıyorsun?', type:'one', opts:['Okuyorum','Çalışıyorum','İkisi de','İkisi de değil']},
-  {id:'secim2', where:'8 / 9', q:'Bugün okuduğun bölümü ya da yaptığın işi, seçmeden önce biliyor muydun?', type:'one', opts:['Adını bile duymamıştım','Duymuştum ama ne olduğunu bilmiyordum','Biliyordum ama bana göre değil sanıyordum','Biliyordum, hedefimdi']},
-  {id:'mektup', where:'9 / 9', q:'10 yaşındaki hâline dönebilseydin, hayatında neyi farklı yapardın?', type:'text', ph:'Örneğin: daha çok soru sorardım.', share:true,
+  {id:'olsaydi', where:'5 / 10', when:yes('merak'), q:'O imkânın olsaydı, bugün hayatında ne farklı olurdu?', hint:'İstersen geçebilirsin.', type:'text', max:500, ph:'Örneğin: belki bugün müzikle uğraşıyor olurdum.'},
+  {id:'erken', where:'6 / 10', q:'Kendini daha erken tanısaydın ve neleri sevdiğini daha erken keşfetseydin, bugün farklı bir hayatın olabileceğini düşünüyor musun?', type:'one', opts:['Evet','Hayır','Emin değilim']},
+  {id:'simdi', where:'7 / 10', q:'Şu an ne yapıyorsun?', type:'one', opts:['Okuyorum','Çalışıyorum','İkisi de','İkisi de değil']},
+  {id:'secim2', where:'8 / 10', q:'Bugün okuduğun bölümü ya da yaptığın işi, seçmeden önce biliyor muydun?', type:'one', opts:['Adını bile duymamıştım','Duymuştum ama ne olduğunu bilmiyordum','Biliyordum ama bana göre değil sanıyordum','Biliyordum, hedefimdi']},
+  {id:'destek', where:'9 / 10', q:'Geriye dönüp baktığında, çocukken en çok hangi desteği isterdin?', type:'one', opts:['Bana yol gösteren biri','Bana inanan biri','Daha iyi bir okul','Bir kurs ya da etkinlik','Meslekleri yakından tanımak','Maddi destek','Başka bir şey','Hiçbiri']},
+  {id:'mektup', where:'10 / 10', q:'10 yaşındaki hâline dönebilseydin, hayatında neyi farklı yapardın?', type:'text', ph:'Örneğin: daha çok soru sorardım.', share:true,
     tips:['Okul, aile, arkadaşlar, bir karar…','Kimden yardım isterdin, neyi denerdin?']}
 ];
 
@@ -34,7 +36,7 @@ const DIREKT=/[?&]anket(?=[=&]|$)/;
 const $=s=>document.querySelector(s);
 const visible=()=>STEPS.filter(s=>!s.when||s.when(A));
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify({A,hist,cur,started})); }catch(e){} };
+const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify({A,hist,cur,started,sv:2})); }catch(e){} };
 
 document.body.insertAdjacentHTML('beforeend',`
 <div id="survey">
@@ -44,7 +46,9 @@ document.body.insertAdjacentHTML('beforeend',`
 
 // kaldığı yerden devam
 let draft=false;
-try{ const d=JSON.parse(localStorage.getItem(KEY)||'null'); if(d&&d.cur>0){ A=d.A||{}; hist=d.hist||[]; cur=d.cur; started=d.started||Date.now(); draft=true; } }catch(e){}
+try{ const d=JSON.parse(localStorage.getItem(KEY)||'null'); if(d&&d.cur>0){
+  if(!d.sv){ const yeni=i=>i+(i>6)+(i>9); d.cur=yeni(d.cur); d.hist=(d.hist||[]).map(yeni); }   // 25 Aralık'tan önceki taslak: araya iki soru girdi
+  A=d.A||{}; hist=d.hist||[]; cur=d.cur; started=d.started||Date.now(); draft=true; } }catch(e){}
 
 function start(){
   document.body.classList.add('in'); scrollTo(0,0);
@@ -102,7 +106,7 @@ function html(s){
   if(s.type==='text'){
     const tips=s.tips?`<div class="tips"><b>Aklına gelmesi için</b><ul>${s.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:'';
     const sh=s.share?`<label class="check"><input type="checkbox" id="aShareOk" ${A.izin?'checked':''}> <span>Bu cümlem, adım olmadan sitede gösterilebilir.</span></label>`:'';
-    return q+hint+`<textarea id="aF" maxlength="1500" placeholder="${esc(s.ph||'')}">${esc(A[s.id]||'')}</textarea>`+tips+sh+
+    return q+hint+`<textarea id="aF" maxlength="${s.max||1500}" placeholder="${esc(s.ph||'')}">${esc(A[s.id]||'')}</textarea>`+tips+sh+
       `<div class="actions"><button class="btn" id="aGo">Devam ${ARROW}</button><button class="skip" id="aSkip">Geç</button><span class="chars" id="aCh"></span></div>`;
   }
 }
@@ -122,7 +126,7 @@ function bind(s,el){
   const f=el.querySelector('#aF');
   if(f){
     const ch=el.querySelector('#aCh');
-    f.oninput=()=>{ A[s.id]=f.value.trim(); save(); ch.textContent=f.value.length?`${f.value.length} / 1500`:''; f.style.height='auto'; f.style.height=Math.max(160,f.scrollHeight+2)+'px'; };
+    f.oninput=()=>{ A[s.id]=f.value.trim(); save(); ch.textContent=f.value.length?`${f.value.length} / ${s.max||1500}`:''; f.style.height='auto'; f.style.height=Math.max(160,f.scrollHeight+2)+'px'; };
   }
   const so=el.querySelector('#aShareOk'); if(so) so.onchange=()=>{ A.izin=so.checked; save(); };
   if(go) go.onclick=()=>next();
@@ -130,7 +134,7 @@ function bind(s,el){
 }
 
 const SB_URL='https://woimoagfimtsfguiqtyp.supabase.co', SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndvaW1vYWdmaW10c2ZndWlxdHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2Nzg4MjgsImV4cCI6MjExMjI1NDgyOH0.Nc0BhOh-bMpAJ0qLhe7Bbhcjrw43CfxqdTW5w9efUhM';
-async function sbSend(rec){ try{ const r=await fetch(SB_URL+'/rest/v1/yolac_cevaplar',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({v:4,cevap:rec.cevap,paylas:!!rec.cevap.izin})}); return r.ok; }catch(e){ return false; } }
+async function sbSend(rec){ try{ const r=await fetch(SB_URL+'/rest/v1/yolac_cevaplar',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({v:5,cevap:rec.cevap,paylas:!!rec.cevap.izin})}); return r.ok; }catch(e){ return false; } }
 async function sbOzet(){ try{ const r=await fetch(SB_URL+'/rest/v1/rpc/yolac_ozet',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:'{}'}); return r.ok? await r.json():null; }catch(e){ return null; } }
 window.YOLAC_OZET=sbOzet;
 const SHARE_TXT='Çocukluğunda sana kim yol gösterdi? 3 dakikalık, anonim bir araştırma.', SHARE_URL='https://yidmutlu.com/yol-ac/';
