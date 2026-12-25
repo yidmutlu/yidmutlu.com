@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>şino diyarbakır'da - yiğit mutlu</title>
+<title>şino diyarbakır'da - yiğit mutlu</title><script src="/idk/dokun.js?v=1"></script>
 <meta name="description" content="deniz kenarında küçük bir kasaba: şino ve kuşuyla gez, vatandaşlara selam ver, başka oyuncularla sohbet et.">
 <link rel="icon" href="/favicon.ico?v=4" sizes="32x32"><link rel="icon" type="image/png" sizes="48x48" href="/images/kedi-48.png?v=4"><link rel="icon" type="image/png" sizes="96x96" href="/images/kedi-96.png?v=4"><link rel="icon" type="image/png" sizes="192x192" href="/images/kedi-192.png?v=4"><link rel="apple-touch-icon" href="/images/kedi-180.png?v=4">
 <!-- TASLAK 3 (2026-12-09): kıyı ilçesi. YAYINA GİTMEZ (build-package.js skip: kaymakam-taslak).
@@ -2151,26 +2151,26 @@ function resize() {
 addEventListener('resize', resize); resize();
 
 // ---------- giriş ----------
-const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), ptrs = new Map();
+let pinchOn = false; const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), ptrs = new Map();
 let goal = null, dragged = false, pinch0 = 0, dist0 = 0;
 const tip = document.getElementById('tip'); let tipT = 0;
 function setNdc(e) { ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, cam); }
 function hitNamed() { let best = null, bd = 1e9; const v = new THREE.Vector3(); for (const o of named) if (ray.ray.intersectBox(o.b, v)) { const d = v.distanceTo(ray.ray.origin); if (d < bd) { bd = d; best = o; } } return best; }
 function showTip(o, x, y, ms) { tip.textContent = o.n; const s = document.createElement('small'); s.textContent = o.sub; tip.append(s); tip.style.display = 'block'; tip.style.transform = `translate(${x}px, ${y - 14}px) translate(-50%, -100%)`; tipT = ms; }
 const cv = renderer.domElement;
-cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY }); dragged = false;
+cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now() }); if (ptrs.size === 1) dragged = false;
   if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); dist0 = view.distT; } });
 cv.addEventListener('pointermove', (e) => {
   const p = ptrs.get(e.pointerId);
   if (!p) { if (!touch) { setNdc(e); const o = hitNamed(); if (o) showTip(o, e.clientX, e.clientY, 99999); else if (tipT > 9999) { tip.style.display = 'none'; tipT = 0; } } return; }
   const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
-  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch0) view.distT = THREE.MathUtils.clamp(dist0 * pinch0 / d, 10, 300); dragged = true; return; }
+  if (ptrs.size >= 2) { const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y), oy = (q) => Math.hypot(q.x - q.x0, q.y - q.y0); if (!pinchOn && ptrs.size === 2 && !joy.x && !joy.y && Math.abs(a.t - b.t) < 450 && oy(a) > 12 && oy(b) > 12 && Math.abs(d - Math.hypot(a.x0 - b.x0, a.y0 - b.y0)) > 34) { pinchOn = true; pinch0 = d; dist0 = view.distT; } if (pinchOn) { view.distT = THREE.MathUtils.clamp(dist0 * pinch0 / d, 6, 300); dragged = true; return; } if (p !== a) return; }
   if (Math.hypot(p.x - p.x0, p.y - p.y0) > (touch ? 14 : 7)) dragged = true;
   if (dragged) { const a = -dx / innerWidth * Math.PI * 1.4; view.yaw += a; view.yawT += a; view.lookT = 2.5;
     view.pitch = THREE.MathUtils.clamp(view.pitch + dy / innerHeight * 1.2, .1, 1.25); }
 });
 cv.addEventListener('pointerup', (e) => {
-  const was = ptrs.size; ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch0 = 0;
+  const was = ptrs.size; ptrs.delete(e.pointerId); if (ptrs.size < 2) { pinch0 = 0; pinchOn = false; }
   if (dragged || was > 1) return;
   setNdc(e);
   if (started && !CAR.v && sino.visible) { const sb = new THREE.Box3().setFromObject(sino).expandByScalar(.8); if (ray.ray.intersectsBox(sb)) { petSino(); return; } }
@@ -2180,13 +2180,6 @@ cv.addEventListener('pointerup', (e) => {
 cv.addEventListener('pointercancel', (e) => { ptrs.delete(e.pointerId); pinch0 = 0; });
 cv.addEventListener('wheel', (e) => { e.preventDefault(); view.distT = THREE.MathUtils.clamp(view.distT * (e.deltaY > 0 ? 1.12 : .89), 10, 300); }, { passive: false });
 const keys = {};
-document.addEventListener('gesturestart', (e) => e.preventDefault()); document.addEventListener('gesturechange', (e) => e.preventDefault());
-document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
-document.addEventListener('touchmove', (e) => { if (e.touches.length > 1 || e.scale && e.scale !== 1) e.preventDefault(); }, { passive: false });
-let lastTouchEnd = 0;
-document.addEventListener('touchend', (e) => { const now = Date.now(), el = e.target;
-  if (now - lastTouchEnd < 380 && !(el.closest && el.closest('input, .panel input'))) { e.preventDefault(); const b = el.closest && el.closest('button'); if (b) b.click(); }
-  lastTouchEnd = now; }, { passive: false });
 addEventListener('keydown', (e) => { const k = e.key.toLowerCase(); if (chatOpen || !started) return;
   if (k === 'tab') { e.preventDefault(); $('who').click(); return; } if (k === 'm') { toggleSound(); return; } if (k === 'n') { setNight(!DN.night); return; } if (k === 'b') { $('wx').click(); return; } if (k === 'enter') { e.preventDefault(); openChat(); return; } if (k === 'f') { if (!$('carBtn').hidden) $('carBtn').click(); else if (!$('actBtn').hidden) $('actBtn').click(); return; } if (k === 'h' && CAR.driving) { sfx.horn(); return; }
   keys[k] = true; if (k === 'q' && !FLY.on) turn(-1); if (k === 'e' && !FLY.on) turn(1); if (k === ' ') { $('me').click(); e.preventDefault(); } });
