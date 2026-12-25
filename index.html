@@ -37,7 +37,7 @@
     },
     {
       "@type": "ProfilePage",
-      "dateModified": "2026-12-25T12:00:00+03:00",
+      "dateModified": "2026-12-25T18:00:00+03:00",
       "@id": "https://yidmutlu.com/#profile",
       "url": "https://yidmutlu.com/",
       "name": "yiğit mutlu",
@@ -45,10 +45,10 @@
       "primaryImageOfPage": {
         "@type": "ImageObject",
         "@id": "https://yidmutlu.com/#photo",
-        "url": "https://yidmutlu.com/images/yigit-mutlu-siyah-beyaz.jpg",
-        "contentUrl": "https://yidmutlu.com/images/yigit-mutlu-siyah-beyaz.jpg",
-        "width": 1600,
-        "height": 1098,
+        "url": "https://yidmutlu.com/images/yigit-mutlu-portre.jpg",
+        "contentUrl": "https://yidmutlu.com/images/yigit-mutlu-portre.jpg",
+        "width": 1098,
+        "height": 796,
         "caption": "yiğit mutlu"
       },
       "mainEntity": { "@id": "https://yidmutlu.com/#person" }
@@ -101,11 +101,9 @@ h2 { font-size: clamp(30px, 3.7vw, 58px); font-weight: 500; letter-spacing: -.03
 .shot { position: relative; z-index: 1; width: 53.6vw; margin: -11.800vw 0 0 auto; aspect-ratio: 1.38; overflow: hidden; border-radius: 6px; }
 .shot::after { content: ""; position: absolute; inset: 0 0 auto; height: 36%; background: linear-gradient(#000d 30%, #0000); pointer-events: none; transition: opacity .6s; }
 .shot picture { display: contents; } .shot img { width: 100%; height: 100%; object-fit: cover; object-position: 62% 40%; }
-/* yakın kadraj: araba azalsın, yiğit öne çıksın. iki katman aynı oranda büyür */
-.shot img, .shot::before { transform: scale(1.38); transform-origin: 66% 5%; } .shot::before, .shot::after { z-index: 1; }
 /* img gerçek siyah beyaz dosya (Google onu göstersin), renkli hali üzerine gelince açılır */
-.shot::before { content: ""; position: absolute; inset: 0; background: 62% 40% / cover no-repeat; opacity: 0; transition: opacity .6s; } .shot:hover::before { background-image: url(/images/ayna-renkli.jpg); opacity: 1; }
-@media (hover: hover) and (min-width: 761px) { .shot::before { background-image: url(/images/ayna-renkli.jpg); } }
+.shot::before { content: ""; position: absolute; inset: 0; background: 62% 40% / cover no-repeat; opacity: 0; transition: opacity .6s; } .shot:hover::before { background-image: url(/images/portre-renkli.jpg); opacity: 1; }
+@media (hover: hover) and (min-width: 761px) { .shot::before { background-image: url(/images/portre-renkli.jpg); } }
 .intro { position: absolute; left: var(--pad); bottom: 0; width: min(33vw, 460px); font-size: clamp(18px, 1.600vw, 24px); line-height: 1.38; letter-spacing: -.012em; }
 /* açılış: isim ve fotoğrafın üstünden gece farı geçer (.far, yalnız css, tek katman kayar). site içinden dönünce html.sade: eski giriş */
 .sade .hero h1 span { animation: rise 1s var(--ease) both; } .sade .hero h1 span + span { animation-delay: .09s; } @keyframes rise { from { transform: translateY(.35em); opacity: 0; } }
@@ -162,7 +160,7 @@ h2 { font-size: clamp(30px, 3.7vw, 58px); font-weight: 500; letter-spacing: -.03
 
 
 @media (max-width: 760px) {
-  .hero { padding-top: 22px; } .shot { width: 100%; margin-top: -2.9vw; aspect-ratio: 1.05; } .shot img, .shot::before { transform: scale(1.2); transform-origin: 54% 5%; } .intro { position: static; width: auto; margin-top: 22px; font-size: 19px; }
+  .hero { padding-top: 22px; } .shot { width: 100%; margin-top: -2.9vw; aspect-ratio: 1.05; } .intro { position: static; width: auto; margin-top: 22px; font-size: 19px; }
   .say .two, .yt, .un, .facts dl { grid-template-columns: minmax(0, 1fr); } .yt div { padding-inline: 16px; padding-bottom: 6px; }
 }
 /* hareketi azalt ayarı açıksa html.az olur (head'deki betik). Yiğit: animasyonlar o cihazda da görünsün. Yalnız büyük kaymalar yumuşar: bölümler kaymadan belirir, tema dairesi ve yumuşak kaydırma yok */
@@ -243,7 +241,7 @@ html.still { scroll-behavior: auto; } .still .cat *, .still .read { animation: n
 <main>
   <section class="hero">
     <h1 aria-label="yiğit mutlu"><span>yiğit</span> <span>mutlu</span></h1>
-    <div class="shot"><picture><source type="image/avif" srcset="/images/yigit-mutlu-siyah-beyaz.avif"><img src="/images/yigit-mutlu-siyah-beyaz.jpg" alt="yiğit mutlu in the side mirror of a car, black and white" width="1600" height="1098" fetchpriority="high"></picture></div>
+    <div class="shot"><picture><source type="image/avif" srcset="/images/yigit-mutlu-portre.avif"><img src="/images/yigit-mutlu-portre.jpg" alt="yiğit mutlu, black and white portrait in a car at night" width="1098" height="796" fetchpriority="high"></picture></div>
     <p class="intro">political science student at ankara bilim university.</p>
     <div class="far" aria-hidden="true"><i></i></div>
   </section>
