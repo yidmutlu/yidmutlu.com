@@ -316,7 +316,7 @@
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { mahalle, YR, DUZ } from './mahalle.js?v=46';   // kaymakamlığın arkasındaki eski mahalle
-import { ekler } from './ek.js?v=46';   // radyo, kesinti, çay borcu, berber, misafirlik, heykel, martılar, boğa, ters gün, hayalet otobüs, rüya
+import { ekler } from './ek.js?v=47';   // radyo, kesinti, çay borcu, berber, misafirlik, heykel, martılar, boğa, ters gün, hayalet otobüs, rüya
 const EKD = {}, STAT = [];   // EKD: ek.js ile paylaşılan durum; STAT: birleşmiş duran nesneler (rüyada havalanır)
 var ODA_ON = false, KGRP = null, KSIGN = null;   // oda: kaymakamlığın içi (aşağıda ODA bölümü)
 
@@ -1783,7 +1783,7 @@ function weatherTick(dt, t) { const w = WXS[WX.cur]; WX.b = Math.min(1, WX.b + d
 // ---------- SOHBET + ÇEVRİMİÇİ: gerçek oyuncular (supabase realtime). vatandaş sözleri ayrı: küçük krem balon, listeye girmez ----------
 const SB_URL = 'https://woimoagfimtsfguiqtyp.supabase.co', SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndvaW1vYWdmaW10c2ZndWlxdHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2Nzg4MjgsImV4cCI6MjExMjI1NDgyOH0.Nc0BhOh-bMpAJ0qLhe7Bbhcjrw43CfxqdTW5w9efUhM';
 const myId = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3);   // her açılışta yeni (aynı tarayıcıda iki sekme karışmasın)
-const VER = 46;   // yayınlarken artır, ver.js içindeki sayıyı da aynı yap → oyundaki herkes kendiliğinden yenilenir
+const VER = 47;   // yayınlarken artır, ver.js içindeki sayıyı da aynı yap → oyundaki herkes kendiliğinden yenilenir
 let verBusy = false;
 async function checkVer() { if (verBusy) return; verBusy = true;
   try { const r = await fetch('/idk/ver.js?n=' + Date.now(), { cache: 'no-store' }); const v = parseInt(await r.text(), 10);
@@ -2160,7 +2160,7 @@ function geceTick(dt, t) { const x = me.position.x, z = me.position.z, uz = Math
   for (const k of GC.L) { const v = ac && yk; if (k.f.visible !== v) k.f.visible = v; } if (GC.alk > 0) GC.alk = Math.max(0, GC.alk - dt / 100);
   const h = $('para'), gor = started && ac && uz < 26 && !FLY.on; if (h.hidden === gor) h.hidden = !gor; if (gor) { const s2 = tl(GC.para) + (GC.hsp ? ' · hesap ' + tl(GC.hsp) : ''); if (h.textContent !== s2) h.textContent = s2; }
   if (GC.hsp && !p && uz > 22) { GC.borc += Math.round(GC.hsp * 1.2); yazK('kt-borc', GC.borc); logLine('', 'hesabı ödemeden uzaklaştın. apo\'nun anası deftere yazdı: ' + tl(GC.borc) + '.', true); GC.hsp = 0; }
-  if (!ac || !yk) return; geceMuzik(dt, started && !ODA_ON ? Math.max(0, 1 - Math.hypot(x - PAV.x, z - PAV.z) / 30) * (b ? .12 : p ? 1 : .5) : 0, started && !ODA_ON ? Math.max(0, 1 - Math.hypot(x - BRR.x, z - BRR.z) / 30) * (p ? .06 : b ? 1 : .5) : 0);
+  if (!ac || !yk) return; geceMuzik(dt, started && !ODA_ON ? Math.max(0, 1 - Math.hypot(x - PAV.x, z - PAV.z) / 30) * (b ? .12 : p ? 1 : .5) : 0, started && !ODA_ON ? Math.max(0, 1 - Math.hypot(x - BRR.x, z - BRR.z) / 30) * (EKD.disko ? 0 : p ? .06 : b ? 1 : .5) : 0);
   for (const k of GC.L) { if (!k.em) { if (k.otur) { const u = k.f.userData; u.lL.rotation.x = u.lR.rotation.x = -1.45; u.aR.rotation.x = -.7 + Math.max(0, Math.sin(t * .7 + k.t * 3) - .6) * -3; k.f.position.y = -.42; } else k.f.position.y = k.y; continue; } k.t += dt; k.f.position.set(k.x, k.y, k.z); emotPoz(k.f, k.em, k.t * (k === GC.dans ? .62 : 1), k.ry); }
   { const u = GC.kem.f.userData; u.aL.rotation.set(-1.5, 0, .3); u.aR.rotation.set(-1.35 + Math.sin(t * 7) * .22, 0, -.35 + Math.sin(t * 7) * .3); const g = GC.gar, a = t * .35, gx = PAV.x - 2 + Math.sin(a) * 1.9, gz = PAV.z + 2.7 + Math.sin(a * 2) * .35; g.f.rotation.y = Math.cos(a) > 0 ? Math.PI / 2 : -Math.PI / 2; g.f.position.set(gx, 0, gz); swing(g.f, Math.sin(t * 7) * .35); g.f.userData.aR.rotation.x = -1.4; const m = GC.ana.f, d = Math.hypot(x - m.position.x, z - m.position.z); if (d < 9) m.rotation.y = turnA(m.rotation.y, Math.atan2(x - m.position.x, z - m.position.z), Math.min(1, dt * 4)); GC.ana.f.userData.aL.rotation.z = -.55; GC.ana.f.userData.aL.rotation.x = -.5; }
   const vur = Math.floor(t * 4.1); if (vur !== GC.vur) { GC.vur = vur; const c = _c; for (let i = 0; i < 30; i++) PST.setColorAt(i, c.setHSL(((i * 7 + vur * 3) % 12) / 12, .85, (i + vur) % 3 ? .16 : .55)); PST.instanceColor.needsUpdate = true; } TOP2.forEach((m) => { m.rotation.y = t * .9; }); for (let i = 0; i < 14; i++) { const B = i < 7 ? PAV : BRR, a = t * .5 + i * .9, r = 1.5 + (i % 7) * .72; mtx.makeTranslation(B.x + Math.cos(a) * Math.min(r, B.w / 2 - 1.2), .24, B.z + Math.sin(a * 1.1) * Math.min(r, B.d / 2 - 1.4)); BNK.setMatrixAt(i, mtx); } BNK.instanceMatrix.needsUpdate = true;
@@ -3228,7 +3228,7 @@ function odaTick(dt, t) { if (!ODA_ON) return;
 
 // ---------- YENİ OLAYLAR (ek.js) ----------
 const EK = ekler({ THREE, scene, M, GLOW, H, YR, figure, swing, say, sayMe, sfx, tone, burst, logLine, pencere, kapaP, ode, tl, GC, paraYaz, holdItem, POI, people, cats, sino, view, post, KON, VEH, DN, S, $, oku, yazK, isYap, phone, fisek, mtx: new THREE.Matrix4(), canvasTex, PIER: [PIER_X, zp], STAT, bubs, dagYol: DG.P, yaySok: streets.slice(0, 2),
-  CAR, FLY, RIDE, ACT, EM, player, others, LOOKS, myId, groundY, blocked, derin, exitPlane, winN, lampMat, poolMat, PL, XMAS, ISIK, yansM, hemi, sun, cam, C0: new THREE.Color(), KAYM: [KGRP, KKEEP, KWL, KWR], ayaga: () => { if (ACT.sit) standUp(); goal = null; }, otur: sitOn, get me() { return me; }, get chan() { return chan; }, get started() { return started; }, get oda() { return ODA_ON; } }, EKD);
+  CAR, FLY, RIDE, ACT, EM, player, others, LOOKS, myId, groundY, blocked, derin, exitPlane, BRR, SND, winN, lampMat, poolMat, PL, XMAS, ISIK, yansM, hemi, sun, cam, C0: new THREE.Color(), KAYM: [KGRP, KKEEP, KWL, KWR], ayaga: () => { if (ACT.sit) standUp(); goal = null; }, otur: sitOn, get me() { return me; }, get chan() { return chan; }, get started() { return started; }, get oda() { return ODA_ON; } }, EKD);
 
 // ---------- döngü ----------
 const _sunV = new THREE.Vector3();
