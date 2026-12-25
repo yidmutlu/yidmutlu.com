@@ -56,7 +56,7 @@ const TUR = { ogullar: { d: '#e6dfc6', v: '#e0a48c', s: 'panel' }, sari: { d: '#
 const GENEL = ['BAKKAL', 'KUAFÖR', 'TERZİ', 'EMLAK', 'FIRIN', 'KIRTASİYE', 'MANAV', 'KASAP', 'ÇİÇEKÇİ', 'KURUYEMİŞ', 'LOKANTA', 'KIRAATHANE', 'ELEKTRİK', 'HALI YIKAMA', 'TELEFON', 'TUHAFİYE', 'BERBER', 'TESİSAT'];
 const TB = [['#1d1d1f', '#f2c53a'], ['#a3202a', '#fff'], ['#1f3f7a', '#fff'], ['#f4f1ea', '#1f2a44'], ['#1f6b45', '#fff'], ['#e2a52a', '#231a14'], ['#3a2a4a', '#f3e6d0'], ['#c8502a', '#fff']];
 
-export function kur({ phone = false, kar = false, mat, isikMat, agacMat, arabaMat = mat, zeminMat, basic, doku = 1024 }) {
+export function kur({ phone = false, kar = false, mat, isikMat, agacMat, arabaMat = mat, arabaOlcek = 1, zeminMat, basic, doku = 1024 }) {
   const dunya = new THREE.Group(), lamba = [], out = { grup: dunya, lamba, zemin: [], tabela: null, durak: [], uzakta: [] };
   // uzaktaki araba ve ağaç kümelerini gizler (telefonu yormasın). oyun ara sıra çağırır
   out.ele = (x, z, kat = 1) => { for (const m of out.uzakta) { const s = m.boundingSphere; m.visible = Math.hypot(s.center.x - x, s.center.z - z) - s.radius < m.userData.uzak * kat; } };
@@ -65,7 +65,7 @@ export function kur({ phone = false, kar = false, mat, isikMat, agacMat, arabaMa
 
   // ===== ZEMİN: yollar, kaldırımlar, bahçeler tepeden boyanır; arazi eğimini mesh verir =====
   const R = kar ? { taban: '#c9d3e2', bahce: '#dbe4f0', park: '#d3deec', kald: '#b4bfd1', bord: '#8d98ad', asf: '#444d60', asf2: '#3b4456', cizgi: '#c9b87a', beyaz: '#c2cbd9', golge: 'rgba(40,52,84,.30)', patika: '#bcc7d8', toprak: '#cfd8e6' }
-    : { taban: '#b8b09c', bahce: '#93a862', park: '#86a657', kald: '#bdaf9f', bord: '#d9d2c4', asf: '#83807c', asf2: '#777470', cizgi: '#e2b445', beyaz: '#ece9e2', golge: 'rgba(50,38,44,.26)', patika: '#d2c4a4', toprak: '#a99f86' };
+    : { taban: '#b4c67c', bahce: '#8cc05a', park: '#86bb54', kald: '#dcc0a6', bord: '#f0e8d8', asf: '#5e5b60', asf2: '#565358', cizgi: '#ecc04c', beyaz: '#efe6cc', golge: 'rgba(50,38,44,.24)', patika: '#e6d2ab', toprak: '#dfd2aa' };   // kasabanın çimen, kaldırım ve asfalt renkleri
   const poly = (g, p) => { g.beginPath(); p.forEach(([x, z], i) => i ? g.lineTo(x, z) : g.moveTo(x, z)); g.closePath(); };
   const hat = (g, p) => { g.beginPath(); p.forEach(([x, z], i) => i ? g.lineTo(x, z) : g.moveTo(x, z)); };
   const leke = []; for (let i = 0; i < 520; i++) { const y = pick(D.yol), k = 1 + Math.floor(rnd() * (y.p.length - 1)), t = rnd(), a = y.p[k - 1], b = y.p[k]; leke.push([a[0] + (b[0] - a[0]) * t + (rnd() - .5) * y.w * .7, a[1] + (b[1] - a[1]) * t + (rnd() - .5) * y.w * .7, 1 + rnd() * 3, .5 + rnd() * 1.4, rnd() * 3]); }
@@ -104,7 +104,7 @@ export function kur({ phone = false, kar = false, mat, isikMat, agacMat, arabaMa
     const m = new THREE.Mesh(Y.geo(), mat); m.receiveShadow = false; dunya.add(m); out.dis = m; }
 
   // ===== BORDÜR =====
-  const bordur = kar ? '#cdd7e6' : '#cfc7b8';
+  const bordur = kar ? '#cdd7e6' : '#e9dfcf';
   D.yol.forEach((y, n) => { if (y.w < 6) return; for (const s of [-1, 1]) for (let i = 1; i < y.p.length; i++) { const a = y.p[i - 1], b = y.p[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < .5) continue; const ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, o = (y.w / 2 + .12) * s, k = Math.max(1, Math.round(L / (phone ? 8 : 4)));
     for (let q = 0; q < k; q++) { const t0 = q / k * L, t1 = (q + 1) / k * L, x0 = a[0] + ux * t0 - uz * o, z0 = a[1] + uz * t0 + ux * o, x1 = a[0] + ux * t1 - uz * o, z1 = a[1] + uz * t1 + ux * o; if (x0 < X0 - 20 || x0 > X1 + 20 || z0 < Z0 - 20 || z0 > Z1 + 20) continue;
       const kes = (x, z) => { const r = yolda(x, z, n); return r && r.d < .6 || Math.hypot(x + 4, z - 4) < 24 && x > -24 && z < 24; }; if (kes(x0, z0) || kes(x1, z1)) continue; const w = .16 * s, H0 = H(x0, z0), H1 = H(x1, z1), Y = .14, ox = -uz * w, oz = ux * w, B = sec(x0, z0).y;
@@ -223,7 +223,7 @@ export function kur({ phone = false, kar = false, mat, isikMat, agacMat, arabaMa
   // ===== PARK ETMİŞ ARABALAR =====
   const RN = ['#eceae6', '#eceae6', '#d9dbde', '#a9adb2', '#6b7078', '#2f3238', '#2c3a5c', '#8f2a2c', '#c9bfa8', '#3f5a4a', '#b9bcc0'], pk = [[], []];
   D.yol.forEach((y, n) => { if (y.w < 6.9 || y.w < 8 && /Ahmet Vefik/.test(y.n)) return; for (const q of [-1, 1]) { if (y.w < 8 && q < 0) continue; let s = 4; for (let i = 1; i < y.p.length; i++) { const a = y.p[i - 1], b = y.p[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L; while (s < L) { const o = (y.w / 2 - 1.05) * q, x = a[0] + ux * s - uz * o, z = a[1] + uz * s + ux * o; s += 5.9; if (x < X0 + 10 || x > X1 - 10 || z < Z0 + 10 || z > Z1 - 10 || rnd() > (/Lületaşı|Sanatoryum/.test(y.n) ? (phone ? .48 : .62) : phone ? .2 : .4)) continue; const r = yolda(x, z, n); if (r && r.d < 7 || Math.hypot(x, z - 4) < 21 || YAYA.some((k) => Math.hypot(k[0] - x, k[1] - z) < 8) || out.durak.some((d) => Math.hypot(d.x - x, d.z - z) < 11) || dolu(x, z, 1.2)) continue; const v = rnd() < .28 ? 1 : 0, ry = Math.atan2(-uz, ux) + (q > 0 ? 0 : Math.PI); pk[v].push([x, z, ry, pick(RN), Math.atan2(H(x + Math.cos(ry), z - Math.sin(ry)) - H(x - Math.cos(ry), z + Math.sin(ry)), 2)]); katiKutu(x, z, v ? 4.4 : 4.2, 1.75, ry); } s -= L; } } });
-  const Eu = new THREE.Euler(0, 0, 0, 'YZX'); pk.forEach((L, v) => { if (!L.length) return; const cc = new THREE.Color(); ortala(arabaGeo(v ? 'kasa' : 'sedan', kar), arabaMat, L, (im, [x, z, ry, k, eg], i) => { Eu.set(0, ry, eg); Qr.setFromEuler(Eu); im.setMatrixAt(i, M4.compose(new THREE.Vector3(x, H(x, z) + .03, z), Qr, new THREE.Vector3(1, 1, 1))); im.setColorAt(i, cc.set(k)); }, phone ? 120 : 330, phone ? .5 : .8); });
+  const Eu = new THREE.Euler(0, 0, 0, 'YZX'); pk.forEach((L, v) => { if (!L.length) return; const cc = new THREE.Color(); ortala(arabaGeo(v ? 'kasa' : 'sedan', kar), arabaMat, L, (im, [x, z, ry, k, eg], i) => { Eu.set(0, ry, eg); Qr.setFromEuler(Eu); im.setMatrixAt(i, M4.compose(new THREE.Vector3(x, H(x, z) + .03, z), Qr, new THREE.Vector3(arabaOlcek, arabaOlcek, arabaOlcek))); im.setColorAt(i, cc.set(k)); }, phone ? 120 : 330, phone ? .5 : .8); });
   out.parkN = pk[0].length + pk[1].length;
 
   // ===== UZAK SİLUET: Estergon Kalesi (kuzeydoğu) ve güneyde şehir =====

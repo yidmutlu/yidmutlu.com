@@ -1,6 +1,6 @@
 // son dolmuş: aynı gerçek ölçülü Kalaba (../kalaba/dunya.js), karlı akşam ve dolmuş şoförlüğü. Bir gece 4 dakika sürer.
 import * as THREE from 'three';
-import { kur, H, it, yolda, harita, arabaGeo, trafikYolu, yolBoyu } from '../kalaba/dunya.js?v=2';
+import { kur, H, it, yolda, harita, arabaGeo, trafikYolu, yolBoyu } from '../kalaba/dunya.js?v=3';
 import { karakterler } from '../kalaba/karakter.js?v=1';
 import { SND, audioInit, toggleSound, sfx, tone, burst } from '../kalaba/ses.js?v=1';
 
