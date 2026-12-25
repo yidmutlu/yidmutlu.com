@@ -1535,19 +1535,27 @@ for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) joyEl.add
 // ---------- konuşma balonları + isim etiketi ----------
 const S = window.SOZLER || {};
 const bubs = [];                                                      // { el, obj, h, t }
-const SD = { on: false, is: 0, son: 0, ben: 0 };   // is: son dokunulan iş (cevabı hep görünür), son: son çevre konuşması
+const SD = { on: false, is: -1e9, el: -1e9, son: -1e9, ben: -1e9 };   // is: sıradaki söz öncelikli, el: senin bastığın son iş (cevabı hep görünür), son: son çevre konuşması
 const isYap = () => { SD.is = performance.now(); };
 function sadeEkran(v) { SD.on = !!v; try { localStorage.setItem('kt-sade', v ? '1' : '0'); } catch (e) {} const c = document.documentElement.classList; c.toggle('sade', SD.on); c.remove('menuon'); $('sadeOpt').querySelectorAll('button').forEach((b) => b.classList.toggle('on', (b.dataset.v === '1') === SD.on)); }
 function menu(v) { document.documentElement.classList.toggle('menuon', v); $('menuBtn').setAttribute('aria-expanded', v); }
-// sade ekranda çevredekiler ara sıra ve yakından konuşur; oyuncuların yazdıkları ve senin yaptığın işin cevabı hep görünür
-function sadeSus(obj, cls) { if (!SD.on || !started || cls === 'pl' || cls === 'radyo') return false; const n = performance.now(); if (n - SD.is < 5000) return false; if ([...others.values()].some((o) => o.fig === obj)) return false; if (obj === me) { if (n - SD.ben < 14000) return true; SD.ben = n; return false; }
-  if (n - SD.son < 11000 || Math.hypot(obj.position.x - me.position.x, obj.position.z - me.position.z) > 12 || (cls === 'cat' && obj !== sino)) return true; SD.son = n; return false; }
+// aynı anda en fazla iki balon (oyuncuların yazdıkları sayılmaz). senin işinin cevabı öndedir, çevre konuşması yer yoksa ve araya süre girmediyse susar
+const BUBN = 2, oyuncuMu = (b) => b.cls === 'pl' || [...others.values()].some((o) => o.fig === b.obj);
+function susMu(obj, cls) {
+  if (!started || oyuncuMu({ obj, cls })) return false;
+  const n = performance.now(), dolu = bubs.filter((b) => !oyuncuMu(b)), yer = dolu.length < BUBN || dolu.some((b) => b.obj === obj), l = Math.hypot(obj.position.x - me.position.x, obj.position.z - me.position.z);
+  const cevap = !SD.kare && n - SD.el < 5000, onde = n - SD.is < 60; SD.is = -1e9;
+  if (obj === me) { if (SD.on && !cevap && !onde) { if (n - SD.ben < 14000) return true; SD.ben = n; } }
+  else if (!cevap && !onde && cls !== 'radyo') { if (!yer || n - SD.son < (SD.on ? 11000 : 2500) || (SD.on && (l > 12 || (cls === 'cat' && obj !== sino)))) return true; }
+  if (!cevap && obj !== me) SD.son = n;
+  if (!yer) { const old = dolu.find((b) => b.obj !== me) || dolu[0]; old.el.remove(); bubs.splice(bubs.indexOf(old), 1); }
+  return false;
+}
 function say(obj, text, h = 3.6, ms = 3600, cls = '') {
-  if (!text || sadeSus(obj, cls)) return;
+  if (!text || susMu(obj, cls)) return;
   let b = bubs.find((q) => q.obj === obj);
-  if (!b) { if (bubs.length >= (SD.on ? 2 : phone ? 3 : 5)) { const old = bubs.shift(); old.el.remove(); }
-    const el = document.createElement('div'); el.className = 'bub ' + cls; $('bubs').append(el); b = { el, obj, h }; bubs.push(b); requestAnimationFrame(() => el.classList.add('on')); }
-  b.el.textContent = text; b.t = ms; b.h = h; b.el.className = 'bub on ' + cls;
+  if (!b) { const el = document.createElement('div'); el.className = 'bub ' + cls; $('bubs').append(el); b = { el, obj, h }; bubs.push(b); requestAnimationFrame(() => el.classList.add('on')); }
+  b.el.textContent = text; b.t = ms; b.h = h; b.cls = cls; b.el.className = 'bub on ' + cls;
 }
 const fill = (s) => s.replace(/\{ad\}/g, player.name || 'evlat').replace(/\{evlat\}/g, player.female ? 'gızım' : 'oğlum');
 const tag = document.createElement('div'); tag.className = 'nametag ben'; document.body.append(tag);
@@ -1787,7 +1795,7 @@ function weatherTick(dt, t) { const w = WXS[WX.cur]; WX.b = Math.min(1, WX.b + d
 // ---------- SOHBET + ÇEVRİMİÇİ: gerçek oyuncular (supabase realtime). vatandaş sözleri ayrı: küçük krem balon, listeye girmez ----------
 const SB_URL = 'https://woimoagfimtsfguiqtyp.supabase.co', SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndvaW1vYWdmaW10c2ZndWlxdHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2Nzg4MjgsImV4cCI6MjExMjI1NDgyOH0.Nc0BhOh-bMpAJ0qLhe7Bbhcjrw43CfxqdTW5w9efUhM';
 const myId = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3);   // her açılışta yeni (aynı tarayıcıda iki sekme karışmasın)
-const VER = 52;   // yayınlarken artır, ver.js içindeki sayıyı da aynı yap → oyundaki herkes kendiliğinden yenilenir
+const VER = 53;   // yayınlarken artır, ver.js içindeki sayıyı da aynı yap → oyundaki herkes kendiliğinden yenilenir
 let verBusy = false;
 async function checkVer() { if (verBusy) return; verBusy = true;
   try { const r = await fetch('/idk/ver.js?n=' + Date.now(), { cache: 'no-store' }); const v = parseInt(await r.text(), 10);
@@ -2141,7 +2149,7 @@ const PST = new THREE.InstancedMesh(new THREE.BoxGeometry(1.12, .08, 1.12), new 
 const TOP2 = [PAV, BRR].map((B) => { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(.42, 1), new THREE.MeshBasicMaterial({ color: '#e8ecf4' })); m.position.set(B.x + (B === BRR ? -3.6 : 3.4), B.y - .3, B.z + 1); scene.add(m); return m; });
 const BNK = new THREE.InstancedMesh(new THREE.PlaneGeometry(2.2, 2.2).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false }), 14); BNK.frustumCulled = false; for (let i = 0; i < 14; i++) BNK.setColorAt(i, new THREE.Color(['#ff4a6a', '#4ae0ff', '#ffcf4a', '#b06aff'][i % 4])); scene.add(BNK);
 // menü ve konuşma penceresi
-function pencere(bas, alt, L) { const p = $('gecePanel'); p.textContent = ''; const b = document.createElement('b'); b.textContent = bas; const y = document.createElement('p'); y.textContent = alt; const d = document.createElement('div'); d.className = 'opts dik'; for (const [ad, fiyat, fn] of L) { const q = document.createElement('button'); q.type = 'button'; q.append(ad); if (fiyat) { const i = document.createElement('i'); i.textContent = fiyat; q.append(i); } q.onclick = () => { isYap(); fn(); }; d.append(q); } const k = document.createElement('button'); k.className = 'close'; k.textContent = 'kapat'; k.onclick = () => { p.hidden = true; }; p.append(b, y, d, k); p.hidden = false; }
+function pencere(bas, alt, L) { const p = $('gecePanel'); p.textContent = ''; const b = document.createElement('b'); b.textContent = bas; const y = document.createElement('p'); y.textContent = alt; const d = document.createElement('div'); d.className = 'opts dik'; for (const [ad, fiyat, fn] of L) { const q = document.createElement('button'); q.type = 'button'; q.append(ad); if (fiyat) { const i = document.createElement('i'); i.textContent = fiyat; q.append(i); } q.onclick = () => { isYap(); SD.el = performance.now(); fn(); }; d.append(q); } const k = document.createElement('button'); k.className = 'close'; k.textContent = 'kapat'; k.onclick = () => { p.hidden = true; }; p.append(b, y, d, k); p.hidden = false; }
 const kapaP = () => { $('gecePanel').hidden = true; };
 function ode(n, ne) { if (GC.para < n) { sayMe(pick(['cüzdan boş.', 'param çıkışmıyo.'])); logLine('', ne + ' ' + tl(n) + ', sende ' + tl(GC.para) + '. pavyonda bulaşık var.', true); return false; } GC.para -= n; paraYaz(); sfx.clink(); return true; }
 const icki = (k) => { GC.alk = Math.min(1.2, GC.alk + k); holdItem('cay'); };
@@ -2212,7 +2220,7 @@ function actTick(dt) {
   if (a && a.none) a = null;
   ACT.cur = a; const b = $('actBtn'); b.hidden = !a; if (a && b.firstChild.textContent !== a.l) b.firstChild.textContent = a.l;
 }
-$('actBtn').onclick = () => { isYap(); if (ACT.cur) ACT.cur.fn(); };
+$('actBtn').onclick = () => { isYap(); if (ACT.cur) { SD.el = performance.now(); ACT.cur.fn(); } };
 
 // ---------- ARAÇLAR: hepsi binilebilir (yaklaş → bin; başkası sürüyorsa → yolcu bin). türkiye'de sık görülen markalar, tr plakalı.
 // trafik ÇEVRE YOLUNDA (sahil yolu + kasabanın etrafı) şeritlerinde döner; aynı şeritteki araçlar arayı korur, önüne biri çıkarsa yavaşlar.
@@ -2702,7 +2710,7 @@ function emotPoz(f, k, t, a) { const u = f.userData, S2 = Math.sin, s2 = f.scale
   else if (k === 'sinav') { const q = Math.min(1, t * 2.5), z = .5 + .5 * S2(t * 3.6); egim = 1.36 * q; y = q * (.12 + z * .4); c = [-1.36 * q - (1 - z) * .55 * q, -.25]; d = [-1.36 * q - (1 - z) * .55 * q, .25]; }
   L(u.lL, ...g); L(u.lR, ...b); L(u.aL, ...c); L(u.aR, ...d); if (egim) { _ea.set(egim, a, 0); f.quaternion.setFromEuler(_ea); const m = k === 'takla' ? 1.25 * s2 : 0; f.position.y = y0 + y * s2 + m * (1 - Math.cos(egim)); const e = -m * Math.sin(egim); f.position.x += Math.sin(a) * e; f.position.z += Math.cos(a) * e; } else { f.rotation.set(0, a + dy, 0); f.position.y = y0 + y * s2; } }
 function emotSil(f, a) { const u = f.userData; for (const o of [u.lL, u.lR, u.aL, u.aR]) o.rotation.set(0, 0, 0); f.rotation.set(0, a, 0); }
-function emote(k) { cark(false); if (!started || FLY.on || CAR.v || CAR.ride || RIDE.k || derin(me.position.x, me.position.z)) return; if (EM.k === k) { emotBit(); return; } if (EM.k) emotBit(); if (ACT.sit) standUp(); isYap(); goal = null; EM.k = k; EM.t = 0; EM.st = 0; EM.si = 0; EM.a = view.yaw; EM.x = EM.px = me.position.x; EM.z = EM.pz = me.position.z; lastPos.t = -1e9; try { localStorage.setItem('kt-em', k); } catch (e) {}
+function emote(k) { cark(false); if (!started || FLY.on || CAR.v || CAR.ride || RIDE.k || derin(me.position.x, me.position.z)) return; if (EM.k === k) { emotBit(); return; } if (EM.k) emotBit(); if (ACT.sit) standUp(); SD.el = performance.now(); goal = null; EM.k = k; EM.t = 0; EM.st = 0; EM.si = 0; EM.a = view.yaw; EM.x = EM.px = me.position.x; EM.z = EM.pz = me.position.z; lastPos.t = -1e9; try { localStorage.setItem('kt-em', k); } catch (e) {}
   if (k === 'uyku') setTimeout(() => EM.k === k && say(me, 'zzz...', 2.4, 2600), 900); if (k === 'kalp') setTimeout(() => EM.k === k && sayMe('♥'), 300); if (k === 'asker') setTimeout(() => EM.k === k && sayMe(pick(['emredersiniz!', 'hazır ol!'])), 300); const soz = { omuz: ['bilmem ki.', 'bana sorma.', 'valla haberim yok.'], kahkaha: ['HAHAHAHA!', 'karnım ağrıdı!'], kus: ['küstüm.', 'konuşmuyorum seninle.'], zafer: ['İŞTE BU!', 'kazandık!'], sinav: ['on dokuz... yirmi...', 'spor şart.'] }[k]; if (soz) setTimeout(() => EM.k === k && sayMe(pick(soz)), 500); }
 function emotBit() { if (!EM.k) return; EM.k = null; emotSil(me, EM.a); me.position.x = EM.x; me.position.z = EM.z; for (const e of EM.ek) { emotSil(e.f, e.a); e.f.position.y = e.y; } EM.ek = []; lastPos.t = -1e9; }
 function davul(c, v) { if (c === 'D') { tone('sine', 0, .22, .11 * v, (f, t) => { f.setValueAtTime(105, t); f.exponentialRampToValueAtTime(52, t + .16); }); burst(.03, .03 * v, 'lowpass', 900, .8); } else if (c === 't') burst(.045, .045 * v, 'bandpass', 2400, 1.4); }
@@ -3241,6 +3249,7 @@ const clock = new THREE.Clock(), v3 = new THREE.Vector3(), mtx = new THREE.Matri
 let walkPh = 0, stuckT = 0;
 let lastF = 0;
 function frame(now = 0) {
+  SD.kare = true; queueMicrotask(() => { SD.kare = false; });   // karede kendiliğinden söylenen söz çevre sözüdür, düğmeden sonra gelen ise cevaptır
   requestAnimationFrame(frame);
   { const ad = 1000 / FPS, g = now - lastF; if (g < ad - 1.5) return; lastF = g > ad * 4 ? now : lastF + Math.max(ad, Math.floor((g + 1.5) / ad) * ad); }   // sınır; artan süre bir sonrakine sayılır, kareler eşit aralıkla gelir
   const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
