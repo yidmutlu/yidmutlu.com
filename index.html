@@ -134,7 +134,7 @@ h2 { font-size: clamp(30px, 3.7vw, 58px); font-weight: 500; letter-spacing: -.03
 .why { padding: var(--gap) var(--pad) 0; } .why .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 26px); margin-top: clamp(24px, 3vw, 44px); } .why .cards a { text-decoration: none; } .why .pic { display: block; border-radius: 6px; overflow: hidden; } .why .pic svg { width: 100%; height: auto; aspect-ratio: 1; transition: transform .9s var(--ease); } .why .cards a:hover svg { transform: scale(1.03); }
 .why b { display: block; margin-top: 16px; font-size: clamp(21px, 1.9vw, 29px); font-weight: 500; line-height: 1.1; letter-spacing: -.03em; } .why .cards a > span:last-child { display: block; margin-top: 6px; max-width: 26em; color: var(--soft); }
 @media (max-width: 760px) { .why .cards { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: calc(-1 * var(--pad)); padding-inline: var(--pad); scroll-padding-inline: var(--pad); scrollbar-width: none; } .why .cards::-webkit-scrollbar { display: none; } .why .cards a { flex: 0 0 74%; scroll-snap-align: start; } }
-@media (max-width: 760px) { .bar { padding: 20px 24px; } }
+@media (max-width: 760px) { .bar { padding: 20px 16px; } }
 .yt em { white-space: nowrap; } @media (max-width: 1000px) { .yt em { padding-inline: 17px; font-size: 16px; } .yt em small { font-size: 13px; } } @media (max-width: 350px) { .yt em small { font-size: 12px; margin-left: 4px; } }
 /* yazılar */
 
@@ -161,7 +161,7 @@ h2 { font-size: clamp(30px, 3.7vw, 58px); font-weight: 500; letter-spacing: -.03
 
 @media (max-width: 760px) {
   .hero { padding-top: 22px; } .shot { width: 100%; margin-top: -2.9vw; aspect-ratio: 1.05; } .intro { position: static; width: auto; margin-top: 22px; font-size: 19px; }
-  .say .two, .yt, .un, .facts dl { grid-template-columns: minmax(0, 1fr); } .yt div { padding-right: 24px; padding-bottom: 6px; }
+  .say .two, .yt, .un, .facts dl { grid-template-columns: minmax(0, 1fr); } .yt div { padding-inline: 16px; padding-bottom: 6px; }
 }
 /* hareketi azalt ayarı açıksa html.still olur (head'deki betik) */
 html.still { scroll-behavior: auto; } .still *, .still *::before { animation: none !important; transition: none !important; } .still .up, .still .graph .cat { opacity: 1 !important; transform: none !important; } .still .graph .l { clip-path: none !important; } .still .belt { overflow-x: auto; }
