@@ -292,12 +292,13 @@ html.still { scroll-behavior: auto; } .still .cat *, .still .read { animation: n
   new IntersectionObserver(es => es.forEach(e => { if (e.intersectionRatio >= .3) ky.classList.add('in'); else if (!e.isIntersecting) ky.classList.remove('in'); }), { threshold: [0, .3] }).observe(ky);
   ky.addEventListener('click', () => { ky.classList.remove('in'); ky.getBoundingClientRect(); ky.classList.add('in'); });
   // şerit: kopyası burada eklenir, yalnız ekrandayken kayar
+  const yukle = v => { if (v.dataset.src) { v.poster = v.dataset.poster; v.src = v.dataset.src; delete v.dataset.src; } };
   const belt = $('[data-belt]'), set = belt.querySelector('.run > div');
   if (!still) { const c = set.cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.querySelectorAll('img').forEach(i => i.alt = ''); set.after(c); }
-  new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { belt.querySelectorAll('img').forEach(i => i.loading = 'eager'); belt.querySelectorAll('video[data-src]').forEach(v => { v.poster = v.dataset.poster; v.src = v.dataset.src; v.removeAttribute('data-src'); }); } }), { rootMargin: '300px' }).observe(belt);
+  new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { belt.querySelectorAll('img').forEach(i => i.loading = 'eager'); belt.querySelectorAll('video').forEach(yukle); } }), { rootMargin: '300px' }).observe(belt);
   // şerit ekrana gelince kayar, kısa bekler: baştakiler görünsün. klip yalnız ekrandayken döner
   new IntersectionObserver(es => es.forEach(e => belt.classList.toggle('on', e.intersectionRatio >= .6)), { threshold: [0, .6] }).observe(belt);
-  if (!still) belt.querySelectorAll('video').forEach(v => { v.muted = true; new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? v.play().catch(() => {}) : v.pause())).observe(v); });
+  if (!still) belt.querySelectorAll('video').forEach(v => { v.muted = true; new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return v.pause(); yukle(v); v.play().catch(() => {}); })).observe(v); });
 })();
 </script>
 <script src="/hit.js?v=2" defer></script>
