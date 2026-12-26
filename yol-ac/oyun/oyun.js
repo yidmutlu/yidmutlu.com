@@ -82,6 +82,10 @@ const MESLEK={
 };
 const YOLDA=['Bilim insanı','Mühendis','Yazılımcı','Avukat','Astronom','Eczacı','Veteriner','Gazeteci','Öğretmen','Psikolog','Ressam','Tasarımcı','Girişimci','Yönetmen','Hemşire','Sporcu'];
 
+// kâğıt kitteki kartlar; ilk meslek oynanır. Sıra karekodlardaki ?k=1..8 ile aynı, değiştirme.
+const KARTLAR=[['Çizmeyi','mimar','tasarımcı','ressam'],['Hesaplamayı','pilot','astronom','eczacı'],['Anlatmayı','buyukelci','öğretmen','avukat'],['Soru sormayı','hakim','gazeteci','psikolog'],['Grubu toplamayı','kaymakam','girişimci','yönetmen'],['İcat etmeyi','astronot','mühendis','yazılımcı'],['Yardım etmeyi','doktor','hemşire','veteriner'],['Tekrar denemeyi','arkeolog','bilim insanı','sporcu']];
+function kartSec(){kartAc('Kâğıt kitten mi geliyorsun?','Hangi kartı seçtin?',[],[...KARTLAR.map((k,i)=>[k[0]+' sevdim',()=>kartim(i),'acik yarim']),['Kartım yok, gezeceğim',()=>cv.focus({preventScroll:true})]])}
+function kartim(i){const[s,id,b,c2]=KARTLAR[i],ad=MESLEK[id].ad;kartAc('Kartın: '+s.toLocaleLowerCase('tr')+' sevdim',ad+' olmayı dene.',[[`Bakalım bu işte de ${s.toLocaleLowerCase('tr')} sevecek misin?`],[`Kartındaki ${b} ve ${c2} yakında gelecek.`,'not']],[['Götür beni',()=>sahne.git(id)],['Önce şehri gezeceğim',()=>cv.focus({preventScroll:true}),'acik']])}
 function gir(id){const m=MESLEK[id];$('#ad').textContent=m.ad;simdi=id;$('#cik').hidden=false;ilerle(null);secenek([]);soyle('');
   sahne=m.kur(son=>bitir(id,son));sahne.bekle=true;
   kartAc(m.saat,m.bas,[[m.hik],[m.nas,'not']],[['Başla',()=>{sahne.bekle=false;cv.focus({preventScroll:true});sahne.basla?.()}]])}
@@ -109,7 +113,7 @@ function sehir(id){
    buyukelci(){kut(-100,-160,200,160,4,'#f6efe0');cok('#5d6478',-110,-160,-84,-196,84,-196,110,-160);pencere(-84,-142,2,2);pencere(34,-142,2,2);kut(-20,-84,40,84,20,N);kut(-30,-100,60,8,2,'#d8cbb2');['#2f6f8f','#7a8f35',R,SA,'#8a5a83'].forEach((f,i)=>{const x=-72+i*36;ciz('#888',3,x,-194,x,-250);const d=Math.sin(T*3+i)*3;cok(f,x+2,-250,x+28,-247+d,x+28,-230+d,x+2,-232)})},
    astronot(){kut(-110,-90,86,90,4,'#e9ecf5');c.fillStyle='#c9ccd8';c.beginPath();c.arc(-67,-90,43,Math.PI,0);c.fill();ciz('#6d748c',4,-67,-128,-48,-152);kut(-82,-50,30,50,2,N);kut(0,-10,130,10,2,'#6d748c');ciz(R,5,112,-6,112,-210);ciz(R,5,96,-6,96,-210);for(let i=0;i<7;i++)ciz(R,3,96,-14-i*28,112,-34-i*28);ciz(R,4,96,-120,66,-120);yer(48,-10,1.05,()=>roket(Math.sin(T*.8)>.6))},
    pilot(){kut(-150,-6,330,8,2,'#6d748c');kut(-120,-190,34,190,3,'#dfe3ee');cok(N,-138,-232,-68,-232,-78,-190,-128,-190);kut(-130,-222,54,18,2,'#bcd3f5');ciz(R,3,-103,-232,-103,-262);dai(-103,-264,4,Math.sin(T*5)>0?'#ff5a3c':R);yer(70,-44,.9,()=>ucak(0))}};
-  return{sehir:true,
+  return{sehir:true,git:yuru,
    down(a,b){const w=a+kam();let k=Object.keys(MESLEK).find(k=>Math.abs(MESLEK[k].x-w)<130&&b>150&&b<Z+30);if(k)yuru(k);else{git=null;hedef=kis(w,60,EN-60)}},
    key(k,on){tus=k=='ArrowRight'?(on?1:0):k=='ArrowLeft'?(on?-1:0):tus;if(tus){hedef=git=null}if(on&&(k=='Enter'||k==' ')){const y=Object.keys(MESLEK).find(q=>Math.abs(MESLEK[q].x-x)<120);if(y)yuru(y)}},
    update(dt){const v=git?520:300;if(tus)x=kis(x+tus*300*dt,60,EN-60),yon=tus;else if(hedef!=null){const f=hedef-x;yon=Math.sign(f)||yon;x+=kis(f,-v*dt,v*dt);if(Math.abs(hedef-x)<1){hedef=null;if(git){const g=git;sonYer=x;git=null;gir(g);return}}}
@@ -329,6 +333,7 @@ const tusla=on=>e=>{if(on&&/^(BUTTON|A)$/.test(e.target.tagName))return;if(e.key
 addEventListener('keydown',tusla(true));addEventListener('keyup',tusla(false));
 $('#cik').onclick=()=>sehreDon(simdi);
 new ResizeObserver(boyut).observe(cv);boyut();sahne=sehir();
+{const k=+new URLSearchParams(location.search).get('k');KARTLAR[k-1]?kartim(k-1):kartSec()}
 let son=performance.now();
 (function don(t){const dt=kis((t-son)/1000,0,.05);son=t;T+=dt;if(!sahne.bekle)sahne.update(dt);c.setTransform(S,0,0,S,0,0);sahne.draw();requestAnimationFrame(don)})(son);
 window.oyun={get sahne(){return sahne},gir}; // denetim betiği için
