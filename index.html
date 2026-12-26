@@ -190,14 +190,12 @@ html.az { scroll-behavior: auto; } .az .up { transform: none; }
 .flip::view-transition-new(root) { animation: spread .75s cubic-bezier(.6,0,.15,1); } .flip .top { view-transition-name: none; }
 @keyframes spread { from { clip-path: circle(0 at var(--x) var(--y)); } to { clip-path: circle(var(--rad) at var(--x) var(--y)); } }
 
-/* telefonda menü başparmağın yanında */
+/* telefonda da menü üstte: alt çubuk kalktı (26 Aralık, Yiğit), geri getirme */
 @media (max-width: 760px) {
   .top { justify-content: space-between; padding-block: 8px; } .home .cat { width: 34px; height: 34px; margin-left: -4px; }
-  .links { position: fixed; z-index: 60; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); margin: 0; gap: 0; padding: 5px; border-radius: 18px; background: var(--ink); box-shadow: 0 8px 28px #0003; font-size: 15px; view-transition-name: links; }
-  .links a { flex: 1; display: grid; place-items: center; min-height: 44px; border-radius: 13px; color: var(--bg); opacity: .72; } .links a:hover { color: var(--bg); } .links [aria-current] { background: var(--bg); color: var(--ink) !important; opacity: 1; font-weight: 500; }
-  body { padding-bottom: calc(88px + env(safe-area-inset-bottom)) !important; } .sn-open .links { display: none; }
+  .links { font-size: 15px; } .links a { padding-block: 11px; }
+  body { padding-bottom: env(safe-area-inset-bottom) !important; }
 }
-@media (max-width: 350px) { .links { font-size: 13.5px; } }
 
 /* sayfa bitince yolculuk sürsün */
 .next { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; margin-top: clamp(72px, 9vw, 140px); padding: clamp(20px, 2.4vw, 36px) 0; border-top: 1px solid var(--rule); color: var(--ink); text-decoration: none; }
@@ -231,7 +229,7 @@ html.az { scroll-behavior: auto; } .az .up { transform: none; }
 /* oyun hep koyu, tek ekran */
 .game .theme { display: none; } .game body { padding: 0 var(--pad); } @media (max-width: 760px) { .game body { padding-inline: 16px; } .sub.game .top { margin-inline: -16px; } }
 
-@media (max-width: 760px) { .sub .live-tip { white-space: normal; width: max-content; max-width: 165px; line-height: 1.3; text-align: left; } .sub .has-follow { row-gap: 10px; } .sub .crumb > svg { display: none; } .sub .has-follow > :first-child, .sub .crumb > span { flex: 1 1 auto; min-width: 0; } .sub .has-follow .follow { order: 0; width: auto !important; margin: 0 !important; } .sub .crumb:not(:has(.live:not([hidden]))) .sn-chip { margin-left: 0; } .sub .has-follow .live { order: 2; padding: 5px 10px; font-size: 13px; } .sub .has-follow .live .verb { font-size: 13px; } .sub .has-follow .sn-chip { order: 3; margin-left: auto; gap: 7px; } .next { flex-direction: column; gap: 6px; } .next b { font-size: clamp(38px, 12vw, 64px); text-align: left; } .sub .hero .count { font-size: 78vw; } .sub .to-top { bottom: calc(84px + env(safe-area-inset-bottom)); } .sub .posts .d { grid-column: 1; text-align: left; } .sub .posts a { grid-template-columns: 1fr; } .sub .posts .r { display: none; } }
+@media (max-width: 760px) { .sub .live-tip { white-space: normal; width: max-content; max-width: 165px; line-height: 1.3; text-align: left; } .sub .has-follow { row-gap: 10px; } .sub .crumb > svg { display: none; } .sub .has-follow > :first-child, .sub .crumb > span { flex: 1 1 auto; min-width: 0; } .sub .has-follow .follow { order: 0; width: auto !important; margin: 0 !important; } .sub .crumb:not(:has(.live:not([hidden]))) .sn-chip { margin-left: 0; } .sub .has-follow .live { order: 2; padding: 5px 10px; font-size: 13px; } .sub .has-follow .live .verb { font-size: 13px; } .sub .has-follow .sn-chip { order: 3; margin-left: auto; gap: 7px; } .next { flex-direction: column; gap: 6px; } .next b { font-size: clamp(38px, 12vw, 64px); text-align: left; } .sub .hero .count { font-size: 78vw; } .sub .to-top { bottom: calc(20px + env(safe-area-inset-bottom)); } .sub .posts .d { grid-column: 1; text-align: left; } .sub .posts a { grid-template-columns: 1fr; } .sub .posts .r { display: none; } }
 html.still { scroll-behavior: auto; } .still .cat *, .still .read { animation: none !important; transition: none !important; }
 </style>
 </head>
@@ -286,7 +284,7 @@ html.still { scroll-behavior: auto; } .still .cat *, .still .read { animation: n
 </main>
 <section class="bye"><p class="soft">don't hesitate to connect</p><a class="mail" href="mailto:contact@yidmutlu.com"><span>contact@yidmutlu.com</span></a>
   <footer><nav aria-label="social"><a href="https://www.linkedin.com/in/yigitmutlu/" target="_blank" rel="noopener noreferrer">linkedin</a><a href="https://www.instagram.com/yidmutlu/" target="_blank" rel="noopener noreferrer">instagram</a><a href="https://vsco.co/yidm/gallery" target="_blank" rel="noopener noreferrer">vsco</a><a href="https://open.spotify.com/user/11175524008" target="_blank" rel="noopener noreferrer">spotify</a></nav><span class="soft">ankara &amp; diyarbakır, türkiye</span><span class="soft">© 2027 yiğit mutlu</span><a href="/articles/">my essays</a></footer></section>
-<script src="/tema.js?v=5"></script>
+<script src="/tema.js?v=8"></script>
 <script>
 (() => {
   const root = document.documentElement, $ = s => document.querySelector(s), still = root.classList.contains('still');
