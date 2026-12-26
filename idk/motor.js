@@ -1,7 +1,7 @@
 // makam araçlarının motor sesi: gerçek kayıttan beş devirlik döngü, gaza ve vitese göre karışır. öbür araçlar index.html'deki eski sesi (ENG) kullanır.
 // kayıtlar CC0: audi freesound.org/s/457560 (florianreichelt), bmw freesound.org/s/205503 (VacekH). üreten: _arsiv/motor-ses/yap.py, KAT'ı ekrana basar
 const KAT = { audi: [[106.4, 0.15, 1.57624], [143.5, 1.87624, 3.34109], [185.3, 3.64109, 4.96143], [232.1, 5.26143, 6.81125], [297.7, 7.11125, 8.67973]], bmw: [[73.7, 0.15, 1.81093], [96.8, 2.11093, 3.69812], [114.7, 3.99812, 5.76751], [166.6, 6.06751, 7.43776], [219.6, 7.73776, 9.07705]] };   // [ateşleme hz, döngü başı, döngü sonu]; AYAR'da v: her vitesin son hızı, km/s
-const AYAR = { audi: { f: 'motor-audi.m4a?v=1', bos: 62, son: 318, g: .8, v: [75, 135, 200, 275, 370] }, bmw: { f: 'motor-bmw.m4a?v=1', bos: 52, son: 232, g: 1, v: [62, 105, 150, 200, 250] } };
+const AYAR = { audi: { f: 'motor-audi.m4a?v=1', bos: 62, son: 318, g: .48, v: [75, 135, 200, 275, 370] }, bmw: { f: 'motor-bmw.m4a?v=1', bos: 52, son: 232, g: 1, v: [62, 105, 150, 200, 250] } };
 const TAMPON = {}, BEKLE = {}, kis = (v, a, b) => Math.max(a, Math.min(b, v));
 export function motorSesi(SND) {
   let m = null, istek = null;
