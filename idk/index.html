@@ -208,6 +208,7 @@
   .sade .ib, .sade .pbtn { box-shadow: none !important; } .sade.menuon .hud.tr .ib, .sade.menuon .pbtn { border: 0; outline: 0; border-radius: 13px; background: rgba(20,16,30,.55); color: #fff; } .sade.menuon .pbtn { height: 36px; } .sade.menuon .pbtn.red { display: none; } .sade.menuon #online { background: none; text-shadow: 0 1px 3px #000; }
   .sade .joy { border-color: rgba(255,255,255,.4); background: rgba(20,16,30,.16); } .sade .joy i { border: 0; box-shadow: none; background: rgba(255,255,255,.72); }
   @media (max-height: 480px) { .sade.menuon .hud.tr { flex-direction: row; top: calc(92px + env(safe-area-inset-top)); } }
+  .makamb { position: fixed; z-index: 3; right: 12px; bottom: calc(72px + env(safe-area-inset-bottom)); display: flex; gap: 8px; } .makamb[hidden], .makamb [hidden], .makamda #rl, .makamda #rr, .makamda .runb { display: none !important; } .makamb .ib { min-width: 46px; height: 46px; justify-content: center; } .sade .makamb .ib { border: 0; outline: 0; border-radius: 15px; background: rgba(20,16,30,.42); padding: 0 11px; } .makamb .ib.yan, .sade .makamb .ib.yan { background: #e08a12; }
   .gecis { position: fixed; inset: 0; z-index: 7; display: flex; align-items: center; justify-content: center; background: #1b2033; color: #f6efdc; font: 700 34px "Pixelify Sans", monospace; opacity: 0; pointer-events: none; transition: opacity .22s; } .gecis.on { opacity: 1; pointer-events: auto; }
   .osmk { display: block; margin-top: 10px; font: 11px/1.3 Arial, sans-serif; color: #6b5f73; }
   /* emote çarkı */
@@ -253,6 +254,7 @@
   <button class="ib" id="emBtn" aria-label="emote yap, dans et"><svg viewBox="0 0 16 16"><path d="M6 0H10V4H6zM1 2L3 1L6 5H10L13 1L15 2L11 7V10L14 14L12 15.500L8 11L4 15.500L2 14L5 10V7z"/></svg><kbd>t</kbd></button>
   <button class="ib red" id="chatBtn" aria-label="sohbet"><svg viewBox="0 0 16 16"><path d="M2 2h12v9H8l-3 3v-3H2zM4 5h8v1H4zM4 7h6v1H4z"/></svg><kbd>ent</kbd></button>
 </div>
+<div class="makamb" id="makamB" hidden><button class="ib" id="sinSol" type="button" aria-label="sol sinyal"><svg viewBox="0 0 16 16"><path d="M8 2v4h6v4H8v4L1 8z"/></svg><kbd>q</kbd></button><button class="ib" id="sinDort" type="button" aria-label="dörtlüler"><svg viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 1l7 13H1zM8 5l-3.700 7.200h7.400zM8 7.500l1.700 3.500H6.300z"/></svg><kbd>x</kbd></button><button class="ib" id="sinSag" type="button" aria-label="sağ sinyal"><svg viewBox="0 0 16 16"><path d="M8 2v4H2v4h6v4l7-6z"/></svg><kbd>e</kbd></button><button class="ib" id="sinBag" type="button" aria-label="bagajı aç ya da kapat"><svg viewBox="0 0 16 16"><path d="M1 8h9l4-6 1.300 1-4.300 7v3h-1.500a1.500 1.500 0 0 1-3 0H4.500a1.500 1.500 0 0 1-3 0H1z"/></svg><kbd>r</kbd></button></div>
 <div class="hud col"><button class="ib light" id="zin" aria-label="yakınlaş">+</button><button class="ib light" id="zout" aria-label="uzaklaş">−</button><button class="ib" id="me" aria-label="sana dön">◎</button></div>
 <div class="hint" id="hint"></div>
 <div class="log" id="log"></div>
@@ -320,6 +322,8 @@ import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometr
 import { mahalle, YR, DUZ } from './mahalle.js?v=58';   // kaymakamlığın arkasındaki eski mahalle
 import { ekler } from './ek.js?v=58';   // radyo, çay borcu, berber, misafirlik, heykel, martılar, boğa, ters gün, hayalet otobüs, rüya
 import { YU, yuDuz, yuZemin, yuEngel, yuTavan, yolustKur, yolustCanli } from './yolust.js?v=56';   // yol üstü: mola yeri, antik tiyatro, dev çaydanlık, ayçiçeği tarlası
+import { makamKur } from './makam.js?v=1';   // makam audi'si: tekerlek, sinyal, dörtlü, bagaj
+import { motorSesi } from './motor.js?v=2';   // makam araçlarının gerçek motor sesi
 import { hayatKur, hayatCanli, HY } from './hayat.js?v=58';   // gündelik hayat: fırın, pazar, kahvehane, otobüs, yürüyenler
 const EKD = {}, STAT = [];   // EKD: ek.js ile paylaşılan durum; STAT: birleşmiş duran nesneler (rüyada havalanır)
 var ODA_ON = false, KGRP = null, KSIGN = null;   // oda: kaymakamlığın içi (aşağıda ODA bölümü)
@@ -1039,7 +1043,7 @@ const cakR = new THREE.MeshBasicMaterial({ color: '#3a1010' }), cakB = new THREE
   const ex = (pts, depth, col, z0 = 0) => { const sh = new THREE.Shape(); sh.moveTo(pts[0][0], pts[0][1]); pts.slice(1).forEach((p) => sh.lineTo(p[0], p[1])); sh.closePath();
     const g = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: false }); g.translate(0, 0, -depth / 2 + z0); return add(g, col, 0, 0, 0); };
   // gövde (bel çizgisine kadar): yandan profil, uzunluk 6.6
-  ex([[-3.3, .32], [3.3, .32], [3.32, .62], [3.28, .98], [2.9, 1.1], [1.6, 1.3], [-2.1, 1.3], [-2.65, 1.24], [-3.26, 1.08], [-3.32, .7]], 2.5, silver);
+  ex([[-3.3, .32], [3.3, .32], [3.32, .62], [3.28, .98], [2.9, 1.1], [1.6, 1.3], [-2.1, 1.3], [-2.1, .6], [-3.22, .6], [-3.22, .78], [-3.31, .78], [-3.32, .7]], 2.5, silver);   // arkası bagaj oyuğu (kapak makam.js)
   // kabin: koyu cam (biraz dar), üstte gümüş tavan, yanlarda gümüş direkler
   ex([[-2.12, 1.28], [-1.02, 1.86], [.55, 1.9], [1.55, 1.32]], 2.28, glass);
   ex([[-1.0, 1.86], [.53, 1.9], [.5, 1.96], [-.98, 1.92]], 2.2, silver);
@@ -1054,14 +1058,12 @@ const cakR = new THREE.MeshBasicMaterial({ color: '#3a1010' }), cakB = new THREE
   const og = new THREE.ExtrudeGeometry(oct, { depth: .06, bevelEnabled: false }); og.rotateY(Math.PI / 2); add(og, black, 3.3, .7, 0);
   for (let i = -2; i <= 2; i++) add(new THREE.BoxGeometry(.03, .5, .02), '#3a3d44', 3.36, .7, i * .22);
   for (let i = 0; i < 4; i++) { const r = add(new THREE.TorusGeometry(.085, .018, 5, 12), chrome, 3.37, .98, -.24 + i * .16); r.rotation.y = Math.PI / 2; }
-  const hl = new THREE.MeshBasicMaterial({ color: '#dfe6ee' }), tl = new THREE.MeshBasicMaterial({ color: '#8a1f22' });
+  const hl = new THREE.MeshBasicMaterial({ color: '#dfe6ee' });
   for (const s of [-1, 1]) { const h = add(new THREE.BoxGeometry(.1, .13, .62), hl, 3.24, 1.0, s * .9); h.rotation.x = s * -.18; add(new THREE.BoxGeometry(.06, .04, .5), hl, 3.27, .9, s * .9);
     add(new THREE.BoxGeometry(.08, .22, .3), black, 3.3, .5, s * .95); }                // sis farı yuvası
   NIGHT_ON.push(hl);
   // arka: boydan boya led stop bandı + iki stop, egzoz çıkışları
-  add(new THREE.BoxGeometry(.06, .07, 2.2), tl, -3.29, 1.02, 0); for (const s of [-1, 1]) { add(new THREE.BoxGeometry(.08, .17, .52), tl, -3.27, 1.0, s * .88); add(new THREE.BoxGeometry(.06, .12, .4), chrome, -3.3, .45, s * .75); }
-  NIGHT_TAIL.push(tl);
-  for (let i = 0; i < 4; i++) { const r = add(new THREE.TorusGeometry(.06, .014, 5, 12), chrome, -3.31, 1.16, -.17 + i * .11); r.rotation.y = Math.PI / 2; }
+  for (const s of [-1, 1]) add(new THREE.BoxGeometry(.06, .12, .4), chrome, -3.3, .45, s * .75);
   // plakalar: 06 YID 021 (türk plakası: beyaz zemin, solda mavi TR şeridi)
   const plate = canvasTex(256, 56, (g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.fillStyle = '#123c9c'; g.fillRect(0, 0, 30, h); g.fillStyle = '#fff'; g.font = 'bold 15px Arial'; g.textAlign = 'center'; g.fillText('TR', 15, 44);
     g.strokeStyle = '#111'; g.lineWidth = 3; g.strokeRect(1.5, 1.5, w - 3, h - 3); g.fillStyle = '#111'; g.font = 'bold 38px Arial'; g.fillText('06 YID 021', 145, 42); });
@@ -1069,10 +1071,6 @@ const cakR = new THREE.MeshBasicMaterial({ color: '#3a1010' }), cakB = new THREE
   // jantlar: 19" çok kollu gümüş, lastik, çamurluk boşluğu
   for (const x of [-2.05, 2.05]) for (const s of [-1, 1]) {
     add(new THREE.BoxGeometry(1.3, .55, .1), '#2a2b30', x, .62, s * 1.24);
-    const t = add(new THREE.CylinderGeometry(.54, .54, .34, 14), '#1b1b1e', x, .54, s * 1.12); t.rotation.x = Math.PI / 2;
-    const rim = add(new THREE.CylinderGeometry(.39, .39, .05, 14), '#c9ccd1', x, .54, s * 1.3); rim.rotation.x = Math.PI / 2;
-    for (let k = 0; k < 5; k++) { const sp = add(new THREE.BoxGeometry(.06, .66, .03), '#7d838a', x, .54, s * 1.33); sp.rotation.z = k * Math.PI / 5; }
-    const hub = add(new THREE.CylinderGeometry(.08, .08, .07, 8), '#3a3d44', x, .54, s * 1.34); hub.rotation.x = Math.PI / 2;
   }
   for (const [z, m] of [[-.38, cakR], [.38, cakB]]) add(new THREE.BoxGeometry(.06, .14, .3), m, 3.38, .62, z);                 // ızgarada çakar
   for (const [z, m] of [[-.88, cakB], [.88, cakR]]) add(new THREE.BoxGeometry(.06, .09, .34), m, -3.33, 1.06, z);                 // arka stop yerinde çakar
@@ -1825,7 +1823,7 @@ function geceCevir() { if (havaKilit()) return; setNight(!DN.night); havaYay(); 
 function havaKanal(sb) { const ch = sb.channel(location.hostname === 'localhost' ? 'sino-hava2-dev' : 'sino-hava2', { config: { presence: { key: myId } } }); ch.on('presence', { event: 'sync' }, () => { let q = null; for (const [id, m] of Object.entries(ch.presenceState())) if (id !== myId) for (const k of m) if (WXS[k.h] && Number.isFinite(k.t) && (!q || k.t > q.t)) q = k; if (player.kaymakam) { if (!q || q.t <= HAVA.t) return; HAVA.t = q.t; } else { if (!HAVA.yid && q) logLine('', 'yid geldi, hava onda.', true); HAVA.yid = q; if (!q) return; }
     if (DN.night !== !!q.g) setNight(!!q.g); if (WX.cur !== q.h) setWeather(q.h); }).subscribe((st) => { if (st !== 'SUBSCRIBED') return; HAVA.ch = ch; const ilk = !HAVA.t; if (player.kaymakam) setTimeout(() => { if (!ilk || !HAVA.t) havaYay(); }, 1200); }); }
 const myId = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3);   // her açılışta yeni (aynı tarayıcıda iki sekme karışmasın)
-const VER = 59;   // yayınlarken artır, ver.js içindeki sayıyı da aynı yap → oyundaki herkes kendiliğinden yenilenir
+const VER = 60;   // yayınlarken artır, ver.js içindeki sayıyı da aynı yap → oyundaki herkes kendiliğinden yenilenir
 let verBusy = false;
 async function checkVer() { if (verBusy) return; verBusy = true;
   try { const r = await fetch('/idk/ver.js?n=' + Date.now(), { cache: 'no-store' }); const v = parseInt(await r.text(), 10);
@@ -1873,7 +1871,7 @@ async function mpStart() {
         for (const v of VEH) if (v.pas === q.id && v.id !== q.rd) v.pas = null; o.rd = q.rd || null; if (q.rd) { const v = VEH.find((w) => w.id === q.rd); if (v) v.pas = q.id; } })
       .on('broadcast', { event: 'car' }, ({ payload: q }) => { const v = VEH.find((w) => w.id === q.vid); if (!v || !isFinite(q.x) || !isFinite(q.z)) return;
         if (q.d && q.d !== myId && CAR.v === v && CAR.driving) { if (q.d < myId) { exitCar(); logLine('', (q.n || 'biri') + ' senden önce bindi: ' + v.m.name, true); } else return; }
-        v.driver = q.d; v.dname = String(q.n || '').slice(0, 14); v.lastMsg = performance.now(); v.mover = q.from; if (q.home && !q.d) { goHome(v); if (CAR.ride === v) unride(); return; } v.ai = null;
+        v.driver = q.d; v.dname = String(q.n || '').slice(0, 14); v.lastMsg = performance.now(); v.mover = q.from; if (v === AUDIV) EKD.makam.al(q.l); if (q.home && !q.d) { goHome(v); if (CAR.ride === v) unride(); return; } v.ai = null;
         if (CAR.v !== v) { v.target = [q.x, q.z, q.ry]; if (v.tk !== q.from) { v.tk = q.from; v.of = undefined; v.bf = null; } tampon(v, { s: q.s, x: q.x, z: q.z, a: +q.ry || 0 }, 60); } if (CAR.ride === v && !q.d) unride(); })
       .on('broadcast', { event: 'ek' }, ({ payload: q }) => EKD.gelen(q))
       .on('broadcast', { event: 'pl' }, ({ payload: q }) => planeMsg(q))
@@ -2276,7 +2274,7 @@ const MODELS = {
   golf: { name: 'volkswagen golf', L: 4.3, W: 1.8, prof: 'hatch', cols: ['#f6f6f4'], max: 23, acc: 9 },
   traktor: { name: 'traktör', L: 3.6, W: 1.9, prof: 'tractor', cols: ['#c8443a', '#3f73ad'], max: 8, acc: 3.2 },
   bike: { name: 'bisiklet', L: 1.8, W: .7, prof: 'bike', cols: ['#3f7a5a', '#c8443a', '#3f73ad', '#e8c25a'], max: 9, acc: 5 },
-  makam: { name: 'makam aracı', L: 6.6, W: 2.5, max: 41, acc: 17, grip: 2 }, polis: { name: 'polis aracı', L: 6.0, W: 2.4, max: 31, acc: 10.5, grip: 1 },
+  makam: { name: 'makam aracı', L: 6.6, W: 2.5, max: 62, acc: 21, grip: 3 }, polis: { name: 'polis aracı', L: 6.0, W: 2.4, max: 31, acc: 10.5, grip: 1 },
   ambulans: { name: 'ambulans', L: 5.4, W: 2.05, prof: 'van', cols: ['#f6f4ee'], stripe: '#d8323a', max: 27, acc: 9 }, itfaiye: { name: 'itfaiye aracı', L: 6.6, W: 2.2, prof: 'van', cols: ['#c4262e'], stripe: '#f4efe6', max: 22, acc: 6.5 }
 };
 function carModel(m, col, plate) {
@@ -2324,6 +2322,7 @@ function carModel(m, col, plate) {
 const vFree = (v) => !v.driver || v.driver === myId || performance.now() - v.lastMsg > 6000;
 function regVeh(g, m, id, x, z, ry, ai) { const sc = m === MODELS.makam || m === MODELS.polis ? 1.2 : 1.5; g.scale.setScalar(sc); m = Object.assign({}, m, { L: m.L * sc, W: m.W * sc }); g.rotation.order = 'YXZ'; g.position.set(x, Math.max(0, H(x, z)), z); g.rotation.y = ry; if (!g.parent) scene.add(g);
   const v = { id, g, m, L: m.L, W: m.W, hm: { x, z, ry, ai: ai ? Object.assign({}, ai) : null, t: Date.now() }, ai, ai0: ai ? Object.assign({}, ai) : null, home: ai ? null : [x, z, ry], idle: 0, driver: null, dname: '', lastMsg: 0, target: null, mover: null, pas: null }; VEH.push(v); return v; }
+EKD.makam = makamKur({ THREE, A: audi, M, bake, burst, sfx: { door: () => sfx.door() }, silver: '#c4c8cd', chrome: '#e9ebee', gonder: () => { if (chan && (CAR.v === AUDIV || !AUDIV.driver)) { AUDIV.mover = myId; carSend(AUDIV, true); } } });
 const AUDIV = regVeh(audi, MODELS.makam, 'audi', -7.6, 5.6, -Math.PI / 2), POLV = regVeh(police, MODELS.polis, 'polis', -11.8, 5.6, -Math.PI / 2);
 // ---------- MAKAM ARACI 2: BMW 520d xDrive M Sport (2025) · piksel tarzı (kullanıcı: detaylı sürüm iptal, piksel yeter). beyaz gövde, siyah tavan,
 // krom böbrek ızgara, ince led far, m sport siyah alt parçalar ve marşpiyel, ince kırmızı stop, koyu çok kollu jant. kaymakamlığın önünde, audi'nin yanında.
@@ -2497,12 +2496,12 @@ function carCorners(x, z, ry, v) { const [fx, fz] = fwd(ry), rx = -fz, rz = fx, 
 function goHome(v) { const h = v.hm;   // inince araç evine döner (park yeri ya da trafik şeridi) v.target = null; v.g.rotation.x = v.g.rotation.z = 0;
   if (h.ai) { v.ai = Object.assign({}, h.ai, { s: h.ai.s + (Date.now() - h.t) / 1000 * 9.5, cur: 0, hint: 0 }); } else { v.g.position.set(h.x, Math.max(0, H(h.x, h.z)), h.z); v.g.rotation.y = h.ry; } }
 function carSend(v, force, home) { if (!chan || !v) return; const now = performance.now(); if (!force && now - CAR.sendT < 120) return; CAR.sendT = now;
-  chan.send({ type: 'broadcast', event: 'car', payload: { s: +(now / 1000).toFixed(3), from: myId, vid: v.id, home: home ? 1 : 0, d: v === CAR.v && CAR.driving ? myId : null, n: player.name, x: +v.g.position.x.toFixed(2), z: +v.g.position.z.toFixed(2), ry: +v.g.rotation.y.toFixed(3) } }); }
+  chan.send({ type: 'broadcast', event: 'car', payload: { s: +(now / 1000).toFixed(3), from: myId, vid: v.id, home: home ? 1 : 0, d: v === CAR.v && CAR.driving ? myId : null, n: player.name, x: +v.g.position.x.toFixed(2), z: +v.g.position.z.toFixed(2), ry: +v.g.rotation.y.toFixed(3), l: v === AUDIV ? EKD.makam.kod() : undefined } }); }
 function nearVeh() { if (RIDE.k) return null; let best = null, bd = 1e9; for (const v of VEH) { const d = Math.hypot(me.position.x - v.g.position.x, me.position.z - v.g.position.z) - v.L / 2; if (d < 2.6 && d < bd) { bd = d; best = v; } } return best; }
-const ENG = { o: null, g: null };
+const ENG = { o: null, g: null }, MOTOR = motorSesi(SND);   // MOTOR: audi ve bmw'nin kayıttan motor sesi (motor.js)
 function engineOn() { if (!SND.ctx || ENG.o) return; const c = SND.ctx; ENG.o = c.createOscillator(); ENG.o.type = 'triangle'; const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 190;
   ENG.g = c.createGain(); ENG.g.gain.value = 0; ENG.o.connect(f); f.connect(ENG.g); ENG.g.connect(SND.master); ENG.o.frequency.value = 40; ENG.o.start(); }
-function engineOff() { if (!ENG.o) return; try { ENG.o.stop(); } catch (e) {} ENG.o.disconnect(); ENG.o = null; }
+function engineOff() { MOTOR.kapat(); if (!ENG.o) return; try { ENG.o.stop(); } catch (e) {} ENG.o.disconnect(); ENG.o = null; }
 function camDrive(on, bike) { if (on) { CAR.save = { pitch: view.pitch, distT: view.distT }; if (TELK) { view.pitch = bike ? .5 : .3; view.distT = bike ? 22 : 27; } else { view.pitch = bike ? .3 : .24; view.distT = bike ? 11 : 13; } }
   else if (CAR.save) { view.pitch = CAR.save.pitch; view.distT = CAR.save.distT; CAR.save = null; } }
 function enterCar(v = CAR.near) { if (!v) return; if (CAR.v || CAR.ride) return;
@@ -2510,7 +2509,7 @@ function enterCar(v = CAR.near) { if (!v) return; if (CAR.v || CAR.ride) return;
   if (GC.alk > .12 && v.m.prof !== 'bike') { logLine('', 'içtin, direksiyon yok. taksi durağı orada.', true); say(sino, 'anahtarı bana ver.', 2.2, 2400, 'cat'); return; }
   if (ACT.sit) standUp(); CAR.v = v; MOG.mk = makamMi(v); v.g.visible = true; CAR.driving = true; CAR.speed = 0; CAR.st = 0; v.ai = null; v.target = null; v.driver = myId; v.mover = myId; goal = null;
   const bike = v.m.prof === 'bike'; me.visible = bike; sino.visible = bike; sfx.door && !bike && sfx.door(); camDrive(true, bike); if (!TELK) { const r = v.g.rotation.y, q = Math.atan2(-Math.cos(r), Math.sin(r)) - view.yawT; view.yawT += Math.atan2(Math.sin(q), Math.cos(q)); view.lookT = 0; } if (!bike) engineOn(); $('speedo').hidden = false;
-  logLine('', 'bindin: ' + v.m.name + '. ' + (touch ? 'joystick ile sür.' : 'w gaz, s fren, a/d direksiyon, h korna, f in.'), true); carSend(v, true); carUI(); }
+  logLine('', 'bindin: ' + v.m.name + '. ' + (touch ? 'joystick ile sür.' : v === AUDIV ? 'q/e sinyal, x dörtlü, r bagaj, h korna, f in.' : 'w gaz, s fren, a/d direksiyon, h korna, f in.'), true); carSend(v, true); carUI(); }
 // makam araçları her şeyin içinden geçer (kullanıcı); sınır yalnız haritanın kenarı ve denizin açığı
 const makamMi = (v) => !!v && (v.id === 'audi' || v.id === 'bmw'), sigar = (v) => (x, z) => !(onKop(x, z) && kopY(x) > 1) && !carCorners(x, z, v.g.rotation.y, v).some(([a, b]) => blocked(a, b, true));
 const bosMu = (x, z) => !blocked(x, z);
@@ -2543,17 +2542,23 @@ $('callCar').onclick = () => { if (!player.kaymakam || !vFree(AUDIV)) return; co
     const [ffx, ffz] = fwd(ry), px = x - ffx * 13, pz = z - ffz * 13; if (!carCorners(px, pz, ry, POLV).some(([p, q]) => blocked(p, q, true))) { police.position.set(px, Math.max(0, H(px, pz)), pz); police.rotation.y = ry; carSend(POLV, true); }
     sfx.horn(); logLine('', 'makam aracı geldi. kapıyı şoför açtı.', true); carSend(AUDIV, true); return; }
   logLine('', 'burası dar, araç yanaşamadı. biraz açık bir yere geç.', true); };
+// audi'nin düğmeleri: q sol, e sağ sinyal, x dörtlü, r bagaj. bagaj arabanın yanındayken de açılır
+const MKB = ['sinSol', 'sinDort', 'sinSag', 'sinBag'].map($), bagajYakin = () => started && !CAR.v && !CAR.ride && !FLY.on && !RIDE.k && !AUDIV.pas && vFree(AUDIV) && audi.visible && !EKD.eski && !EKD.ruya && Math.hypot(me.position.x - audi.position.x, me.position.z - audi.position.z) < 8;
+function makamTus(k) { const s = CAR.v === AUDIV, M2 = EKD.makam; if (k === 'r' && (s || bagajYakin())) { M2.bagaj(); return true; } if (!s) return false; if (k === 'q') M2.sinyal(1); else if (k === 'e') M2.sinyal(2); else if (k === 'x') M2.sinyal(3); else return false; return true; }
+MKB.forEach((b, i) => { b.onclick = () => makamTus(['q', 'x', 'e', 'r'][i]); });
+function makamUI(s, yan) { const y = !s && bagajYakin(), n = s ? 2 : y ? 1 : 0, S = EKD.makam.S; if (makamUI.n !== n) { makamUI.n = n; $('makamB').hidden = !n; for (const b of MKB.slice(0, 3)) b.hidden = !s; document.documentElement.classList.toggle('makamda', s); } if (!n) return; [yan && (S.isik === 1 || S.isik === 3), yan && S.isik === 3, yan && (S.isik === 2 || S.isik === 3), S.bagaj].forEach((v, i) => { if (MKB[i].yan !== v) { MKB[i].yan = v; MKB[i].classList.toggle('yan', !!v); } }); }
 const sa0 = Math.abs;
 function drive(dt, mx, mz) {
   const v = CAR.v, g = v.g, m = v.m, thr = -mz, bike = m.prof === 'bike', sp0 = CAR.speed, OTO = Math.abs(g.position.x) > 182 && g.position.x < 1500 && g.position.z > 10 ? 1.3 : 1, TB = v.id === 'bmw' && MOG.turbo > 0 ? 1.32 : 1, MX = bike ? 13 : m.max * 1.35 * OTO * TB, AC = bike ? 8 : m.acc * 1.6 * (TB > 1 ? 2 : 1);   // 2026-12-24 dengelendi: şehirde 75-165 km/s, makam en hızlısı; otoyolda hepsi %30 daha hızlı
-  const tut = m.grip === 2, dg = dagda(g.position.x, g.position.z), kr = dg && HD(g.position.x, g.position.z) > KAR; CAR.st += (mx - CAR.st) * Math.min(1, dt * (tut ? 15 : 11));
+  const tut = m.grip >= 2, iyi = m.grip === 3, dg = dagda(g.position.x, g.position.z), kr = dg && HD(g.position.x, g.position.z) > KAR; CAR.st += (mx - CAR.st) * Math.min(1, dt * (tut ? 15 : 11));
   if (thr > .1) { if (CAR.speed < 0) CAR.speed = Math.min(0, CAR.speed + 18 * dt); else { const cap = MX * Math.max(.35, thr); CAR.speed = CAR.speed > cap ? CAR.speed - 4 * dt : CAR.speed + AC * thr * dt * (1 - .55 * CAR.speed / MX); } }
-  else if (thr < -.1) CAR.speed = CAR.speed > .3 ? Math.max(0, CAR.speed - (tut ? 46 : kr ? 18 : 28) * dt) : Math.max(-MX * .3, CAR.speed - AC * .7 * dt * -thr);
+  else if (thr < -.1) CAR.speed = CAR.speed > .3 ? Math.max(0, CAR.speed - (iyi ? 64 : tut ? 46 : kr ? 18 : 28) * dt) : Math.max(-MX * .3, CAR.speed - AC * .7 * dt * -thr);
   else { CAR.speed -= Math.sign(CAR.speed) * Math.min(Math.abs(CAR.speed), (1 + Math.abs(CAR.speed) * .12) * dt); }
   // dağda yokuş hızı keser, iniş açar; makam araçları karda da çeker, ötekiler karda yavaşlar
   if (dg) { const [ex, ez] = fwd(g.rotation.y), x = g.position.x, z = g.position.z, e = (H(x + ex * 3, z + ez * 3) - H(x - ex * 3, z - ez * 3)) / 6; CAR.speed -= THREE.MathUtils.clamp(e, -1.2, 1.2) * (tut ? 3 : 7) * dt * (AX(CAR.speed) > .5 || AX(thr) < .1 && AX(e) > .5 ? 1 : 0); const ust = tut ? 38 : kr ? 15 : 24; if (AX(CAR.speed) > ust) CAR.speed -= Math.sign(CAR.speed) * Math.min(AX(CAR.speed) - ust, 34 * dt); if (kr && sa0(CAR.speed) > 9 && Math.random() < dt * 30) serp(x - ex * v.L * .45, H(x, z) + .3, z - ez * v.L * .45, 1, 4); }
-  const sa = Math.abs(CAR.speed), rate = (bike ? 2.3 : tut ? 2.55 : m.grip ? 2.1 : 1.85) * Math.min(1, sa / 3.5) * (1 - (tut ? .34 : m.grip ? .35 : .5) * Math.min(1, sa / MX));
-  const ry = g.rotation.y - CAR.st * dt * rate * Math.sign(CAR.speed || 1);
+  const sa = Math.abs(CAR.speed), rate = (bike ? 2.3 : iyi ? 2.75 : tut ? 2.55 : m.grip ? 2.1 : 1.85) * Math.min(1, sa / 3.5) * (1 - (iyi ? .42 : tut ? .34 : m.grip ? .35 : .5) * Math.min(1, sa / MX));
+  let ry = g.rotation.y - CAR.st * dt * rate * Math.sign(CAR.speed || 1);
+  if (iyi && AX(CAR.st) < .08 && CAR.speed > 12 && AX(g.position.x) < 505 && g.position.z > 11.5 && g.position.z < 48) { const e = Math.sin(ry), s = Math.cos(ry) > 0 ? 1 : -1; if (AX(e) < .3) ry -= e * s * Math.min(1, dt * 2.6); }   // audi: direksiyonu bırakınca sahil yolunda şeridini tutar
   const [fx, fz] = fwd(ry), nx = g.position.x + fx * CAR.speed * dt, nz = g.position.z + fz * CAR.speed * dt;
   const ahead = [nx + fx * Math.sign(CAR.speed || 1) * (v.L / 2 + .6), nz + fz * Math.sign(CAR.speed || 1) * (v.L / 2 + .6)];
   const mk = makamMi(v), hitWalker = !mk && sa > .2 && ([...people, ...kids, ...cats, ...NPCS.map((n) => n.fig)].some((p) => p.visible !== false && Math.hypot(p.position.x - ahead[0], p.position.z - ahead[1]) < 1.6));
@@ -2578,7 +2583,8 @@ function drive(dt, mx, mz) {
     g.rotation.z += Math.atan2(yf - yb, 2 * a); g.rotation.x += Math.atan2(yr - yl, 2 * b); }
   me.position.set(g.position.x, g.position.y + (bike ? .25 : 0), g.position.z); me.rotation.y = g.rotation.y + Math.PI / 2; if (!bike) sino.position.copy(me.position);
   if (bike) { const u = me.userData, ph = (CAR.ped = (CAR.ped || 0) + dt * (2.5 + Math.min(sa, 24) * .9)); u.lL.rotation.x = -1.25 + Math.sin(ph) * .42; u.lR.rotation.x = -1.25 + Math.sin(ph + Math.PI) * .42; u.lL.rotation.z = u.lR.rotation.z = 0; u.aL.rotation.x = u.aR.rotation.x = -1.05; }
-  if (ENG.o && SND.ctx) { const tt = SND.ctx.currentTime; ENG.o.frequency.setTargetAtTime(34 + sa * 4.2 + Math.max(0, thr) * 12, tt, .06); ENG.g.gain.setTargetAtTime(SND.on ? .012 + .01 * Math.max(0, thr) : 0, tt, .2); }
+  const gercek = mk && MOTOR.tick(v.id, dt, sa * 3.6, CAR.speed < -.1 ? -thr : thr, CAR.speed < -.1, TB > 1);
+  if (ENG.o && SND.ctx) { const tt = SND.ctx.currentTime; ENG.o.frequency.setTargetAtTime(34 + sa * 4.2 + Math.max(0, thr) * 12, tt, .06); ENG.g.gain.setTargetAtTime(SND.on && !gercek ? .012 + .01 * Math.max(0, thr) : 0, tt, .2); }
   const kmh = Math.round(sa * 3.6); if (drive.k !== kmh) { drive.k = kmh; $('speedo').firstChild.textContent = kmh; }
   carSend(v, false);
 }
@@ -2987,7 +2993,7 @@ cv.addEventListener('pointerup', (e) => {
 cv.addEventListener('pointercancel', (e) => { ptrs.delete(e.pointerId); pinch0 = 0; });
 cv.addEventListener('wheel', (e) => { e.preventDefault(); view.distT = THREE.MathUtils.clamp(view.distT * (e.deltaY > 0 ? 1.12 : .89), 6, 300); }, { passive: false });
 const keys = {};
-addEventListener('keydown', (e) => { const k = e.key.toLowerCase(); if (PCW && !PCW.hidden) { if (k === 'escape') closePC(); return; } if (chatOpen || !started) return;
+addEventListener('keydown', (e) => { const k = e.key.toLowerCase(); if (PCW && !PCW.hidden) { if (k === 'escape') closePC(); return; } if (chatOpen || !started) return; if (!e.ctrlKey && !e.metaKey && !e.altKey && 'qexr'.includes(k) && (e.repeat ? CAR.v === AUDIV : makamTus(k))) return;
   if (k === 'tab') { e.preventDefault(); $('who').click(); return; } if (k === 'm') { toggleSound(); return; } if (k === 'n') { geceCevir(); return; } if (k === 'b') { $('wx').click(); return; } if (k === 'enter') { e.preventDefault(); openChat(); return; } if (k === 'f') { if (!$('carBtn').hidden) $('carBtn').click(); else if (!$('actBtn').hidden) $('actBtn').click(); return; } if (k === 'h' && CAR.driving) { sfx.horn(); mogKorna(); return; }
   keys[k] = true; if (k === 'q' && !FLY.on) turn(-1); if (k === 'e' && !FLY.on) turn(1); if (k === ' ') { $('me').click(); e.preventDefault(); } });
 addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
@@ -3308,7 +3314,7 @@ function frame(now = 0) {
   const s = Math.sin(view.yaw), c = Math.cos(view.yaw);
   let vx = 0, vz = 0;
   RUN.now = started && !CAR.v && !CAR.ride && (keys.shift || RUN.on || Math.hypot(joy.x, joy.y) > .72);
-    if (CAR.driving) { drive(dt, mx, mz); mx = mz = 0; goal = null; }
+    const mzz = mz; if (CAR.driving) { drive(dt, mx, mz); mx = mz = 0; goal = null; }
   if (FLY.on) { flyTick(dt, t); mx = mz = 0; goal = null; }
   if (CAR.ride) { me.position.copy(CAR.ride.g.position); sino.position.copy(me.position); mx = mz = 0; goal = null; }
   let spd = 1;
@@ -3378,6 +3384,7 @@ function frame(now = 0) {
     cakR.color.set(q === 0 || q === 2 ? '#ff3030' : '#3a1010'); cakB.color.set(q === 3 || q === 5 ? '#3a6aff' : '#101a3a');
     if (audi.userData.flags) audi.userData.flags.forEach((fl, i) => { fl.rotation.y = Math.sin(t * 9 + i) * .25 + Math.min(.9, ESC.spd * .05); });
   }
+  { const sur = CAR.v === AUDIV, yan = EKD.makam.tick(dt, sur, CAR.st, sur ? -mzz : 0, DN.k, sur || Math.hypot(me.position.x - audi.position.x, me.position.z - audi.position.z) < 9); makamUI(sur, yan); }
   if (!kbde) escortTick(dt, t);
   ambient(dt, t); applyDN(dt, t); weatherTick(dt, t); kbTick(dt, t); if (!kbde || RIDE.k) dagTick(dt, t); if (!kbde) geceTick(dt, t); mpTick(dt, t, !!(vx || vz)); if (!kbde) { npcTick(dt, t); macTick(dt, t); } emotTick(dt, t, !!(vx || vz));
   if (Math.abs(me.position.x - SCH.cx) < 70 && Math.abs(me.position.z - SCH.cz) < 70) for (const k of SKIDS) { const u = k.userData.s; if (u.wait > 0) { u.wait -= dt; swing(k, 0); continue; }
@@ -3462,7 +3469,7 @@ function frame(now = 0) {
   renderer.setRenderTarget(rt); renderer.render(scene, cam);
   renderer.setRenderTarget(null); renderer.render(postScene, postCam); if (FLY.foto) fotoCek();
 }
-if (location.hostname === "localhost") window.__kt = { get TOK() { return TOK; }, TKM, HAVA, geceCevir, DN, setWeather, WX, YOL, YU, yuZemin, HAY, HY, EK, EKD, YR, KB, kbM, kbX, kalabayaGit, kasabayaDon, haritaGec, MC, demirG, demirMi, macNo, macOzet, atislar, macPanel,  GC, PAV, BRR, ic, derin, pMenu, bMenu, anaKonus, hesapOde, geceDur,  emote, emotBit, EM, EMO, cark, SD, sadeEkran, menu, say, bubs,  inis, kanat,  ICEV: () => [DAG.bx, DAG.bz], mpTick, DAG, DG, KZK, ZIP, TL2, zipP, tl2P, AYI, KECI, uyan, kartopu, KTP, ZT, GOL, GP, POI, ACT, TRM, BSK, UCR, mamaKoy, dagHiz, dagYak, pist, RUN, zt, KAR, HD, FLY, enterPlane, exitPlane, flyTick, takla, ucakFisek, ucakTaban, CATI, UCAK, scene, setNight, planeMsg, planeTick, bosYer, savTick, MOG, mogTick, mogKorna, itele, konYol, KON, KP, konTick, kpTick, konAt, onKop, kopY, bin, indir, fisek, RIDE, sut, hamsiTick, MODELS, exitCar, drive, blocked, groundY, zc, yolZ, H, people, SKIDS, cats, KOL, MERD, vehTick, hwTick, escortTick, place, renderer, cam, enterOda, exitOda, setFps, BMWV, DECK, VEH, NPCS, OBB, get me() { return me; }, police, ESC, others, teleportTo, CAR, audi, view, enterCar, keys, joy, ICE, get FPS() { return FPS; } };
+if (location.hostname === "localhost") window.__kt = { MOTOR, makamTus, SND, get TOK() { return TOK; }, TKM, HAVA, geceCevir, DN, setWeather, WX, YOL, YU, yuZemin, HAY, HY, EK, EKD, YR, KB, kbM, kbX, kalabayaGit, kasabayaDon, haritaGec, MC, demirG, demirMi, macNo, macOzet, atislar, macPanel,  GC, PAV, BRR, ic, derin, pMenu, bMenu, anaKonus, hesapOde, geceDur,  emote, emotBit, EM, EMO, cark, SD, sadeEkran, menu, say, bubs,  inis, kanat,  ICEV: () => [DAG.bx, DAG.bz], mpTick, DAG, DG, KZK, ZIP, TL2, zipP, tl2P, AYI, KECI, uyan, kartopu, KTP, ZT, GOL, GP, POI, ACT, TRM, BSK, UCR, mamaKoy, dagHiz, dagYak, pist, RUN, zt, KAR, HD, FLY, enterPlane, exitPlane, flyTick, takla, ucakFisek, ucakTaban, CATI, UCAK, scene, setNight, planeMsg, planeTick, bosYer, savTick, MOG, mogTick, mogKorna, itele, konYol, KON, KP, konTick, kpTick, konAt, onKop, kopY, bin, indir, fisek, RIDE, sut, hamsiTick, MODELS, exitCar, drive, blocked, groundY, zc, yolZ, H, people, SKIDS, cats, KOL, MERD, vehTick, hwTick, escortTick, place, renderer, cam, enterOda, exitOda, setFps, BMWV, DECK, VEH, NPCS, OBB, get me() { return me; }, police, ESC, others, teleportTo, CAR, audi, view, enterCar, keys, joy, ICE, get FPS() { return FPS; } };
 { const done = new Set();
   for (const f of [...people, ...kids, ...SKIDS, ...ballKids, ...NPCS.map((n) => n.fig)]) if (!done.has(f)) { done.add(f); bakeFig(f); }
   for (const c of [...cats, ...chickens, ...cows]) if (!done.has(c)) { done.add(c); bake(c, Object.values(c.userData.p || {})); }
