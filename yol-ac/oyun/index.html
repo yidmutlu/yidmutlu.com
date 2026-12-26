@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bir günlüğüne: meslekleri dene | yol aç</title>
+<meta name="description" content="Merak ettiğin mesleği seç, bir günlüğüne o ol. yol aç projesinin ücretsiz tarayıcı oyunu.">
+<meta name="theme-color" content="#1f2a66">
+<link rel="canonical" href="https://yidmutlu.com/yol-ac/oyun/">
+<link rel="icon" href="/favicon.ico?v=4" sizes="32x32">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="oyun.css?v=2">
+</head>
+<body>
+<header>
+  <a href="../#oyun">← yol aç</a>
+  <b id="ad">Bir günlüğüne</b>
+  <button id="cik" hidden>Şehre dön</button>
+</header>
+<main>
+  <h1 class="gizli">Bir günlüğüne: merak ettiğin mesleği dene</h1>
+  <div id="sahne">
+    <canvas id="cv" tabindex="0" aria-label="Oyun alanı"></canvas>
+    <div id="cubuk" hidden><i></i></div>
+    <div id="kart" hidden></div>
+  </div>
+  <div id="alt"><p id="soz" aria-live="polite"></p><div id="sec"></div></div>
+</main>
+<noscript>Oyun için JavaScript açık olmalı.</noscript>
+<script src="oyun.js?v=2"></script>
+</body>
+</html>
