@@ -80,7 +80,7 @@ const MESLEK={
   hik:'Uzay istasyonunun enerjisi kesildi, ekip seni bekliyor. Roketle çık, kabloları bağla, istasyonu kurtar.',nas:'Parçaya dokununca döner. Klavyede oklar ve boşluk.',
   ger:'Astronotlar uzaya çıkmadan önce yıllarca çalışır, onarımları su altında prova eder.',sor:['Uzaya çıkmayı','Bulmacayı çözmeyi','Ekibi kurtarmayı'],kur:astronot},
 };
-const YOLDA=['Bilim insanı','Mühendis','Yazılımcı','Avukat','Astronom','Eczacı','Veteriner','Gazeteci','Öğretmen','Psikolog','Ressam','Tasarımcı','Girişimci','Hemşire','Sporcu'];
+const YOLDA=['Bilim insanı','Mühendis','Yazılımcı','Avukat','Astronom','Eczacı','Veteriner','Gazeteci','Öğretmen','Psikolog','Ressam','Tasarımcı','Girişimci','Yönetmen','Hemşire','Sporcu'];
 
 function gir(id){const m=MESLEK[id];$('#ad').textContent=m.ad;simdi=id;$('#cik').hidden=false;ilerle(null);secenek([]);soyle('');
   sahne=m.kur(son=>bitir(id,son));sahne.bekle=true;
