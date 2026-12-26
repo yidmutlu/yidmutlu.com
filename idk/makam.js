@@ -44,32 +44,37 @@ export function makamKur(K) {
   return api;
 }
 
-// eskort: trafik polisi ve üç siyah araç. audi'nin geçtiği yolu tutar, her araç bu yolun üstünde kendi aralığında durur; bu yüzden her hızda yetişir.
+// eskort: trafik polisi ve iki siyah araç, aralıklı ve çapraz. audi'nin geçtiği yolu tutar, her araç bu yolun üstünde kendi aralığında durur; bu yüzden her hızda yetişir.
 // KR: { v: araç, b, l: geniş yolda geride ve yanda kaç birim, tek: dar yolda kaç birim geride, ev: [x, z, ry], yol: evden çıkış noktaları }
 export function eskortKur(K) {
-  const { audi, KR, H, iskele, dolu, genis, yaya, yer } = K, T = [], S = { spd: 0, x: audi.position.x, z: audi.position.z, w: 0 }, top = (o, a) => Math.atan2(Math.sin(a - o), Math.cos(a - o)), AX = Math.abs;
-  for (const k of KR) Object.assign(k, { on: false, e: null, adim: -1, ara: 0, don: null });
+  const { audi, KR, H, iskele, dolu, genis, yaya, yer } = K, T = [], S = { spd: 0, x: audi.position.x, z: audi.position.z }, top = (o, a) => Math.atan2(Math.sin(a - o), Math.cos(a - o)), AX = Math.abs;
+  for (const k of KR) Object.assign(k, { on: false, e: null, adim: -1, ara: 0, don: null, w: 0 });
   // yolun üstünde, audi'den b birim geride: [x, z, yön x, yön z]
   function ornek(b) { let a = [audi.position.x, audi.position.z]; for (let i = T.length - 1; i >= 0; i--) { const q = T[i], d = Math.hypot(a[0] - q[0], a[1] - q[1]); if (d > 1e-4) { if (b <= d) { const m = b / d; return [a[0] + (q[0] - a[0]) * m, a[1] + (q[1] - a[1]) * m, (a[0] - q[0]) / d, (a[1] - q[1]) / d]; } b -= d; } a = q; } return null; }
   function oturt(k, dt, ry, hiz) { const g = k.v.g, P = g.position, y = (x, z) => Math.max(0, H(x, z)) + (iskele(x, z) ? .4 : 0); g.rotation.y += top(g.rotation.y, ry) * Math.min(1, dt * hiz); const c = Math.cos(g.rotation.y), s = -Math.sin(g.rotation.y), f = y(P.x + c * 2.4, P.z + s * 2.4), r = y(P.x - c * 2.4, P.z - s * 2.4); P.y = Math.max(y(P.x, P.z), (f + r) / 2); g.rotation.x = 0; g.rotation.z = Math.atan2(f - r, 4.8); }
-  function git(k, dt, x, z, hiz) { const P = k.v.g.position, dx = x - P.x, dz = z - P.z, d = Math.hypot(dx, dz), m = Math.min(d, hiz * dt); if (d > .01) { P.x += dx / d * m; P.z += dz / d * m; oturt(k, dt, d > .6 ? Math.atan2(-dz, dx) : k.v.g.rotation.y, 9); } return d - m < .4; }
+  // öndeki sıradaki araca çok yaklaşacaksa bekler (en çok 2,5 sn), birbirlerine girmezler
+  function yakin(k, dt, nx, nz) { const P = k.v.g.position; for (const o of KR) { if (o === k) break; if (!o.on || dolu(o.v)) continue; const q = o.v.g.position, d = Math.hypot(nx - q.x, nz - q.z); if (d < 9.5 && d < Math.hypot(P.x - q.x, P.z - q.z) - 1e-4 && (k.dur = (k.dur || 0) + dt) < 2.5) return true; } k.dur = Math.max(0, (k.dur || 0) - dt * .5); return false; }
+  function git(k, dt, x, z, hiz, yon) { const P = k.v.g.position, dx = x - P.x, dz = z - P.z, d = Math.hypot(dx, dz), m = Math.min(d, hiz * dt); if (d > .01) { if (yakin(k, dt, P.x + dx / d * m, P.z + dz / d * m)) return false; P.x += dx / d * m; P.z += dz / d * m; oturt(k, dt, yon !== undefined ? yon : d > .6 ? Math.atan2(-dz, dx) : k.v.g.rotation.y, 9); } return d - m < .4; }
   return { T, S, KR,
     // araba çağrılınca: sığan araç arkada bekler, sığmayan yola çıkınca yetişir
     cagir(bos) { T.length = 0; S.x = audi.position.x; S.z = audi.position.z; const ry = audi.rotation.y, c = Math.cos(ry), s = -Math.sin(ry); for (const k of KR) { if (dolu(k.v)) continue; k.on = true; k.e = null; k.adim = -1; k.don = null; for (const [b, l] of [[k.tek, 0], [k.b, k.l], [k.b, -k.l]]) { const x = S.x - c * b - s * l, z = S.z - s * b + c * l; if (bos(k.v, x, z, ry)) { k.v.g.position.set(x, 0, z); k.v.g.rotation.y = ry; k.v.target = null; oturt(k, 1, ry, 1); break; } } } },
     tick(dt) {
       const A = audi.position, dx = A.x - S.x, dz = A.z - S.z, mv = Math.hypot(dx, dz), ry = audi.rotation.y, fx = Math.cos(ry), fz = -Math.sin(ry); S.x = A.x; S.z = A.z; S.spd += (Math.min(160, mv / Math.max(dt, .001)) - S.spd) * Math.min(1, dt * 6); if (mv > 45) { T.length = 0; S.spd = 0; }
       const park = yer(A.x, A.z); if (park) T.length = 0; else { if (dx * fx + dz * fz < -1e-4) while (T.length > 1 && (T[T.length - 1][0] - A.x) * fx + (T[T.length - 1][1] - A.z) * fz > 0) T.pop(); const L = T[T.length - 1]; if (!L || Math.hypot(A.x - L[0], A.z - L[1]) > .6) T.push([A.x, A.z]); if (T.length > 170) T.shift(); }
-      S.w += ((genis(A.x, A.z) ? 1 : 0) - S.w) * Math.min(1, dt * 1.6);
+      const gen = genis(A.x, A.z);
       for (const k of KR) { const v = k.v, P = v.g.position; if (dolu(v)) { k.e = null; k.adim = -1; k.don = null; k.on = true; continue; }
-        if (park) { k.e = null; k.adim = -1; if (!k.on) continue; v.target = null; if (!k.don) k.don = [...(P.z > -8 && k.yol ? [...k.yol].reverse() : []), k.ev]; const h = k.don[0]; if (git(k, dt, h[0], h[1], 24)) { if (k.don.length > 1) k.don.shift(); else { v.g.rotation.y += top(v.g.rotation.y, k.ev[2]) * Math.min(1, dt * 4); if (AX(top(v.g.rotation.y, k.ev[2])) < .01) { k.on = false; k.don = null; } } } continue; }
+        if (park) { k.e = null; k.adim = -1; if (!k.on) continue; v.target = null; if (!k.don) { k.bek = KR.indexOf(k) * 1.4; k.don = [...(P.z > -8 && k.yol ? [...k.yol].reverse() : []), k.ev]; } if (k.bek > 0) { k.bek -= dt; continue; } const h = k.don[0]; if (k.don.length > 1 ? git(k, dt, h[0], h[1], 24) : git(k, dt, h[0], h[1], 9, k.ev[2])) {   // yerine geri geri girer
+          if (k.don.length > 1) k.don.shift(); else { v.g.rotation.y += top(v.g.rotation.y, k.ev[2]) * Math.min(1, dt * 4); if (AX(top(v.g.rotation.y, k.ev[2])) < .01) { k.on = false; k.don = null; } } } continue; }
         k.don = null; k.ara += (Math.min(2.5, S.spd * .03) - k.ara) * Math.min(1, dt * 1.8);   // hızlanınca aralık açılır, yavaşlayınca kapanır
-        const w = S.w, n = ornek(k.tek + (k.b - k.tek) * w + k.ara); if (!n) { k.e = null; continue; }   // audi daha yeni kalktı: bekler
+        const n0 = ornek(k.tek + k.ara), duz = gen && n0 && genis(n0[0], n0[1]) && AX(n0[2]) > .97 && AX(fx) > .97 && n0[2] * fx > 0; k.w += ((duz ? 1 : 0) - k.w) * Math.min(1, dt * (duz ? 1.2 : 5));   // yalnız düz ve geniş yolda çapraz, dönüşte tek sıra
+        const w = k.w, n = ornek(k.tek + (k.b - k.tek) * w + k.ara); if (!n) { k.e = null; continue; }   // audi daha yeni kalktı: bekler
         v.target = null;
-        if (!k.on) { k.on = true; k.adim = k.yol && Math.hypot(P.x - k.ev[0], P.z - k.ev[1]) < 12 ? 0 : -1; }
+        if (!k.on) { k.on = true; k.adim = k.yol && Math.hypot(P.x - k.ev[0], P.z - k.ev[1]) < 12 ? 0 : -1; k.bek = KR.indexOf(k) * .7; }
+        if (k.bek > 0) { k.bek -= dt; k.e = null; continue; }   // sırayla çıkarlar
         if (k.adim >= 0) { const h = k.yol[k.adim]; if (git(k, dt, h[0], h[1], 34 + S.spd * .3) && ++k.adim >= k.yol.length) k.adim = -1; k.e = null; continue; }
-        let x = n[0] - n[3] * k.l * w, z = n[1] + n[2] * k.l * w; if (w > .5) z = A.z < 30.5 ? Math.min(27.8, Math.max(14.2, z)) : Math.max(33.2, Math.min(46.8, z));
+        let x = n[0] - n[3] * k.l * w, z = n[1] + n[2] * k.l * w; if (gen) z += ((n[1] < 30.5 ? Math.min(27.8, Math.max(14.2, z)) : Math.max(33.2, Math.min(46.8, z))) - z) * w;
         if (!k.e) k.e = [P.x - x, P.z - z]; let u = Math.hypot(k.e[0], k.e[1]); if (u > 190) { k.e = [T[0][0] - x, T[0][1] - z]; u = Math.hypot(k.e[0], k.e[1]); }
         if (u > 2 && S.spd < 9 && yaya(P.x + Math.cos(v.g.rotation.y) * 4, P.z - Math.sin(v.g.rotation.y) * 4)) { k.e = null; continue; }   // yolda biri varsa bekler
-        if (u > .01) { const m = Math.max(0, u - (20 + u * .9) * dt) / u; k.e[0] *= m; k.e[1] *= m; } const ox = P.x, oz = P.z; P.x = x + k.e[0]; P.z = z + k.e[1]; const gx = P.x - ox, gz = P.z - oz; oturt(k, dt, u > 3 && Math.hypot(gx, gz) > dt * 2 ? Math.atan2(-gz, gx) : Math.atan2(-n[3], n[2]), 10); }
+        if (u > .01) { const m = Math.max(0, u - (20 + u * .9) * dt) / u, ex = k.e[0] * m, ez = k.e[1] * m; if (u > 1.5 && yakin(k, dt, x + ex, z + ez)) { k.e = null; continue; } k.e = [ex, ez]; } const ox = P.x, oz = P.z; P.x = x + k.e[0]; P.z = z + k.e[1]; const gx = P.x - ox, gz = P.z - oz; oturt(k, dt, u > 3 && Math.hypot(gx, gz) > dt * 2 ? Math.atan2(-gz, gx) : Math.atan2(-n[3], n[2]), 10); }
       for (const k of KR) if (k.cakar) k.cakar.visible = k.on; } };
 }
