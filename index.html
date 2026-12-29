@@ -83,7 +83,7 @@
 <script>(function(d){d.classList.add('js');var t;try{t=sessionStorage.getItem('ym-theme')}catch(e){}d.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');var on;try{if(/[?&]hareket/.test(location.search))localStorage.setItem('ym-motion','on');on=localStorage.getItem('ym-motion')==='on'}catch(e){}if(!on&&matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('az');try{var n=performance.getEntriesByType('navigation')[0];if(document.referrer.indexOf(location.origin+'/')===0&&!(n&&n.type==='reload'))d.classList.add('sade')}catch(e){}setTimeout(function(){var f=document.querySelector('.far');if(f)f.classList.add('basla')},2500)})(document.documentElement)</script>
 <link rel="preload" href="/fonts/intertight.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/intertight-tr.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:"Inter Tight";font-weight:400 600;font-display:swap;src:url(/fonts/intertight.woff2) format("woff2")}@font-face{font-family:"Inter Tight";font-weight:400 600;font-display:swap;src:url(/fonts/intertight-tr.woff2) format("woff2");unicode-range:U+011E-011F,U+0130-0131,U+015E-015F,U+20BA}</style>
 <style>
-:root { --bg: #fff; --ink: #111; --soft: #6b6b6b; --rule: #e4e4e4; --pad: clamp(20px, 3vw, 48px); --gap: clamp(88px, 10.500vw, 168px); --ease: cubic-bezier(.2,.8,.2,1); color-scheme: light; }
+:root { --bg: #fff; --ink: #111; --soft: #6b6b6b; --rule: #e4e4e4; --pad: clamp(20px, 3vw, 48px); --gap: clamp(60px, 6.4vw, 104px); --mid: clamp(19px, 1.6vw, 24px); --ease: cubic-bezier(.2,.8,.2,1); color-scheme: light; }
 [data-theme=dark] { --bg: #1a1a1a; --ink: #f3f3f3; --soft: #a0a0a0; --rule: #343434; color-scheme: dark; }
 * { box-sizing: border-box; margin: 0; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
@@ -104,7 +104,7 @@ h2 { font-size: clamp(30px, 3.7vw, 58px); font-weight: 500; letter-spacing: -.03
 /* img gerçek siyah beyaz dosya (Google onu göstersin), renkli hali üzerine gelince açılır */
 .shot::before { content: ""; position: absolute; inset: 0; background: 62% 40% / cover no-repeat; opacity: 0; transition: opacity .6s; } .shot:hover::before { background-image: url(/images/portre-renkli.jpg); opacity: 1; }
 @media (hover: hover) and (min-width: 761px) { .shot::before { background-image: url(/images/portre-renkli.jpg); } }
-.intro { position: absolute; left: var(--pad); bottom: 0; width: min(33vw, 460px); font-size: clamp(18px, 1.600vw, 24px); line-height: 1.38; letter-spacing: -.012em; }
+.intro { position: absolute; left: var(--pad); bottom: 0; width: min(33vw, 460px); font-size: var(--mid); line-height: 1.34; letter-spacing: -.015em; }
 /* açılış: isim ve fotoğrafın üstünden gece farı geçer (.far, yalnız css, tek katman kayar). site içinden dönünce html.sade: eski giriş */
 .sade .hero h1 span { animation: rise 1s var(--ease) both; } .sade .hero h1 span + span { animation-delay: .09s; } @keyframes rise { from { transform: translateY(.35em); opacity: 0; } }
 .hero h1.jp span { opacity: 0; } .hero h1 svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: currentColor; }
@@ -114,9 +114,9 @@ h2 { font-size: clamp(30px, 3.7vw, 58px); font-weight: 500; letter-spacing: -.03
 .js .intro { animation: rise .7s var(--ease) .15s both; }
 
 /* söz: aşağı indikçe kelimeler koyulaşır */
-.say { padding: var(--gap) var(--pad) 0; } .say .lead { max-width: 24em; font-size: clamp(27px, 3.700vw, 58px); font-weight: 500; line-height: 1.140; letter-spacing: -.038em; }
+.say { padding: var(--gap) var(--pad) 0; } .say .lead { max-width: 24em; font-size: clamp(30px, 3.7vw, 58px); font-weight: 500; line-height: 1.140; letter-spacing: -.038em; }
 @supports (animation-timeline: view()) { .js .lead i { animation: ink linear both; animation-timeline: view(); animation-range: cover 12% cover 38%; } } .lead i { font-style: normal; } @keyframes ink { from { opacity: .16; } }
-.say .two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px clamp(32px, 5vw, 80px); margin-top: clamp(40px, 5vw, 80px); max-width: 1120px; }
+.say .two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px clamp(32px, 5vw, 80px); margin-top: clamp(20px, 2.2vw, 36px); max-width: 1120px; font-size: var(--mid); line-height: 1.34; letter-spacing: -.015em; }
 
 /* yol aç */
 .project { scroll-margin-top: 80px; } .yol { margin: var(--gap) var(--pad) 0; background: #0b1030; color: #fff; border-radius: 14px; overflow: hidden; } .yt { display: block; background: #141b47; color: inherit; text-decoration: none; text-align: center; }
@@ -132,7 +132,9 @@ h2 { font-size: clamp(30px, 3.7vw, 58px); font-weight: 500; letter-spacing: -.03
 /* imza şeridi: yol aç, hangi bursun projesi (2026-12-24, Yiğit 6 örnekten seçti) */
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 22px clamp(24px, 3.500vw, 56px); background: #0b1030; color: #fff; } .bar h2 { font-size: clamp(19px, 1.700vw, 26px); letter-spacing: -.025em; line-height: 1.2; }
 /* yol aç başlığı kartın üstünde, telefon ve masaüstünde aynı sıra (29 Aralık 2026) */
-.ust { display: grid; gap: 16px; padding: var(--gap) var(--pad) 0; } .ust p { max-width: 38em; } @media (min-width: 761px) { .ust { gap: 18px; } .ust p { font-size: clamp(18px, 1.6vw, 24px); line-height: 1.38; letter-spacing: -.012em; } } .yol { margin-top: clamp(24px, 3vw, 44px); } .bar h2 a { color: inherit; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.ust { padding: var(--gap) var(--pad) 0; } .ust h2 { max-width: 30em; font-size: clamp(25px, 3.05vw, 54px); line-height: 1.14; } @media (max-width: 760px) { .ust h2 { line-height: 1.18; letter-spacing: -.03em; } }
+.ya { --f: #ffd08a; color: var(--ink); text-decoration: none; white-space: nowrap; padding: 0 .07em; margin-left: -.01em; border-radius: .08em; background: linear-gradient(var(--f), var(--f)) 0 78% / 100% .42em no-repeat; } [data-theme=dark] .ya { --f: #a8561c; }
+.yol { margin-top: clamp(24px, 3vw, 44px); } .bar h2 a { color: inherit; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 .org { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; } .org a { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; } .org a:hover span { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; } .org img { width: auto; } .org .yga img { height: 16px; } .org .ssv img { height: 24px; }
 .now::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #4f8a5f; margin-right: 8px; vertical-align: .1em; }
 
@@ -152,14 +154,14 @@ h2 { font-size: clamp(30px, 3.7vw, 58px); font-weight: 500; letter-spacing: -.03
 
 /* düşüşler */
 
-.facts { padding: var(--gap) var(--pad) 0; } .facts dl { display: grid; grid-template-columns: 1fr 1fr; gap: 32px clamp(32px, 5vw, 80px); } .facts dt { color: var(--soft); } .facts dd { margin: 4px 0 0; font-size: clamp(20px, 1.900vw, 29px); line-height: 1.200; letter-spacing: -.025em; }
+.facts { padding: var(--gap) var(--pad) 0; } .facts dl { display: grid; grid-template-columns: 1fr 1fr; gap: 32px clamp(32px, 5vw, 80px); } .facts dt { color: var(--soft); } .facts dd { margin: 4px 0 0; font-size: var(--mid); line-height: 1.34; letter-spacing: -.015em; }
 
 /* japonca afiş: masaüstünde siyaset cümlesinin yanında, telefonda en altta */
 .ky { height: auto; cursor: pointer; }
 /* istasyon tabelası animasyonu afis.js içinde; başlayana kadar harfler görünmez */
 .js .ky:not(.in) path { opacity: 0; } .still .ky path { opacity: 1 !important; }
-@media (min-width: 761px) { .say { display: grid; grid-template-columns: minmax(0, 1fr) clamp(230px, 31vw, 600px); column-gap: clamp(32px, 6vw, 110px); align-items: start; } .say .lead, .say .two { grid-column: 1; } .say .lead { max-width: 13em; } .say .two { display: block; max-width: 32em; } .say .ky { grid-column: 2; grid-row: 1 / 3; width: 100%; } }
-@media (max-width: 760px) { .say { display: flex; flex-direction: column; } .say .ky { order: 1; width: 57%; margin-top: 56px; } .say .two { order: 2; margin-top: 56px; } }
+@media (min-width: 761px) { .say { display: grid; grid-template-columns: minmax(0, 1fr) clamp(200px, 23vw, 440px); grid-template-rows: auto 1fr; column-gap: clamp(32px, 6vw, 110px); align-items: start; } .say .lead, .say .two { grid-column: 1; } .say .lead { max-width: 13em; } .say .two { display: block; max-width: 26em; } .say .ky { grid-column: 2; grid-row: 1 / 3; width: 100%; } }
+@media (max-width: 760px) { .say { display: flex; flex-direction: column; } .say .ky { order: 1; width: 57%; margin-top: 36px; } .say .two { order: 2; margin-top: 32px; } }
 .bye { padding: var(--gap) var(--pad) 28px; } .bye .mail { text-decoration: none; display: block; width: max-content; max-width: 100%; margin: 14px 0 0 -.04em; font-size: clamp(30px, 8vw, 150px); font-weight: 500; line-height: 1.100; letter-spacing: -.06em; text-align: left; } .mail span { background: linear-gradient(currentColor, currentColor) 0 94%/0 .035em no-repeat; transition: background-size .7s var(--ease); } .mail:hover span { background-size: 100% .035em; }
 .bye footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; margin-top: clamp(48px, 6vw, 96px); } .bye footer nav { display: flex; flex-wrap: wrap; gap: 8px 22px; } .bye footer a { text-decoration: none; } .bye footer a:hover { text-decoration: underline; }
 /* my essays: küçük, en sağda. dar ekranda © satırının sağında */
@@ -169,7 +171,7 @@ h2 { font-size: clamp(30px, 3.7vw, 58px); font-weight: 500; letter-spacing: -.03
 
 
 @media (max-width: 760px) {
-  .hero { padding-top: 22px; } .shot { width: 100%; margin-top: -2.9vw; aspect-ratio: 1.05; } .intro { position: static; width: auto; margin-top: 22px; font-size: 19px; }
+  .hero { padding-top: 22px; } .shot { width: 100%; margin-top: -2.9vw; aspect-ratio: 1.05; } .intro { position: static; width: auto; margin-top: 22px; }
   .say .two, .facts dl { grid-template-columns: minmax(0, 1fr); } 
 }
 /* hareketi azalt ayarı açıksa html.az olur (head'deki betik). Yiğit: animasyonlar o cihazda da görünsün. Yalnız büyük kaymalar yumuşar: bölümler kaymadan belirir, tema dairesi ve yumuşak kaydırma yok */
@@ -262,9 +264,9 @@ html.still { scroll-behavior: auto; } .still .cat *, .still .read { animation: n
   </section>
 
   <section class="project" id="achievements">
-    <div class="ust"><h2>working on equal access to education</h2><p>i'm building yol aç for children in disadvantaged regions of türkiye. they find out what they enjoy, try jobs in a game and get answers from people who do those jobs.</p></div>
+    <div class="ust"><h2>working on equal access to education for children in disadvantaged regions of türkiye. <span class="soft">in <a class="ya" href="/yol-ac/">yol aç</a>, they find out what they enjoy, try jobs in a game and get answers from people who do those jobs.</span></h2></div>
     <div class="yol"><a id="yol-ac" class="yt" href="/yol-ac/" lang="tr"><div><b><svg class="lg" viewBox="0 0 32 32" aria-hidden="true"><g><circle cx="21.5" cy="9.5" r="4.6" fill="#f3e8cf"/><path d="M2 16Q16 13.2 30 16" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M13 31.5l6-16.6h1.2L24 31.5z" fill="#fff" opacity=".32"/><rect x="5.4" y="23.8" width="2.6" height="4.2" rx="1.1" fill="#fff" opacity=".55"/><circle cx="9.7" cy="20.9" r="2.7" fill="#fff"/><path d="M7.5 29.6v-3.9a2.2 2.2 0 014.4 0v3.9z" fill="#fff"/><path d="M8.7 29.4v1.9M10.7 29.4v1.9" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/></g></svg>yol aç</b><strong>İkisinin de <span>adı Elif.</span></strong><p>Aynı gün doğdular. Biri şehirde, <span>diğeri bir köyde.</span></p><em>yol aç sitesine git <small>3 dakika, anonim</small></em></div><picture><source media="(max-width: 900px)" srcset="/images/yol-sis-dar.svg" width="700" height="440"><img src="/images/yol-sis.svg" alt="" width="1800" height="477" loading="lazy" decoding="async"></picture></a>
-      <div class="bar"><h2>my project for children in disadvantaged regions, developed in a <a href="https://bilimgonullusussv.yga.org.tr/" target="_blank" rel="noopener noreferrer">programme</a> by</h2><p class="org"><a class="yga" href="https://yga.org.tr/" target="_blank" rel="noopener noreferrer"><img src="/images/yga-white.png" alt="yga" width="47" height="16"></a><span>×</span><a class="ssv" href="https://www.instagram.com/sanisenervakfi/" target="_blank" rel="noopener noreferrer"><img src="/images/ssv-bird.png" alt="" width="36" height="24"><span>sani şener vakfı</span></a></p></div></div>
+      <div class="bar"><h2>my project, developed in a <a href="https://bilimgonullusussv.yga.org.tr/" target="_blank" rel="noopener noreferrer">programme</a> by</h2><p class="org"><a class="yga" href="https://yga.org.tr/" target="_blank" rel="noopener noreferrer"><img src="/images/yga-white-kucuk.webp" loading="lazy" decoding="async" alt="yga" width="47" height="16"></a><span>×</span><a class="ssv" href="https://www.instagram.com/sanisenervakfi/" target="_blank" rel="noopener noreferrer"><img src="/images/ssv-bird-kucuk.webp" loading="lazy" decoding="async" alt="" width="36" height="24"><span>sani şener vakfı</span></a></p></div></div>
     
   </section>
 
