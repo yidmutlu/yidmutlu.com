@@ -449,7 +449,7 @@ h2{font-weight:800;font-size:clamp(34px,7.4vw,72px);line-height:1.03;letter-spac
   </div>
   <footer>
     <div>yol aç is a student project by Yiğit Mutlu, developed as part of the Vicdanlı Bilim Gönüllüsü (Conscientious Science Volunteers) Programme, run jointly by the Sani Şener Foundation and YGA. It does not reflect the official views of either organisation. The story of the two Elifs is fictional and was written to illustrate social patterns observed in Türkiye; the figures are from TÜİK and BETAM.</div>
-    <div>© 2027 Yiğit Mutlu · <a href="https://yidmutlu.com">yidmutlu.com</a> · <a href="mailto:contact@yidmutlu.com">contact@yidmutlu.com</a> · <a href="../" hreflang="tr">Türkçe</a></div>
+    <div>© <span class="yil">2027</span> Yiğit Mutlu · <a href="https://yidmutlu.com">yidmutlu.com</a> · <a href="mailto:contact@yidmutlu.com">contact@yidmutlu.com</a> · <a href="../" hreflang="tr">Türkçe</a></div>
   </footer>
 </div>
 
@@ -588,5 +588,5 @@ window.ANKET_END=async(rec,el)=>{
   new IntersectionObserver(es=>{ a=es[0].isIntersecting; up(); }).observe($('#hcta'));
   new IntersectionObserver(es=>{ b=es[0].isIntersecting; up(); }).observe($('.final')); })();
 </script>
-</body>
+<script>(function(){var y=Math.max(2027,new Date().getFullYear()),s=document.querySelectorAll(".yil"),i=0;for(;i<s.length;i++)s[i].textContent=y})()</script></body>
 </html>

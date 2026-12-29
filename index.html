@@ -119,12 +119,16 @@ h2 { font-size: clamp(30px, 3.7vw, 58px); font-weight: 500; letter-spacing: -.03
 .say .two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px clamp(32px, 5vw, 80px); margin-top: clamp(40px, 5vw, 80px); max-width: 1120px; }
 
 /* yol aç */
-.project { scroll-margin-top: 80px; } .yol { --navy: #1f2a66; margin: var(--gap) var(--pad) 0; background: #f4f1ea; color: var(--navy); border-radius: 14px; overflow: hidden; } .yt { display: grid; grid-template-columns: 5fr 7fr; align-items: end; color: inherit; text-decoration: none; }
-.yt div { padding: clamp(24px, 3.500vw, 56px); padding-right: 0; } .yt b { font-weight: 600; font-size: 19px; letter-spacing: -.02em; } .yt strong { display: block; font-weight: 600; font-size: clamp(36px, 4.800vw, 76px); line-height: .98; letter-spacing: -.055em; margin: clamp(24px, 5vw, 80px) 0 14px; } .yt p { color: #454659; max-width: 26ch; }
-.yt em { display: inline-block; font-style: normal; font-weight: 500; margin-top: 24px; padding: 12px 20px; border-radius: 99px; background: var(--navy); color: #fff; transition: transform .4s var(--ease); } .yt:hover em { transform: translateX(6px); } .yt em small { font-size: 14px; opacity: .8; margin-left: 6px; }
-.yol .roads { width: 100%; height: auto; transform-origin: 50% 100%; transition: transform 1s var(--ease); } .yt:hover .roads { transform: scale(1.035); }
+.project { scroll-margin-top: 80px; } .yol { margin: var(--gap) var(--pad) 0; background: #1c2660; color: #fff; border-radius: 14px; overflow: hidden; } .yt { display: block; color: inherit; text-decoration: none; text-align: center; }
+/* gece sahnesi (29 Aralık 2026, Yiğit seçti): iki resim images/yol-gece*.svg, üreten _arsiv/yolac-kart/yap6.js */
+.yt div { position: relative; z-index: 1; padding: clamp(26px, 3.600vw, 60px) clamp(20px, 3.500vw, 56px) 0; } .yt b { font-weight: 600; font-size: 19px; letter-spacing: -.02em; } .yt strong { display: block; font-weight: 600; font-size: clamp(48px, 8vw, 146px); line-height: .96; letter-spacing: -.055em; margin: clamp(14px, 1.600vw, 26px) 0 clamp(14px, 1.400vw, 22px); } .yt span { white-space: nowrap; } .yt p { font-size: clamp(18px, 1.500vw, 23px); line-height: 1.35; letter-spacing: -.012em; color: #d5d9ee; }
+.yt em { display: inline-block; font-style: normal; font-weight: 500; margin-top: 22px; padding: 12px 20px; border-radius: 99px; background: #fff; color: #1f2a66; transition: transform .4s var(--ease); } .yt:hover em { transform: translateX(6px); } .yt em small { font-size: 14px; opacity: .8; margin-left: 6px; }
+.yt img { width: 100%; height: auto; margin-top: -3%; }
+/* geniş ekranda kart eski krem kartın ölçüsünde (alçak ve geniş): yazı sahnenin üstünde, şehirle köyün arasında durur */
+@media (min-width: 1281px) { .yt { position: relative; } .yt img { margin: 0; } .yt div { position: absolute; inset: 0 0 auto; padding-top: 1.700vw; } .yt strong { font-size: 5.300vw; margin: .5vw 0 .55vw; } .yt b { font-size: clamp(16px, 1.100vw, 26px); } .yt p { font-size: clamp(16px, 1.150vw, 28px); } .yt em { margin-top: .85vw; padding: clamp(8px, .6vw, 14px) 20px; } }
+@media (min-width: 1281px) and (max-width: 1560px) { .yt em { padding: 5px 16px; font-size: 15px; } .yt em small { font-size: 13px; } }
 /* imza şeridi: yol aç, hangi bursun projesi (2026-12-24, Yiğit 6 örnekten seçti) */
-.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 22px clamp(24px, 3.500vw, 56px); background: var(--navy); color: #fff; } .bar h2 { font-size: clamp(19px, 1.700vw, 26px); letter-spacing: -.025em; line-height: 1.2; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 22px clamp(24px, 3.500vw, 56px); background: #10163a; color: #fff; } .bar h2 { font-size: clamp(19px, 1.700vw, 26px); letter-spacing: -.025em; line-height: 1.2; }
 .un { display: grid; grid-template-columns: 1fr 1fr; gap: 18px clamp(32px, 5vw, 80px); max-width: 1120px; padding: 28px var(--pad) 0; } .un .st { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 18px; }
 .org { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; } .org a { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; } .org a:hover span { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; } .org img { width: auto; } .org .yga img { height: 16px; } .org .ssv img { height: 24px; }
 .now::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #4f8a5f; margin-right: 8px; vertical-align: .1em; }
@@ -163,7 +167,7 @@ h2 { font-size: clamp(30px, 3.7vw, 58px); font-weight: 500; letter-spacing: -.03
 
 @media (max-width: 760px) {
   .hero { padding-top: 22px; } .shot { width: 100%; margin-top: -2.9vw; aspect-ratio: 1.05; } .intro { position: static; width: auto; margin-top: 22px; font-size: 19px; }
-  .say .two, .yt, .un, .facts dl { grid-template-columns: minmax(0, 1fr); } .yt div { padding-inline: 16px; padding-bottom: 6px; }
+  .say .two, .un, .facts dl { grid-template-columns: minmax(0, 1fr); } .yt img { width: 112%; max-width: none; margin: 4px 0 0 -6%; }
 }
 /* hareketi azalt ayarı açıksa html.az olur (head'deki betik). Yiğit: animasyonlar o cihazda da görünsün. Yalnız büyük kaymalar yumuşar: bölümler kaymadan belirir, tema dairesi ve yumuşak kaydırma yok */
 html.az { scroll-behavior: auto; } .az .up { transform: none; }
@@ -255,19 +259,7 @@ html.still { scroll-behavior: auto; } .still .cat *, .still .read { animation: n
   </section>
 
   <section class="project up" id="achievements">
-    <div class="yol"><a id="yol-ac" class="yt" href="/yol-ac/" lang="tr"><div><b>yol aç</b><strong>İkisinin de adı Elif.</strong><p>Aynı gün doğdular. Biri şehirde, diğeri bir köyde.</p><em>yol aç sitesine git <small>3 dakika, anonim</small></em></div><svg class="roads" viewBox="0 0 400 118" aria-hidden="true" fill="none" stroke-linejoin="round" stroke-linecap="round">
-            <circle cx="287" cy="39" r="16" fill="#e7a182"/>
-            <path d="M0 72Q70 54 138 69T254 57Q283 35 304 44T400 35V118H0Z" fill="#e5e6ec"/>
-            <path d="M162 77Q222 64 259 71T330 60 400 45V118H0V82Z" fill="#f1d9cd"/>
-            <g fill="#26316a"><path d="M0 72V32h16v26h7V43h13V21h22v32h6V39h13v18h6V33h20v36l22 2v4z"/><path d="M46 23V10m44 25v-7" stroke="#26316a" stroke-width="2"/></g>
-            <path d="M6 40h4m-4 8h4m32-19h3m5 0h2m-10 7h3m5 0h2m-10 7h3m5 0h2m37-1h3m4 0h1m-8 7h3m4 0h1m-28-2h2" stroke="#f9f8f3" stroke-width="3" stroke-linecap="butt"/>
-            <path d="M0 66Q64 54 133 73T265 81Q343 51 400 63V118H0Z" fill="#f4f1ea"/>
-            <g fill="#ad4728"><path d="M301 65V55l12-9 12 9v8m22-2V47l15-11 14 11v13"/><path d="M337 62v-8m-5 0q5-44 10 0zM382 61v-9m-4 0q5-34 9 0z" stroke="#ad4728" stroke-width="2"/></g>
-            <path d="M311 65v-7m48 4v-9m7-3h3" stroke="#f4f1ea" stroke-width="4"/>
-            <path d="M0 68q49-15 120 3t85 53h-23Q179 99 112 78T0 68Z" fill="#1f2a66"/>
-            <path d="M400 63q-58-13-126 9t-79 52h24q0-29 69-50t112-11Z" fill="#b4532f"/>
-            <g fill="#1f2a66"><circle cx="152" cy="65" r="5"/><path d="M146 80v-5a6 6 0 0112 0v5z"/><path d="M150 78v7m5-7v9" stroke="#1f2a66" stroke-width="3"/></g>
-            <g fill="#b4532f"><circle cx="245" cy="65" r="5"/><path d="M239 80v-5a6 6 0 0112 0v5z"/><path d="M243 78v9m5-9v7" stroke="#b4532f" stroke-width="3"/></g></svg></a>
+    <div class="yol"><a id="yol-ac" class="yt" href="/yol-ac/" lang="tr"><div><b>yol aç</b><strong>İkisinin de <span>adı Elif.</span></strong><p>Aynı gün doğdular. Biri şehirde, <span>diğeri bir köyde.</span></p><em>yol aç sitesine git <small>3 dakika, anonim</small></em></div><picture><source media="(max-width: 760px)" srcset="/images/yol-gece-dar.svg?v=3" width="700" height="440"><img src="/images/yol-gece.svg?v=3" alt="" width="1800" height="477" loading="lazy" decoding="async"></picture></a>
       <div class="bar"><h2>my project for children in disadvantaged regions, developed in a programme by</h2><p class="org"><a class="yga" href="https://yga.org.tr/" target="_blank" rel="noopener noreferrer"><img src="/images/yga-white.png" alt="yga" width="47" height="16"></a><span>×</span><a class="ssv" href="https://www.instagram.com/sanisenervakfi/" target="_blank" rel="noopener noreferrer"><img src="/images/ssv-bird.png" alt="" width="36" height="24"><span>sani şener vakfı</span></a></p></div></div>
     <div class="un"><p>working on equal access to education for children in disadvantaged regions of türkiye, and building a programme where they find out what they enjoy, try jobs in a game and get answers from people who do those jobs.</p><div><p>i built yol aç, a small site about unequal access to education in disadvantaged regions of türkiye, and it asks adults about their own childhood.</p><p class="st"><span class="now soft">working on it</span><a href="https://bilimgonullusussv.yga.org.tr/" target="_blank" rel="noopener noreferrer">about the programme</a></p></div></div>
   </section>
@@ -283,7 +275,7 @@ html.still { scroll-behavior: auto; } .still .cat *, .still .read { animation: n
 
 </main>
 <section class="bye"><p class="soft">don't hesitate to connect</p><a class="mail" href="mailto:contact@yidmutlu.com"><span>contact@yidmutlu.com</span></a>
-  <footer><nav aria-label="social"><a href="https://www.linkedin.com/in/yigitmutlu/" target="_blank" rel="noopener noreferrer">linkedin</a><a href="https://www.instagram.com/yidmutlu/" target="_blank" rel="noopener noreferrer">instagram</a><a href="https://vsco.co/yidm/gallery" target="_blank" rel="noopener noreferrer">vsco</a><a href="https://open.spotify.com/user/11175524008" target="_blank" rel="noopener noreferrer">spotify</a></nav><span class="soft">ankara &amp; diyarbakır, türkiye</span><span class="soft">© 2027 yiğit mutlu</span><a href="/articles/">my essays</a></footer></section>
+  <footer><nav aria-label="social"><a href="https://www.linkedin.com/in/yigitmutlu/" target="_blank" rel="noopener noreferrer">linkedin</a><a href="https://www.instagram.com/yidmutlu/" target="_blank" rel="noopener noreferrer">instagram</a><a href="https://vsco.co/yidm/gallery" target="_blank" rel="noopener noreferrer">vsco</a><a href="https://open.spotify.com/user/11175524008" target="_blank" rel="noopener noreferrer">spotify</a></nav><span class="soft">ankara &amp; diyarbakır, türkiye</span><span class="soft">© <span class="yil">2027</span> yiğit mutlu</span><a href="/articles/">my essays</a></footer></section>
 <script src="/tema.js?v=8"></script>
 <script>
 (() => {
@@ -362,4 +354,4 @@ html.still { scroll-behavior: auto; } .still .cat *, .still .read { animation: n
 })();
 </script>
 <script src="/hit.js?v=2" defer></script>
-</body></html>
+<script>(function(){var y=Math.max(2027,new Date().getFullYear()),s=document.querySelectorAll(".yil"),i=0;for(;i<s.length;i++)s[i].textContent=y})()</script></body></html>
