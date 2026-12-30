@@ -49,3 +49,10 @@ header b,#kart h2,#kart small,#sec button,#kart button,#cik{font-family:Mali,"Pl
 
 /* telefonda kart alttaki boş yazı alanını da kullanır, kaydırma azalır */
 @media(max-width:600px) and (min-height:481px){#kart{top:calc(50% + 110px);max-height:calc(100% + 200px);z-index:2}#sahne:has(#kart:not([hidden]))+#alt{visibility:hidden}}
+/* tek cümlelik görev yazısı: büyük ve el yazısı */
+#kart .yap{font-family:Mali,sans-serif;font-weight:700;font-size:21px;line-height:1.35;color:#1f2a66}
+#kart .soru{font-family:Mali,sans-serif;font-weight:700;color:#9a4423}
+.kisa #soz{font-family:Mali,sans-serif;font-size:24px;line-height:1.3;color:#1f2a66}
+.kisa #alt{justify-content:center}
+@media(max-width:600px){.kisa #soz{font-size:23px}.kisa #alt{height:132px}}
+@media(max-height:480px){.kisa #soz{font-size:18px}}

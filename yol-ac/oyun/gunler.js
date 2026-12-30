@@ -92,3 +92,12 @@ astronot:[
  {tip:'kalkan',bas:'Taşlar geliyor!',hik:'Uzayda bir ev var. Ona taşlar çarpacak. Mavi kalkanı taşın geldiği yere çevir, evi koru.',nas:'Taş nereden geliyorsa oraya dokun. Klavyede sağ ve sol ok.'},
  {tip:'foto',bas:'Dünya’nın fotoğrafını çek.',hik:'Uzaydan Dünya’ya bakıyorsun. Senden dört yerin fotoğrafını istiyorlar. Yerleri bul, fotoğrafını çek.',nas:'Parmağını sürükle, Dünya kayar. Turuncu ok sana yolu gösterir. Yeri bulunca “Fotoğraf çek”e dokun. Klavyede oklar ve boşluk tuşu.'}]
 };
+// Başlama kartındaki tek cümle: çocuk ne yapacak. Sıra yukarıdaki günlerle aynı.
+const YAP={"hakim": ["Soru işaretlerine dokun, dinle.", "Soru işaretlerine dokun, dinle.", "Soru işaretlerine dokun, dinle.", "Soru işaretlerine dokun, dinle.", "Soru işaretlerine dokun, dinle."],
+ "buyukelci": ["Bir cevap seç. İki ülkeyi barıştır.", "Bir cevap seç. İki ülkeyi barıştır.", "Bir cevap seç. İki ülkeyi barıştır.", "Bir cevap seç. İki ülkeyi barıştır.", "Bir cevap seç. İki ülkeyi barıştır."],
+ "kaymakam": ["Araç önce hangi köye gitsin? Köye dokun.", "Araç önce hangi köye gitsin? Köye dokun.", "Su önce hangi köye gitsin? Köye dokun.", "Ekip önce hangi köye gitsin? Köye dokun.", "Otobüs önce hangi köye gitsin? Köye dokun."],
+ "doktor": ["Hastanın üstündeki yuvarlaklara dokun.", "Hastanın üstündeki yuvarlaklara dokun.", "Hastanın üstündeki yuvarlaklara dokun.", "Hastanın üstündeki yuvarlaklara dokun.", "Hastanın üstündeki yuvarlaklara dokun."],
+ "mimar": ["Kat ortaya gelince ekrana dokun.", "Rüzgâr katı iter. Bayrağın tersinde bırak.", "Beğendiğin düğmeye dokun.", "Kat ortaya gelince ekrana dokun.", "Parça boşluğa gelince ekrana dokun."],
+ "arkeolog": ["Parmağını sürt, toprağı temizle.", "Parmağını sürt, toprağı temizle.", "Parmağını sürt, kumu temizle.", "Parmağını sürt, toprağı temizle.", "Parmağını sürt, karı temizle."],
+ "pilot": ["Parmağını yukarı aşağı götür. Bulutlara çarpma.", "Halka ateşin üstüne gelince dokun.", "Parmağını yukarı aşağı götür. Halkaların içinden geç.", "Parmağını yukarı aşağı götür. Leyleklere çarpma.", "Halka köyün üstüne gelince dokun."],
+ "astronot": ["Kablolara dokun, ışığı yak.", "Basılı tut, yavaşça in. Parmağını bayrağa doğru götür.", "Taşlara dokun, hepsini topla.", "Taş nereden geliyorsa oraya dokun.", "Parmağını sürükle, yeri bul. Sonra fotoğraf çek."]};
