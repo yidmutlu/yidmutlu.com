@@ -117,7 +117,10 @@ const YOLDA=['Bilim insanı','Mühendis','Yazılımcı','Avukat','Astronom','Ecz
 // kâğıt kitteki kartlar; ilk meslek oynanır. Sıra karekodlardaki ?k=1..8 ile aynı, değiştirme.
 const KARTLAR=[['Çizmeyi','mimar','tasarımcı','ressam'],['Hesaplamayı','pilot','astronom','eczacı'],['Anlatmayı','buyukelci','öğretmen','avukat'],['Soru sormayı','hakim','gazeteci','psikolog'],['Grubu toplamayı','kaymakam','girişimci','yönetmen'],['İcat etmeyi','astronot','mühendis','yazılımcı'],['Yardım etmeyi','doktor','hemşire','veteriner'],['Tekrar denemeyi','arkeolog','bilim insanı','sporcu']];
 function kartSec(){kartAc('Kâğıt kitten mi geliyorsun?','Hangi kartı seçtin?',[],[...KARTLAR.map((k,i)=>[k[0]+' sevdim',()=>kartim(i),'acik yarim']),['Kartım yok, gezeceğim',()=>cv.focus({preventScroll:true})]])}
-function kartim(i){const[s,id,b,c2]=KARTLAR[i],ad=MESLEK[id].ad;kartAc('Kartın: '+s.toLocaleLowerCase('tr')+' sevdim',ad+' olmayı dene.',[['Bakalım bu işi de sevecek misin?'],[`Yakında gelecekler: ${b}, ${c2}.`,'not']],[['Götür beni',()=>sahne.git(id)],['Önce şehri gezeceğim',()=>cv.focus({preventScroll:true}),'acik']])}
+const adi=k=>MESLEK[k]?.ad||k[0].toLocaleUpperCase('tr')+k.slice(1), gez=()=>cv.focus({preventScroll:true});
+// çocuk kâğıtta hangisini daire içine aldıysa onu seçer; oyunu olan meslek oyuna, olmayan kısa göreve gider
+function kartim(i){const[s,...is]=KARTLAR[i];kartAc('Kartın: '+s.toLocaleLowerCase('tr')+' sevdim','Hangisini daire içine aldın?',[],[...is.map(k=>[adi(k),()=>MESLEK[k]?sahne.git(k):kisa(k,i)]),['Önce şehri gezeceğim',gez,'acik']])}
+function kisa(k,i){const m=ISLER[k];kartAc(m.ne,m.bas,[[m.hik]],m.yol.map(([t,son])=>[t,()=>kartAc(adi(k),t+'.',[[son],['Biliyor musun? '+m.ger,'not']],[['Başka bir yol dene',()=>kisa(k,i)],...(i==null?[]:[['Kartımdaki öbür işlere bak',()=>kartim(i),'acik']]),['Şehri gez',gez,'acik']]),'acik']))}
 // aynı mesleğe her girişte sıradaki gün gelir, ilk gün rastgele
 const gunSira=id=>{let o={};try{o=JSON.parse(localStorage.getItem('oyun-gun'))||{}}catch{}const n=GUN[id].length,v=o[id]==null?Math.random()*n|0:(o[id]+1)%n;o[id]=v;try{localStorage.setItem('oyun-gun',JSON.stringify(o))}catch{}return v};
 function gir(id,v=gunSira(id)){const m={...MESLEK[id],...GUN[id][v]};$('#ad').textContent=MESLEK[id].ad;simdi=id;$('#cik').hidden=false;ilerle(null);secenek([]);soyle('');
@@ -134,7 +137,7 @@ function sehir(id){
   const kam=()=>kis(x-W/2,0,Math.max(0,EN-W));
   soyle(sevdi.length?'Sevdiklerin: '+sevdi.join(', ')+'. Şimdi başka bir yere dokun.':id?'Şimdi başka bir yere dokun. Aynı yere girersen yeni bir görev çıkar.':'Hangi işi merak ediyorsun? O binaya dokun.');
   const yuru=k=>{git=k;hedef=MESLEK[k].x};
-  secenek([...Object.keys(MESLEK).map(k=>[MESLEK[k].ad,()=>yuru(k)]),...YOLDA.map(a=>[a+' (yakında)'])],false);
+  secenek([...Object.keys(MESLEK).map(k=>[MESLEK[k].ad,()=>yuru(k)]),...YOLDA.map(a=>[a,()=>kisa(a.toLocaleLowerCase('tr'))])],false);
   const insanlar=[[420,R,34,0],[820,'#5a6bb0',-28,2],[1130,YE,30,4],[1480,R,-36,1],[1780,'#8a5a83',26,3],[2250,N,-24,5]].map(([a,f,v,z])=>({a,f,v,z}));
   const pencere=(a,b,n,m,dx=34,dy=40)=>{for(let i=0;i<n;i++)for(let j=0;j<m;j++)kut(a+i*dx,b+j*dy,18,24,2,(i*3+j+(T/4|0))%5?'#cfdcf2':'#ffe2a3')};
   const bina={

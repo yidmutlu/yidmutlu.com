@@ -46,3 +46,6 @@ header b,#kart h2,#kart small,#sec button,#kart button,#cik{font-family:Mali,"Pl
 #kart{border:3px solid #4a5490;border-radius:26px 19px 28px 17px/18px 28px 19px 26px}
 #kart button.acik{background:#fffdf6;border:2px solid #8b93bd}
 #cik{border-radius:11px 15px 10px 16px/15px 10px 16px 11px}
+
+/* telefonda kart alttaki boş yazı alanını da kullanır, kaydırma azalır */
+@media(max-width:600px) and (min-height:481px){#kart{top:calc(50% + 110px);max-height:calc(100% + 200px);z-index:2}#sahne:has(#kart:not([hidden]))+#alt{visibility:hidden}}
