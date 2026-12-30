@@ -33,3 +33,16 @@ canvas:focus-visible{outline-offset:-4px}
 #kart button:hover{filter:brightness(1.12)}#kart button.acik:hover{filter:brightness(.95)}
 @media(max-width:600px){#kart button.yarim{min-height:64px}#alt{height:220px;overflow-y:auto}#sec.sar{flex-wrap:wrap;justify-content:center;overflow:visible}#sec.sar button{font-size:14px;padding:10px 12px}#soz{font-size:16.5px}}
 @media(max-height:480px){#alt{height:104px;padding:8px 12px;gap:6px}#kart{padding:16px}#kart h2{font-size:22px}}
+/* elle çizim: kâğıt zemin, el yazısı başlıklar, yamuk kenarlı düğmeler */
+:root{--yamuk:15px 21px 13px 23px/21px 13px 23px 15px}
+body,#kart{background:#fbf7ec}
+#sahne{background:#fbf7ec}
+header b,#kart h2,#kart small,#sec button,#kart button,#cik{font-family:Mali,"Plus Jakarta Sans",sans-serif;font-weight:700;letter-spacing:0}
+#alt{border-top:2.5px solid #4a5490}
+#sec button,#sec span,#kart button{border-radius:var(--yamuk)}
+#sec button:nth-child(even),#kart button:nth-of-type(even){border-radius:22px 14px 20px 15px/14px 22px 15px 20px}
+#sec button,#kart button:not(.acik){box-shadow:inset 0 0 0 2px rgba(255,255,255,.28)}
+#sec span{background:#f1ebdb}
+#kart{border:3px solid #4a5490;border-radius:26px 19px 28px 17px/18px 28px 19px 26px}
+#kart button.acik{background:#fffdf6;border:2px solid #8b93bd}
+#cik{border-radius:11px 15px 10px 16px/15px 10px 16px 11px}
