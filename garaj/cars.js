@@ -4,7 +4,7 @@ import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {computeBoundsTree,acceleratedRaycast} from 'three-mesh-bvh';
-import {vitrin} from './saatler.js?v=1';
+import {vitrin} from './saatler.js?v=2';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 
 const {sin,cos,PI,abs,min,max,hypot}=Math;
@@ -130,7 +130,7 @@ const CARS=window.CARS={
     ek({flat,yazi,plaka}){const lg=std2(0xffffff,.3,0,{map:bmwTex});flat(new T.CircleGeometry(.041,40),0,lg,0,.925,-1,.006);flat(.19,.06,yazi('420i'),-.52,.925,-1,.005);plaka('BMW 420i',.76,-1);plaka('BMW 420i',.43,1)},
     // makyajlı farın iki eğik ışığı: [dış üst, dış alt ...] (yan, yükseklik)
     drl:[[[.800,.722],[.838,.728],[.785,.632],[.750,.628]],[[.668,.700],[.703,.706],[.655,.618],[.622,.616]]]}};
-async function park(k){const c=CARS[k],g=(await new GLTFLoader().loadAsync(c.f,e=>{load.textContent='Arabalar garaja giriyor… '+(cars.length+1)+'/3 ('+(e.loaded/1e6).toFixed(0)+' MB)'})).scene,b=new T.Box3().setFromObject(g),q=b.getSize(V()),mid=b.getCenter(V());
+async function park(k){const c=CARS[k],g=(await new GLTFLoader().loadAsync(c.f,e=>{inen[k]=e.loaded/1e6;yaz()})).scene,b=new T.Box3().setFromObject(g),q=b.getSize(V()),mid=b.getCenter(V());
   g.traverse(m=>{if(m.isMesh&&!m.geometry.attributes.normal)m.geometry.computeVertexNormals()});
   const o=new T.Group(),h=new T.Group();h.add(g);g.position.set(-mid.x,-b.min.y,-mid.z);if(q.x>q.z)h.rotation.y=c.turn??PI/2;else h.rotation.y=c.turn??0;o.add(h);o.scale.setScalar(c.L/max(q.x,q.z));
   g.traverse(m=>{if(!m.isMesh)return;const one=a=>{const z=c.mat(a,a.name,m);z.side=T.DoubleSide;return z};m.material=Array.isArray(m.material)?m.material.map(one):one(m.material);const t=[m.material].flat()[0];m.castShadow=!t.transparent;m.receiveShadow=!t.transparent});
@@ -152,19 +152,22 @@ async function park(k){const c=CARS[k],g=(await new GLTFLoader().loadAsync(c.f,e
   for(const e of[.7,-.7]){const p=V(e,.66,c.L/2-.1).applyEuler(w.rotation).add(pos),t=V(e*1.2,.1,c.L/2+4).applyEuler(w.rotation).add(pos),l=new T.SpotLight(0xe9f1ff,10,8,.5,.7,1.4);l.position.copy(p);l.target.position.copy(t);sc.add(l,l.target);beams.push(l)}
   cars.push({x:c.x,z:-.8,ry:c.ry,L:c.L,hw,k})}
 const VX=RW/2-.27,VZ=2.4,vit=vitrin();vit.g.position.set(VX,0,VZ);vit.g.rotation.y=-PI/2;vit.tik();sc.add(vit.g);
-for(const k in CARS){try{await park(k)}catch(e){console.error('araba',k,e.stack||e)}}
+// garaj hemen açılır, arabalar indikçe girer
+const inen={},yaz=()=>{const n=cars.length;load.textContent=n<3?'Arabalar geliyor… '+n+'/3 ('+Object.values(inen).reduce((a,b)=>a+b,0).toFixed(0)+' / 32 MB)':''};
+const geldi=Promise.all(Object.keys(CARS).map(k=>park(k).then(()=>{ren.shadowMap.needsUpdate=true;yaz()}).catch(e=>{console.error('araba',k,e.stack||e);load.textContent='Bir araba yüklenemedi, sayfayı yenile.'})));
 
 /* ---------- Görüntü ---------- */
 const comp=new EffectComposer(ren,new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:4}));comp.addPass(new RenderPass(sc,cam));const bloom=new UnrealBloomPass(new T.Vector2(4,4),.13,.4,1.4);comp.addPass(bloom);comp.addPass(new OutputPass());
 function size(){const w=innerWidth,h=innerHeight;ren.setSize(w,h);comp.setPixelRatio(min(devicePixelRatio,2));comp.setSize(w,h);cam.aspect=w/h;cam.fov=w<h?68:52;cam.updateProjectionMatrix()}addEventListener('resize',size);size();
 
 /* ---------- Yürüme ---------- */
-let P=V(0,1.62,5.2),yaw=0,pit=-.16,fly=null,orb=false,orbA=0,target=1,lights=true;const keys={},joy=[0,0];
+let P=V(0,1.62,5.2),yaw=0,pit=-.16,fly=null,orb=false,orbA=0,target='bmw4',lights=true;const keys={},joy=[0,0];
 const views=[()=>[V(-5.9,1.4,4.7),V(-3.8,.6,.2)],()=>[V(-1.9,1.4,4.7),V(0,.6,.2)],()=>[V(5.9,1.4,4.7),V(3.8,.6,.2)],()=>[V(0,1.62,5.75),V(0,.55,-1)],
   ()=>[V(VX-.56,1.22,VZ),V(VX,1.12,VZ)],...[-1,0,1].map(i=>()=>[V(VX-.235,1.165,VZ+i*.165),V(VX-.05,1.122,VZ+i*.165)])];let goz=1.62,saatSira=0;
 const aim=(p,t)=>{const d=t.clone().sub(p);return [Math.atan2(-d.x,-d.z),Math.atan2(d.y,hypot(d.x,d.z))]};
-function go(i){const[p,t]=views[i]();goz=p.y<1.3&&i>3?p.y:1.62;const[a,b]=aim(p,t);let da=(a-yaw)%(2*PI);if(da>PI)da-=2*PI;if(da<-PI)da+=2*PI;fly={t:0,p0:P.clone(),p1:p,y0:yaw,y1:yaw+da,b0:pit,b1:b};if(i<3)target=['a6','bmw4','bmw5'].map(k=>cars.findIndex(c=>c.k==k))[i];setOrb(false)}
-function setOrb(v){orb=v;tur.setAttribute('aria-pressed',v);if(v){const c=cars[target];orbA=Math.atan2(P.x-c.x,P.z-c.z);fly=null}}
+function go(i){const[p,t]=views[i]();goz=p.y<1.3&&i>3?p.y:1.62;const[a,b]=aim(p,t);let da=(a-yaw)%(2*PI);if(da>PI)da-=2*PI;if(da<-PI)da+=2*PI;fly={t:0,p0:P.clone(),p1:p,y0:yaw,y1:yaw+da,b0:pit,b1:b};if(i<3)target=['a6','bmw4','bmw5'][i];setOrb(false)}
+const hedef=()=>cars.find(c=>c.k==target);
+function setOrb(v){v=v&&!!hedef();orb=v;tur.setAttribute('aria-pressed',v);if(v){const c=hedef();orbA=Math.atan2(P.x-c.x,P.z-c.z);fly=null}}
 const tur=document.getElementById('tur'),far=document.getElementById('far');[b1,b2,b3,b4].forEach((b,i)=>b.onclick=()=>go(i));tur.onclick=()=>{goz=1.62;setOrb(!orb)};b5.onclick=()=>{go(4+saatSira);saatSira=(saatSira+1)%4};[b1,b2,b3,b4].forEach(b=>b.addEventListener('click',()=>saatSira=0));
 function setL(v){lights=v;far.setAttribute('aria-pressed',v);beams.forEach(l=>l.visible=v);M.drl.emissiveIntensity=v?5:.05;M.drl.color.set(v?0xffffff:0x9aa0a6);M.tailOn.emissiveIntensity=v?4:.25;M.blue.emissiveIntensity=v?1.6:.1}far.onclick=()=>setL(!lights);
 addEventListener('keydown',e=>{keys[e.code]=1;if(/Arrow|Space/.test(e.code)&&e.target.tagName!='BUTTON')e.preventDefault()});addEventListener('keyup',e=>keys[e.code]=0);addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
@@ -176,12 +179,12 @@ let last=performance.now();const vel=V();
 function tick(now){const dt=min(.05,(now-last)/1000);last=now;
   const f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy[1],s=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy[0];
   if(f||s){fly=null;goz=1.62;if(orb)setOrb(false)}
-  if(orb){const c=cars[target];orbA+=dt*.28;const p=V(c.x+sin(orbA)*3.6,1.45,c.z+cos(orbA)*4.3);p.x=clamp(p.x,-RW/2+.5,RW/2-.5);P.lerp(p,1-Math.exp(-dt*3));const[a,b]=aim(P,V(c.x,.6,c.z));yaw=a;pit=b}
+  if(orb){const c=hedef();orbA+=dt*.28;const p=V(c.x+sin(orbA)*3.6,1.45,c.z+cos(orbA)*4.3);p.x=clamp(p.x,-RW/2+.5,RW/2-.5);P.lerp(p,1-Math.exp(-dt*3));const[a,b]=aim(P,V(c.x,.6,c.z));yaw=a;pit=b}
   else if(fly){fly.t=min(1,fly.t+dt/1.1);const t=smooth(0,1,fly.t);P.lerpVectors(fly.p0,fly.p1,t);yaw=lerp(fly.y0,fly.y1,t);pit=lerp(fly.b0,fly.b1,t);if(fly.t>=1)fly=null}
   else{const sp=(keys.ShiftLeft||keys.ShiftRight?3.4:1.7),l=max(1,hypot(f,s));const t=V((s*cos(yaw)-f*sin(yaw))/l*sp,0,(-s*sin(yaw)-f*cos(yaw))/l*sp);vel.lerp(t,1-Math.exp(-dt*12));P.addScaledVector(vel,dt);collide()}
   P.y=orb||fly?P.y:lerp(P.y,goz,.05);vit.tik();cam.position.copy(P);cam.rotation.set(pit,yaw,0,'YXZ');comp.render()}
 // #kam=x,y,z,tx,ty,tz : sabit bakış (deneme için)
-const h=location.hash.match(/^#kam=(.+)$/);if(h){const L=h[1].split(';'),n=L.length>1?2:1,w=Math.floor(innerWidth/n),q=Math.floor(innerHeight/Math.ceil(L.length/n)),c=document.createElement('canvas');c.width=innerWidth;c.height=innerHeight;c.style='position:fixed;inset:0;z-index:9';document.body.append(c);const x=c.getContext('2d');ren.setPixelRatio(1);ren.setSize(w,q);comp.setPixelRatio(1);comp.setSize(w,q);cam.aspect=w/q;cam.fov=42;cam.updateProjectionMatrix();
+const h=location.hash.match(/^#kam=(.+)$/);if(h){await geldi;const L=h[1].split(';'),n=L.length>1?2:1,w=Math.floor(innerWidth/n),q=Math.floor(innerHeight/Math.ceil(L.length/n)),c=document.createElement('canvas');c.width=innerWidth;c.height=innerHeight;c.style='position:fixed;inset:0;z-index:9';document.body.append(c);const x=c.getContext('2d');ren.setPixelRatio(1);ren.setSize(w,q);comp.setPixelRatio(1);comp.setSize(w,q);cam.aspect=w/q;cam.fov=42;cam.updateProjectionMatrix();
   ren.shadowMap.needsUpdate=true;L.forEach((v,k)=>{const a=v.split(',').map(Number);cam.position.set(a[0],a[1],a[2]);cam.lookAt(a[3],a[4],a[5]);comp.render();x.drawImage(ren.domElement,(k%n)*w,Math.floor(k/n)*q)})}
 else ren.setAnimationLoop(tick);
-load.remove();ren.shadowMap.needsUpdate=true;
+load.className='kose';yaz();ren.shadowMap.needsUpdate=true;
