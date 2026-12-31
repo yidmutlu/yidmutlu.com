@@ -4,6 +4,7 @@ import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {computeBoundsTree,acceleratedRaycast} from 'three-mesh-bvh';
+import {vitrin} from './saatler.js?v=1';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 
 const {sin,cos,PI,abs,min,max,hypot}=Math;
@@ -150,6 +151,7 @@ async function park(k){const c=CARS[k],g=(await new GLTFLoader().loadAsync(c.f,e
   const s=new T.Mesh(new T.PlaneGeometry(hw*2+.35,c.L+.35),new T.MeshBasicMaterial({map:shT,transparent:true,depthWrite:false}));s.rotation.order='YXZ';s.rotation.y=c.ry;s.rotation.x=-PI/2;s.position.set(c.x,.004,-.8);s.renderOrder=4;sc.add(s);
   for(const e of[.7,-.7]){const p=V(e,.66,c.L/2-.1).applyEuler(w.rotation).add(pos),t=V(e*1.2,.1,c.L/2+4).applyEuler(w.rotation).add(pos),l=new T.SpotLight(0xe9f1ff,10,8,.5,.7,1.4);l.position.copy(p);l.target.position.copy(t);sc.add(l,l.target);beams.push(l)}
   cars.push({x:c.x,z:-.8,ry:c.ry,L:c.L,hw,k})}
+const VX=RW/2-.27,VZ=2.4,vit=vitrin();vit.g.position.set(VX,0,VZ);vit.g.rotation.y=-PI/2;vit.tik();sc.add(vit.g);
 for(const k in CARS){try{await park(k)}catch(e){console.error('araba',k,e.stack||e)}}
 
 /* ---------- Görüntü ---------- */
@@ -158,25 +160,26 @@ function size(){const w=innerWidth,h=innerHeight;ren.setSize(w,h);comp.setPixelR
 
 /* ---------- Yürüme ---------- */
 let P=V(0,1.62,5.2),yaw=0,pit=-.16,fly=null,orb=false,orbA=0,target=1,lights=true;const keys={},joy=[0,0];
-const views=[()=>[V(-5.9,1.4,4.7),V(-3.8,.6,.2)],()=>[V(-1.9,1.4,4.7),V(0,.6,.2)],()=>[V(5.9,1.4,4.7),V(3.8,.6,.2)],()=>[V(0,1.62,5.75),V(0,.55,-1)]];
+const views=[()=>[V(-5.9,1.4,4.7),V(-3.8,.6,.2)],()=>[V(-1.9,1.4,4.7),V(0,.6,.2)],()=>[V(5.9,1.4,4.7),V(3.8,.6,.2)],()=>[V(0,1.62,5.75),V(0,.55,-1)],
+  ()=>[V(VX-.56,1.22,VZ),V(VX,1.12,VZ)],...[-1,0,1].map(i=>()=>[V(VX-.235,1.165,VZ+i*.165),V(VX-.05,1.122,VZ+i*.165)])];let goz=1.62,saatSira=0;
 const aim=(p,t)=>{const d=t.clone().sub(p);return [Math.atan2(-d.x,-d.z),Math.atan2(d.y,hypot(d.x,d.z))]};
-function go(i){const[p,t]=views[i]();const[a,b]=aim(p,t);let da=(a-yaw)%(2*PI);if(da>PI)da-=2*PI;if(da<-PI)da+=2*PI;fly={t:0,p0:P.clone(),p1:p,y0:yaw,y1:yaw+da,b0:pit,b1:b};if(i<3)target=['a6','bmw4','bmw5'].map(k=>cars.findIndex(c=>c.k==k))[i];setOrb(false)}
+function go(i){const[p,t]=views[i]();goz=p.y<1.3&&i>3?p.y:1.62;const[a,b]=aim(p,t);let da=(a-yaw)%(2*PI);if(da>PI)da-=2*PI;if(da<-PI)da+=2*PI;fly={t:0,p0:P.clone(),p1:p,y0:yaw,y1:yaw+da,b0:pit,b1:b};if(i<3)target=['a6','bmw4','bmw5'].map(k=>cars.findIndex(c=>c.k==k))[i];setOrb(false)}
 function setOrb(v){orb=v;tur.setAttribute('aria-pressed',v);if(v){const c=cars[target];orbA=Math.atan2(P.x-c.x,P.z-c.z);fly=null}}
-const tur=document.getElementById('tur'),far=document.getElementById('far');[b1,b2,b3,b4].forEach((b,i)=>b.onclick=()=>go(i));tur.onclick=()=>setOrb(!orb);
+const tur=document.getElementById('tur'),far=document.getElementById('far');[b1,b2,b3,b4].forEach((b,i)=>b.onclick=()=>go(i));tur.onclick=()=>{goz=1.62;setOrb(!orb)};b5.onclick=()=>{go(4+saatSira);saatSira=(saatSira+1)%4};[b1,b2,b3,b4].forEach(b=>b.addEventListener('click',()=>saatSira=0));
 function setL(v){lights=v;far.setAttribute('aria-pressed',v);beams.forEach(l=>l.visible=v);M.drl.emissiveIntensity=v?5:.05;M.drl.color.set(v?0xffffff:0x9aa0a6);M.tailOn.emissiveIntensity=v?4:.25;M.blue.emissiveIntensity=v?1.6:.1}far.onclick=()=>setL(!lights);
 addEventListener('keydown',e=>{keys[e.code]=1;if(/Arrow|Space/.test(e.code)&&e.target.tagName!='BUTTON')e.preventDefault()});addEventListener('keyup',e=>keys[e.code]=0);addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
 let drag=null;const cv=ren.domElement;cv.onpointerdown=e=>{drag=[e.pointerId,e.clientX,e.clientY];cv.setPointerCapture(e.pointerId);fly=null};cv.onpointermove=e=>{if(!drag||drag[0]!=e.pointerId)return;const s=.0036;yaw+=(e.clientX-drag[1])*s;pit=clamp(pit+(e.clientY-drag[2])*s,-1.3,1.2);drag=[e.pointerId,e.clientX,e.clientY];if(orb)setOrb(false)};cv.onpointerup=cv.onpointercancel=()=>drag=null;
 const J=document.getElementById('joy'),K=J.firstElementChild;J.onpointerdown=J.onpointermove=e=>{if(e.type=='pointerdown')J.setPointerCapture(e.pointerId);if(!J.hasPointerCapture(e.pointerId))return;const r=J.getBoundingClientRect();let x=(e.clientX-r.left-58)/42,y=(e.clientY-r.top-58)/42;const l=max(1,hypot(x,y));joy[0]=x/l;joy[1]=y/l;K.style.transform=`translate(${joy[0]*36}px,${joy[1]*36}px)`};J.onpointerup=J.onpointercancel=()=>{joy[0]=joy[1]=0;K.style.transform=''};
-function collide(){P.x=clamp(P.x,-RW/2+.5,RW/2-.5);P.z=clamp(P.z,-RD/2+.5,RD/2-.45);
+function collide(){P.x=clamp(P.x,-RW/2+.5,abs(P.z-VZ)<.55?VX-.28:RW/2-.5);P.z=clamp(P.z,-RD/2+.5,RD/2-.45);
   for(const c of cars){const a=c.ry,dx=P.x-c.x,dz=P.z-c.z;let x=dx*cos(a)-dz*sin(a),z=dx*sin(a)+dz*cos(a);const hx=c.hw+.38,hz=c.L/2+.35;if(abs(x)<hx&&abs(z)<hz){hx-abs(x)<hz-abs(z)?x=Math.sign(x||1)*hx:z=Math.sign(z||1)*hz;P.x=c.x+x*cos(a)+z*sin(a);P.z=c.z-x*sin(a)+z*cos(a)}}}
 let last=performance.now();const vel=V();
 function tick(now){const dt=min(.05,(now-last)/1000);last=now;
   const f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy[1],s=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy[0];
-  if(f||s){fly=null;if(orb)setOrb(false)}
+  if(f||s){fly=null;goz=1.62;if(orb)setOrb(false)}
   if(orb){const c=cars[target];orbA+=dt*.28;const p=V(c.x+sin(orbA)*3.6,1.45,c.z+cos(orbA)*4.3);p.x=clamp(p.x,-RW/2+.5,RW/2-.5);P.lerp(p,1-Math.exp(-dt*3));const[a,b]=aim(P,V(c.x,.6,c.z));yaw=a;pit=b}
   else if(fly){fly.t=min(1,fly.t+dt/1.1);const t=smooth(0,1,fly.t);P.lerpVectors(fly.p0,fly.p1,t);yaw=lerp(fly.y0,fly.y1,t);pit=lerp(fly.b0,fly.b1,t);if(fly.t>=1)fly=null}
   else{const sp=(keys.ShiftLeft||keys.ShiftRight?3.4:1.7),l=max(1,hypot(f,s));const t=V((s*cos(yaw)-f*sin(yaw))/l*sp,0,(-s*sin(yaw)-f*cos(yaw))/l*sp);vel.lerp(t,1-Math.exp(-dt*12));P.addScaledVector(vel,dt);collide()}
-  P.y=orb||fly?P.y:lerp(P.y,1.62,.05);cam.position.copy(P);cam.rotation.set(pit,yaw,0,'YXZ');comp.render()}
+  P.y=orb||fly?P.y:lerp(P.y,goz,.05);vit.tik();cam.position.copy(P);cam.rotation.set(pit,yaw,0,'YXZ');comp.render()}
 // #kam=x,y,z,tx,ty,tz : sabit bakış (deneme için)
 const h=location.hash.match(/^#kam=(.+)$/);if(h){const L=h[1].split(';'),n=L.length>1?2:1,w=Math.floor(innerWidth/n),q=Math.floor(innerHeight/Math.ceil(L.length/n)),c=document.createElement('canvas');c.width=innerWidth;c.height=innerHeight;c.style='position:fixed;inset:0;z-index:9';document.body.append(c);const x=c.getContext('2d');ren.setPixelRatio(1);ren.setSize(w,q);comp.setPixelRatio(1);comp.setSize(w,q);cam.aspect=w/q;cam.fov=42;cam.updateProjectionMatrix();
   ren.shadowMap.needsUpdate=true;L.forEach((v,k)=>{const a=v.split(',').map(Number);cam.position.set(a[0],a[1],a[2]);cam.lookAt(a[3],a[4],a[5]);comp.render();x.drawImage(ren.domElement,(k%n)*w,Math.floor(k/n)*q)})}
