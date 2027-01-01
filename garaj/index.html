@@ -4,33 +4,45 @@
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://yidmutlu.com/garaj/">
 <link rel="icon" href="/favicon.ico?v=4" sizes="32x32">
-<meta name="claude:search" content="Gerçek zamanlı 3B garaj: gümüş Audi A6 S line, gri BMW 420i Coupe ve lacivert BMW 520i yan yana duruyor. Klavye, fare veya dokunmatikle içinde yürünür, arabaların etrafında dolaşılır, farlar yakılır.">
+<meta name="claude:search" content="Gerçek zamanlı 3B garaj: gümüş Audi A6 S line, koyu gri Audi A5 Sportback, gri BMW 420i Coupe ve lacivert BMW 520i yan yana duruyor. Klavye, fare veya dokunmatikle içinde yürünür, arabaların etrafında dolaşılır, farlar yakılır.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#0c0d0f;color:#f3f1ec;color-scheme:dark;font:16px/1.4 "Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#0a0a0b;color:#ece8e0;color-scheme:dark;font:15px/1.4 "Segoe UI",system-ui,sans-serif}
 canvas{display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
-#ui{position:fixed;left:16px;right:16px;bottom:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none}
-button{pointer-events:auto;min-height:44px;padding:0 16px;border:0;border-radius:6px;background:#f3f1ec;color:#15171a;font:600 15px "Segoe UI",system-ui,sans-serif;cursor:pointer}
-button:hover{background:#fff}button:focus-visible{outline:3px solid #ff5a3c;outline-offset:2px}button[aria-pressed=true]{background:#ff5a3c}
-#help{position:fixed;left:16px;top:14px;margin:0;max-width:min(420px,80vw);text-shadow:0 1px 4px #000;font-size:15px}
-#joy{position:fixed;right:20px;bottom:84px;width:116px;height:116px;border-radius:50%;background:#ffffff22;border:2px solid #ffffff66;touch-action:none;display:none}
-#joy i{position:absolute;left:36px;top:36px;width:40px;height:40px;border-radius:50%;background:#f3f1ec}
-#kunye{position:fixed;right:16px;top:12px;max-width:300px;font-size:13px;background:#0c0d0fcc;padding:6px 12px;border-radius:6px}#kunye p{margin:8px 0}#kunye summary{cursor:pointer;min-height:28px;line-height:28px}#kunye a{color:#ffb9ab}
-.dokun{display:none}@media(pointer:coarse){#joy{display:block}.fare{display:none}.dokun{display:inline}}
-@media(max-width:700px){#joy{bottom:188px}#help{max-width:calc(100vw - 160px)}}
-#load{position:fixed;inset:0;display:grid;place-items:center;background:#0c0d0f;font-size:18px;text-align:center;padding:20px}
-#load.kose{inset:auto auto auto 16px;top:62px;display:block;padding:0;background:none;font-size:15px;text-align:left;text-shadow:0 1px 4px #000;pointer-events:none}
+button{pointer-events:auto;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:44px;padding:0 14px;border:0;border-radius:8px;background:none;color:#d6d1c7;font:500 15px "Segoe UI",system-ui,sans-serif;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:hover{background:#ffffff14;color:#fff}button:focus-visible{outline:2px solid #e79a5b;outline-offset:-2px}button[hidden]{display:none}
+button[aria-pressed]::before{content:"";width:7px;height:7px;border-radius:50%;background:#5a5650}button[aria-pressed=true]::before{background:#e98a45}
+kbd{font:500 12px "Segoe UI",system-ui,sans-serif;color:#9b958a;min-width:12px}
+#ui{position:fixed;left:0;right:0;bottom:0;padding:0 16px calc(16px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:flex-end;gap:10px;pointer-events:none}
+.grup{display:flex;flex-wrap:wrap;gap:2px;padding:3px;border-radius:11px;background:#101011d9;pointer-events:auto}
+#orta{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);display:flex;gap:2px;padding:3px;border-radius:11px;background:#101011d9}#orta:not(:has(button:not([hidden]))){display:none}
+#bin{color:#fff;background:#a8481f;padding:0 18px}#bin:hover{background:#bd5526}#bin kbd{color:#ffdcc4}
+#help{position:fixed;left:20px;top:16px;margin:0;max-width:min(420px,60vw);color:#c9c4ba;text-shadow:0 1px 4px #000;font-size:14px}
+#joy{position:fixed;right:20px;bottom:150px;width:116px;height:116px;border-radius:50%;background:#ffffff14;border:1px solid #ffffff40;touch-action:none;display:none}
+#joy i{position:absolute;left:36px;top:36px;width:42px;height:42px;border-radius:50%;background:#ece8e0cc}
+#kunye{position:fixed;right:16px;top:12px;max-width:300px;max-height:70vh;overflow:auto;font-size:13px;background:#101011d9;padding:0 12px;border-radius:8px;z-index:2}#kunye p{margin:8px 0}#kunye summary{cursor:pointer;line-height:44px;color:#c9c4ba}#kunye a{color:#f0b58a}
+.dokun{display:none}@media(pointer:coarse){#joy{display:block}.fare,kbd{display:none}.dokun{display:inline}}
+@media(max-width:1180px){#ui{flex-direction:column;align-items:stretch;gap:6px;padding:0 10px calc(10px + env(safe-area-inset-bottom))}.grup{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;align-self:flex-start;max-width:100%}.grup::-webkit-scrollbar{display:none}#orta{bottom:130px}}
+@media(max-width:700px){button{padding:0 11px;font-size:14px;gap:6px}#orta{left:10px;transform:none}#help{max-width:calc(100vw - 150px)}}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#0a0a0b;font-size:17px;text-align:center;padding:20px}
+.icerde #yer,.icerde #tur,.icerde #help,.icerde #kunye,.icerde #joy{display:none}
+#perde{position:fixed;inset:0;background:#050505;opacity:0;pointer-events:none;transition:opacity .35s}#perde.kapali{opacity:1}
+#load.kose{inset:auto auto auto 20px;top:62px;display:block;padding:0;background:none;font-size:14px;color:#c9c4ba;text-align:left;text-shadow:0 1px 4px #000;pointer-events:none}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.3/build/index.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head><body>
+<div id="perde"></div>
 <div id="load">Garaj açılıyor…</div>
-<p id="help"><span class="fare">Yürü: W A S D veya ok tuşları. Bak: sürükle. Hızlı yürü: Shift.</span><span class="dokun">Yürü: yuvarlak kol. Bak: ekranı sürükle.</span></p>
+<p id="help"><span class="fare">Yürü: W A S D. Bak: sürükle. Hızlı: Shift.</span><span class="dokun">Yürü: yuvarlak kol. Bak: ekranı sürükle.</span></p>
 <div id="joy" aria-hidden="true"><i></i></div>
-<div id="ui"><button id="b1">Audi A6</button><button id="b2">BMW 420i</button><button id="b3">BMW 520i</button><button id="b4">Üçü birden</button><button id="b5">Saatler</button><button id="far" aria-pressed="true">Farlar</button><button id="tur" aria-pressed="false">Etrafında dön</button></div>
+<div id="orta"><button id="bin" hidden><span>Arabaya bin</span><kbd>E</kbd></button><button id="kon" hidden aria-pressed="false">Kontak<kbd>K</kbd></button><button id="mot" hidden aria-pressed="false"><span>Motoru çalıştır</span><kbd>M</kbd></button></div>
+<div id="ui"><div class="grup" id="yer" role="group" aria-label="Yerler"><button id="b1">Audi A6<kbd>1</kbd></button><button id="b0">Audi A5<kbd>2</kbd></button><button id="b2">BMW 420i<kbd>3</kbd></button><button id="b3">BMW 520i<kbd>4</kbd></button><button id="b4">Hepsi<kbd>5</kbd></button><button id="b5">Saatler<kbd>6</kbd></button><button id="b6">Üst kat<kbd>7</kbd></button></div>
+<div class="grup" id="alet" role="group" aria-label="Işık ve ses"><button id="far" aria-pressed="true">Farlar<kbd>F</kbd></button><button id="lam" aria-pressed="true">Lambalar<kbd>L</kbd></button><button id="tur" aria-pressed="false">Dön<kbd>O</kbd></button><button id="b7" aria-pressed="true">Ses<kbd>N</kbd></button></div></div>
 <details id="kunye"><summary>Modeller</summary>
 <p>Renk, ızgara, ışık, logo ve plakalar değiştirildi.</p>
 <p><a href="https://sketchfab.com/3d-models/audi-a6-55-tfsi-quattro-c8-04925f2cea0c4090a58d13d88e3f16d9">2021 Audi A6 (C8)</a>, DisneyCars / Mona x Supercars, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
 <p><a href="https://sketchfab.com/3d-models/2021-bmw-430i-xdrive-coupe-4-series-3d507e8432494480b31bdc0dcdcf51d5">2021 BMW 430i Coupé</a>, Ddiaz Design, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> (değiştirilmiş hali de aynı lisansla)</p>
-<p><a href="https://sketchfab.com/3d-models/2023-bmw-i5-m60-207fd872d28b4cafa7fefe061ae98e26">2023 BMW i5 M60</a>, Nazh Design, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></details>
-<script type="module" src="./cars.js?v=3"></script>
+<p><a href="https://sketchfab.com/3d-models/2023-bmw-i5-m60-207fd872d28b4cafa7fefe061ae98e26">2023 BMW i5 M60</a>, Nazh Design, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+<p><a href="https://sketchfab.com/3d-models/aa9b8d495d324fa1adfe6eab519e21a9">Audi A5 Sportback S Line - 2021</a>, Unn Tech, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></details>
+<script type="module" src="./cars.js?v=6"></script>
 </body></html>
