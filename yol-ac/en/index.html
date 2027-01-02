@@ -335,6 +335,9 @@ body{overflow-x:clip}
 .hero{position:relative;isolation:isolate;--muted:rgba(20,20,20,.62)}
 .hero::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:50%;width:100vw;margin-left:-50vw;background:#fff url(/yol-ac/img/cizim/gok.webp) 50% 0/max(100%,1100px) 100%;-webkit-mask:linear-gradient(#000 40%,transparent 90%);mask:linear-gradient(#000 40%,transparent 90%)}
 @media(min-width:601px){.iki{position:relative}.iki::before,.iki::after{content:"";position:absolute;bottom:0;height:100%;width:50vw;background:url(/yol-ac/img/cizim/yansol.webp) 100% 100%/auto 100% repeat-x}.iki::before{right:calc(100% - 1px)}.iki::after{left:calc(100% - 1px);background-image:url(/yol-ac/img/cizim/yansag.webp);background-position:0 100%}}
+/* kapanış: açılıştaki gökyüzü geri gelir (_arsiv/yolac-son/yap.js) */
+.final{position:relative;isolation:isolate;--muted:rgba(20,20,20,.66);margin-top:clamp(40px,8vh,90px);padding:clamp(120px,20vh,200px) 0 clamp(110px,18vh,180px)}
+.final::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:50%;width:100vw;margin-left:-50vw;background:url(/yol-ac/img/cizim/gok.webp) 50% 0/max(100%,1100px) 100%;-webkit-mask:linear-gradient(transparent,#000 30%,#000 68%,transparent);mask:linear-gradient(transparent,#000 30%,#000 68%,transparent)}
 </style>
 </head>
 <body>
