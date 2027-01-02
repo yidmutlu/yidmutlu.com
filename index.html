@@ -346,7 +346,7 @@ html.still { scroll-behavior: auto; } .still .cat *, .still .read { animation: n
   // japonca afiş: telefonda ilk yazının altında; ekrana her gelişte ve dokununca tabela gibi döner (afis.js, yaklaşınca iner)
   
   let gorunur = false; const oyna = () => { ky.classList.add('in'); if (!still && window.ymAfis) ymAfis.oyna(ky); };
-  if (!still) { const y = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) return; y.disconnect(); const s = document.createElement('script'); s.src = '/afis.js?v=2'; s.onload = () => { s.tamam = 1; if (gorunur) oyna(); }; s.onerror = () => ky.classList.add('in'); ky.tabela = s; document.head.append(s); }, { rootMargin: '900px' }); y.observe(ky); }
+  if (!still) { const y = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) return; y.disconnect(); const s = document.createElement('script'); s.src = '/afis.js?v=3'; s.onload = () => { s.tamam = 1; if (gorunur) oyna(); }; s.onerror = () => ky.classList.add('in'); ky.tabela = s; document.head.append(s); }, { rootMargin: '900px' }); y.observe(ky); }
   new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { if (!gorunur) { gorunur = true; if (still || ky.tabela?.tamam) oyna(); } } else if (gorunur) { gorunur = false; ky.classList.remove('in'); if (window.ymAfis) ymAfis.dur(); } }), { threshold: 0 }).observe(ky);
   ky.addEventListener('click', oyna);
   // şerit: kopyası burada eklenir, yalnız ekrandayken kayar

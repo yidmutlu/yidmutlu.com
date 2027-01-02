@@ -8,7 +8,7 @@
       [].forEach.call(g.querySelectorAll('path'), function (p, i) {
         var b = p.getBBox(), q = document.createElementNS(NS, 'path'), L = c < 2 ? JP : LT;
         q.setAttribute('opacity', '.62'); q.style.display = 'none';
-        H.push({ p: p, q: q, L: L, x: b.x + b.width / 2, y: b.y + b.height / 2, n: Math.floor(i * 1.1 + 5 + c * 3.2), b: c * 50 + i * 35, k: -1 });
+        H.push({ p: p, q: q, L: L, x: b.x + b.width / 2, y: b.y + b.height / 2, n: Math.floor(i * 1.1 + 5 + c * 3.2), b: c * 35 + i * 24, k: -1 });
       });
     });
     H.forEach(function (o) { o.p.parentNode.appendChild(o.q); });
@@ -16,14 +16,14 @@
   function dur() { cancelAnimationFrame(raf); if (H) H.forEach(function (o) { o.q.style.display = 'none'; o.p.style.display = ''; o.p.removeAttribute('transform'); }); }
   window.ymAfis = { dur: dur, oyna: function (svg) {
     if (!H) hazirla(svg); dur();
-    var t0 = 0, ADIM = 78;
+    var t0 = 0, ADIM = 56; // bir yaprağın süresi (ms); küçüldükçe hızlanır
     H.forEach(function (o) { o.k = -1; o.t = 0; o.p.style.display = 'none'; });
     var vb = svg.viewBox.baseVal, alt = matchMedia('(max-width: 760px)').matches ? 90 : 0; // telefonda alttaki menünün payı
     function kare(t) {
       t0 = t0 || t; var bitti = true, r = svg.getBoundingClientRect(), sinir = innerHeight - alt;
       H.forEach(function (o) {
         if (!o.t) { if (r.top + (o.y - vb.y) * r.height / vb.height > sinir) { bitti = false; return; } o.t = t; }
-        var x = (t - o.t - (o.t === t0 ? 120 + o.b : 40)) / ADIM, k = Math.floor(x), s;
+        var x = (t - o.t - (o.t === t0 ? 80 + o.b : 30)) / ADIM, k = Math.floor(x), s;
         if (x < 0) { bitti = false; return; }
         if (k < o.n) {
           bitti = false;
